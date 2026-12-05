@@ -1,8 +1,8 @@
 const GITHUB_OWNER = "metra303";
 const GITHUB_REPO = "family-tree";
 const DATA_PATH = "data.json";
-const TOKEN_PART_1 = "github_pat_11BJDHOVQ0..."; // первая половина нового токена
-const TOKEN_PART_2 = "...AZ6yloHaKPr";          // вторая половина нового токена
+const TOKEN_PART_1 = "github_pat_11BJDHOVQ0KKAVzcxq2hYY_HWzF3KoGt7H"; // первая половина нового токена
+const TOKEN_PART_2 = "3qYNvn4r9FYmP6Zckjvz7lLJvYmuhSq6RH6DXAZ6yloHaKPr";          // вторая половина нового токена
 const GITHUB_TOKEN = TOKEN_PART_1 + TOKEN_PART_2;
 const ADMIN_PASSWORD = "123";
 
