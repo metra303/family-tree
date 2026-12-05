@@ -199,3 +199,10 @@ button.danger:hover { background: #dc2626; }
     #sidebar.open { transform: translateY(0); }
     .profile-photo { width: 96px; height: 96px; }
 }
+
+.mobile-only { display: none; }
+
+@media (max-width: 768px) {
+    .desktop-only { display: none; }
+    .mobile-only { display: inline; }
+}
