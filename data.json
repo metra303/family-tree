@@ -43,5 +43,20 @@
     "photo": "",
     "x": 140,
     "y": 255
+  },
+  {
+    "id": 1796479351923,
+    "name": "Новый родственник",
+    "gender": "male",
+    "birthDate": "",
+    "deathDate": "",
+    "dates": "",
+    "bio": "",
+    "fid": null,
+    "mid": null,
+    "partner": null,
+    "photo": "",
+    "x": -88,
+    "y": 20
   }
 ]
