@@ -12,7 +12,7 @@
     "partner": 2,
     "photo": "",
     "x": 963,
-    "y": 100
+    "y": 300
   },
   {
     "id": 2,
@@ -27,7 +27,7 @@
     "partner": 1,
     "photo": "",
     "x": 1218,
-    "y": 100,
+    "y": 300,
     "isAlive": false
   },
   {
@@ -43,7 +43,7 @@
     "partner": null,
     "photo": "",
     "x": 955,
-    "y": 300,
+    "y": 500,
     "isAlive": true
   },
   {
@@ -59,7 +59,7 @@
     "partner": null,
     "photo": "",
     "x": 1225,
-    "y": 300,
+    "y": 500,
     "isAlive": true
   },
   {
@@ -74,7 +74,7 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 1515,
+    "x": 1090,
     "y": 100,
     "isAlive": false
   }
