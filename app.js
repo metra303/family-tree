@@ -625,9 +625,11 @@ function openSidebar(id) {
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
         const s = people.find(x => x.id === p.partner);
+        const kids = people.filter(x => x.fid === p.id || x.mid === p.id);
         if (f) rels.push("Отец: " + f.name);
         if (m) rels.push("Мать: " + m.name);
         if (s) rels.push("Супруг(а): " + s.name);
+        if (kids.length) rels.push("Дети: " + kids.map(k => k.name).join(", "));
         document.getElementById('viewRelations').textContent = rels.length ? rels.join("\n") : "Связи не указаны";
     }
     sidebar.classList.add('open');
@@ -932,8 +934,8 @@ async function exportOfflineHtml() {
             '  document.getElementById("viewName").textContent = p.name || "Не указано";',
             '  document.getElementById("viewDates").textContent = getDisplayDates(p) || "Не указаны";',
             '  document.getElementById("viewBio").textContent = p.bio || "Нет описания";',
-            '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner);',
-            '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name);',
+            '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner), kids = people.filter(x => x.fid === p.id || x.mid === p.id);',
+            '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name); if (kids.length) rels.push("Дети: " + kids.map(k => k.name).join(", "));',
             '  document.getElementById("viewRelations").textContent = rels.length ? rels.join("\\n") : "Связи не указаны";',
             '  sidebar.classList.add("open");',
             '}',
