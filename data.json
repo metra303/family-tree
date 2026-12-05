@@ -63,7 +63,7 @@
   },
   {
     "id": 1796483630487,
-    "name": "Новый родственник",
+    "name": "АБВ Андрей Иванович",
     "gender": "male",
     "birthDate": "",
     "deathDate": "",
@@ -73,7 +73,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 750,
-    "y": 39
+    "x": 1239,
+    "y": -71,
+    "isAlive": false
   }
 ]
