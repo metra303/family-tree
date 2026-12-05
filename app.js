@@ -840,3 +840,158 @@ window.addEventListener('resize', updateModeUI);
 updateModeUI();
 updateTransform();
 loadData();
+
+async function exportOfflineHtml() {
+    statusEl.textContent = "Сборка файла...";
+    try {
+        let cssText = "";
+        try {
+            const cssRes = await fetch("style.css");
+            cssText = await cssRes.text();
+        } catch (e) {
+            Array.from(document.styleSheets).forEach(sheet => {
+                try {
+                    Array.from(sheet.cssRules).forEach(r => { cssText += r.cssText + "\n"; });
+                } catch (err) {}
+            });
+        }
+
+        const safeDataJson = JSON.stringify(people).replace(/<\/script>/gi, "<\\/script>");
+        const scriptLines = new Array(
+            'const SVG_NS = "http://www." + "w3.org" + "/2000/svg";',
+            'const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns=\'" + SVG_NS + "\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23cbd5e1\'/><circle cx=\'50\' cy=\'38\' r=\'18\' fill=\'%23ffffff\'/><path d=\'M20 88 C20 65, 80 65, 80 88\' fill=\'%23ffffff\'/></svg>";',
+            'const people = ' + safeDataJson + ';',
+            'let selectedId = null, scale = 1, panX = 100, panY = 60;',
+            'let isPanning = false, startPanX = 0, startPanY = 0, initialPinchDist = 0, initialScale = 1;',
+            'const viewport = document.getElementById("viewport");',
+            'const canvas = document.getElementById("canvas");',
+            'const cardsContainer = document.getElementById("cards");',
+            'const linesSvg = document.getElementById("lines");',
+            'const sidebar = document.getElementById("sidebar");',
+            'function formatDateRu(s) { if (!s) return ""; const p = s.split("-"); return p.length === 3 ? p.at(2) + "." + p.at(1) + "." + p.at(0) : s; }',
+            'function getDisplayDates(p) { if (p.birthDate || p.deathDate || p.isAlive) { const b = formatDateRu(p.birthDate) || "?"; return p.isAlive ? b + " — н.в." : b + " — " + (p.deathDate ? formatDateRu(p.deathDate) : "?"); } return p.dates || ""; }',
+            'function render() {',
+            '  cardsContainer.innerHTML = "";',
+            '  people.forEach(p => {',
+            '    const el = document.createElement("div");',
+            '    el.className = "card" + (p.gender === "female" ? " female" : "") + (p.id === selectedId ? " selected" : "");',
+            '    el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.dataset.id = p.id;',
+            '    el.innerHTML = "<img class=\\"card-avatar\\" src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div class=\\"card-info\\"><div class=\\"card-name\\">" + (p.name || "Без имени") + "</div><div class=\\"card-dates\\">" + getDisplayDates(p) + "</div></div>";',
+            '    el.addEventListener("click", (e) => { e.stopPropagation(); openSidebar(p.id); });',
+            '    cardsContainer.appendChild(el);',
+            '  });',
+            '  drawLines();',
+            '}',
+            'function createPath(d, color, dashed) {',
+            '  const path = document.createElementNS(SVG_NS, "path");',
+            '  path.setAttribute("d", d); path.setAttribute("stroke", color); path.setAttribute("stroke-width", "2.5"); path.setAttribute("fill", "none");',
+            '  if (dashed) path.setAttribute("stroke-dasharray", "6,6");',
+            '  linesSvg.appendChild(path);',
+            '}',
+            'function drawLines() {',
+            '  linesSvg.innerHTML = ""; const cardW = 220;',
+            '  people.forEach(p => {',
+            '    const childEl = cardsContainer.querySelector(".card[data-id=\\"" + p.id + "\\"]");',
+            '    if (p.partner && p.id < p.partner) {',
+            '      const s = people.find(x => x.id === p.partner);',
+            '      if (s) {',
+            '        const el2 = cardsContainer.querySelector(".card[data-id=\\"" + s.id + "\\"]");',
+            '        const h1 = childEl ? childEl.offsetHeight : 78, h2 = el2 ? el2.offsetHeight : 78;',
+            '        const lP = p.x <= s.x ? p : s, rP = p.x <= s.x ? s : p;',
+            '        const lH = p.x <= s.x ? h1 : h2, rH = p.x <= s.x ? h2 : h1;',
+            '        createPath("M " + (lP.x + cardW) + " " + (lP.y + lH / 2) + " L " + rP.x + " " + (rP.y + rH / 2), "#94a3b8", true);',
+            '      }',
+            '    }',
+            '    const f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid);',
+            '    const cX = p.x + cardW / 2, cY = p.y;',
+            '    if (f && m) {',
+            '      const fEl = cardsContainer.querySelector(".card[data-id=\\"" + f.id + "\\"]"), mEl = cardsContainer.querySelector(".card[data-id=\\"" + m.id + "\\"]");',
+            '      let sX, sY;',
+            '      if (f.partner === m.id) {',
+            '        const lP = f.x <= m.x ? f : m, rP = f.x <= m.x ? m : f;',
+            '        const lH = (f.x <= m.x ? fEl : mEl)?.offsetHeight || 78, rH = (f.x <= m.x ? mEl : fEl)?.offsetHeight || 78;',
+            '        sX = (lP.x + cardW + rP.x) / 2; sY = (lP.y + lH / 2 + rP.y + rH / 2) / 2;',
+            '      } else {',
+            '        sX = ((f.x + cardW / 2) + (m.x + cardW / 2)) / 2;',
+            '        sY = Math.max(f.y + (fEl ? fEl.offsetHeight : 78), m.y + (mEl ? mEl.offsetHeight : 78));',
+            '      }',
+            '      const midY = (sY + cY) / 2;',
+            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
+            '    } else if (f || m) {',
+            '      const par = f || m, pEl = cardsContainer.querySelector(".card[data-id=\\"" + par.id + "\\"]");',
+            '      const sX = par.x + cardW / 2, sY = par.y + (pEl ? pEl.offsetHeight : 78), midY = (sY + cY) / 2;',
+            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
+            '    }',
+            '  });',
+            '}',
+            'function openSidebar(id) {',
+            '  selectedId = id; const p = people.find(x => x.id === id); if (!p) return;',
+            '  document.querySelectorAll(".card").forEach(c => c.classList.toggle("selected", Number(c.dataset.id) === id));',
+            '  document.getElementById("sideTitle").textContent = p.name || "Карточка";',
+            '  document.getElementById("previewPhoto").src = p.photo || DEFAULT_AVATAR;',
+            '  document.getElementById("viewName").textContent = p.name || "Не указано";',
+            '  document.getElementById("viewDates").textContent = getDisplayDates(p) || "Не указаны";',
+            '  document.getElementById("viewBio").textContent = p.bio || "Нет описания";',
+            '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner);',
+            '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name);',
+            '  document.getElementById("viewRelations").textContent = rels.length ? rels.join("\\n") : "Связи не указаны";',
+            '  sidebar.classList.add("open");',
+            '}',
+            'function closeSidebar() { selectedId = null; sidebar.classList.remove("open"); document.querySelectorAll(".card").forEach(c => c.classList.remove("selected")); }',
+            'function handleSearch() {',
+            '  const q = document.getElementById("searchInput").value.trim().toLowerCase(), box = document.getElementById("searchResults");',
+            '  if (!q) { box.classList.add("hidden"); return; }',
+            '  const list = people.filter(p => (p.name || "").toLowerCase().includes(q));',
+            '  box.innerHTML = !list.length ? "<div class=\\"search-empty\\">Никого не найдено</div>" : list.map(p => "<div class=\\"search-item\\" onclick=\\"focusOnPerson(" + p.id + ")\\"><img src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div><div class=\\"s-name\\">" + p.name + "</div><div class=\\"s-dates\\">" + getDisplayDates(p) + "</div></div></div>").join("");',
+            '  box.classList.remove("hidden");',
+            '}',
+            'function focusOnPerson(id) {',
+            '  const p = people.find(x => x.id === id); if (!p) return;',
+            '  document.getElementById("searchResults").classList.add("hidden");',
+            '  const r = viewport.getBoundingClientRect(); scale = 1;',
+            '  panX = Math.round(r.width / 2 - (p.x + 110)); panY = Math.round(r.height / 2 - (p.y + 40));',
+            '  canvas.style.transition = "transform 0.4s ease"; updateTransform();',
+            '  setTimeout(() => { canvas.style.transition = ""; }, 420); openSidebar(id);',
+            '}',
+            'function updateTransform() { canvas.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")"; }',
+            'function centerView() {',
+            '  if (!people.length) { scale = 1; panX = 100; panY = 60; updateTransform(); return; }',
+            '  const r = viewport.getBoundingClientRect(); let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;',
+            '  people.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + 220); maxY = Math.max(maxY, p.y + 90); });',
+            '  scale = Math.min(Math.max(0.25, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
+            '  panX = Math.round((r.width - (maxX - minX) * scale) / 2 - minX * scale); panY = Math.round((r.height - (maxY - minY) * scale) / 2 - minY * scale);',
+            '  updateTransform();',
+            '}',
+            'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
+            'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
+            'window.addEventListener("mouseup", () => { isPanning = false; });',
+            'viewport.addEventListener("wheel", e => { e.preventDefault(); const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, ns = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5); panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale); scale = ns; updateTransform(); }, { passive: false });',
+            'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
+            'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
+            'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
+            'render(); centerView();'
+        );
+
+        const openTag = "<" + "script>", closeTag = "<" + "/script>";
+        const htmlParts = new Array(
+            '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Семейное дерево (Оффлайн)</title><style>' + cssText + '</style></head><body>',
+            '<div id="toolbar"><div class="left-side"><h1>Семейное дерево</h1><span class="badge-mode">Оффлайн-архив</span></div><div class="search-wrap"><input type="text" id="searchInput" placeholder="🔍 Поиск по ФИО..." oninput="handleSearch()"><div id="searchResults" class="search-results hidden"></div></div><div class="btn-group"><button class="secondary" onclick="centerView()">По центру</button></div></div>',
+            '<div id="viewport"><div id="canvas"><svg id="lines"></svg><div id="cards"></div></div></div>',
+            '<div id="sidebar"><div class="sidebar-header"><h2 id="sideTitle">Карточка</h2><button class="close-btn" onclick="closeSidebar()">×</button></div><div class="profile-photo-wrap"><img id="previewPhoto" class="profile-photo" src="" alt=""></div><div id="viewFields"><div class="field"><label>ФИО</label><div id="viewName" class="field-readonly"></div></div><div class="field"><label>Даты жизни</label><div id="viewDates" class="field-readonly"></div></div><div class="field"><label>Близкие связи</label><div id="viewRelations" class="field-readonly"></div></div><div class="field"><label>Информация / Биография</label><div id="viewBio" class="field-readonly"></div></div></div></div>',
+            openTag, scriptLines.join("\n"), closeTag, '</body></html>'
+        );
+
+        const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Семейное_дерево_" + new Date().toISOString().slice(0, 10) + ".html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        statusEl.textContent = "Оффлайн-файл скачан";
+    } catch (err) {
+        statusEl.textContent = "Ошибка экспорта";
+    }
+}
