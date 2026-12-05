@@ -73,20 +73,5 @@
     "photo": "",
     "x": 1225,
     "y": 300
-  },
-  {
-    "id": 1796479385958,
-    "name": "Новый родственник 4",
-    "gender": "male",
-    "birthDate": "",
-    "deathDate": "",
-    "dates": "",
-    "bio": "",
-    "fid": 1,
-    "mid": 2,
-    "partner": null,
-    "photo": "",
-    "x": 1495,
-    "y": 300
   }
 ]
