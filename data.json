@@ -42,7 +42,7 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 955,
+    "x": 828,
     "y": 500,
     "isAlive": true
   },
@@ -58,7 +58,7 @@
     "mid": 2,
     "partner": 1796489594118,
     "photo": "",
-    "x": 1225,
+    "x": 1098,
     "y": 500,
     "isAlive": true
   },
@@ -74,7 +74,7 @@
     "mid": null,
     "partner": 1796489576644,
     "photo": "",
-    "x": 1090,
+    "x": 963,
     "y": 100,
     "isAlive": false
   },
@@ -90,8 +90,8 @@
     "mid": null,
     "partner": 1796483630487,
     "photo": "",
-    "x": 884,
-    "y": 238,
+    "x": 1218,
+    "y": 100,
     "isAlive": false
   },
   {
@@ -106,8 +106,8 @@
     "mid": 1796489576644,
     "partner": 1796479351923,
     "photo": "",
-    "x": 884,
-    "y": 238,
+    "x": 1353,
+    "y": 500,
     "isAlive": false
   }
 ]
