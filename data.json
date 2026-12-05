@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Иванов Иван Петрович",
+    "gender": "male",
+    "birthDate": "1950-05-12",
+    "deathDate": "2020-11-03",
+    "dates": "12.05.1950 — 03.11.2020",
+    "bio": "Основатель ветки.",
+    "fid": null,
+    "mid": null,
+    "partner": 2,
+    "photo": "",
+    "x": 180,
+    "y": 80
+  },
+  {
+    "id": 2,
+    "name": "Иванова Мария Сергеевна",
+    "gender": "female",
+    "birthDate": "1953-08-24",
+    "deathDate": "",
+    "dates": "24.08.1953 — н.в.",
+    "bio": "Учительница.",
+    "fid": null,
+    "mid": null,
+    "partner": 1,
+    "photo": "",
+    "x": 480,
+    "y": 80
+  },
+  {
+    "id": 3,
+    "name": "Иванов Алексей Иванович",
+    "gender": "male",
+    "birthDate": "1980-02-15",
+    "deathDate": "",
+    "dates": "15.02.1980 — н.в.",
+    "bio": "Старший сын.",
+    "fid": 1,
+    "mid": 2,
+    "partner": null,
+    "photo": "",
+    "x": 330,
+    "y": 270
+  }
+]

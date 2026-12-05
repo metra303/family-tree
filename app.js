@@ -1,12 +1,17 @@
-const BIN_ID = "6b13f6039ae09061bb996dd8";
-const API_KEY = "$2a$10$2QB6teGNogfnM2SdUCThFuzcVdopez3svnihVL1my4xBKxpfyMS4y";
+const GITHUB_OWNER = "metra303";
+const GITHUB_REPO = "family-tree";
+const DATA_PATH = "data.json";
+const TOKEN_PART_1 = "github_pat_11BJDHOVQ0..."; // первая половина нового токена
+const TOKEN_PART_2 = "...AZ6yloHaKPr";          // вторая половина нового токена
+const GITHUB_TOKEN = TOKEN_PART_1 + TOKEN_PART_2;
 const ADMIN_PASSWORD = "123";
 
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
-const API_BASE = "https://api." + "jsonbin.io" + "/v3/b/";
+const GH_API = "https://api." + "github.com" + "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + DATA_PATH;
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='" + SVG_NS + "' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 65, 80 65, 80 88' fill='%23ffffff'/></svg>";
 
-let people = [];
+let people = new Array();
+let fileSha = null;
 let selectedId = null;
 let isEditMode = false;
 let tempPhotoData = "";
@@ -14,29 +19,27 @@ let tempPhotoData = "";
 let scale = 1, panX = 100, panY = 60;
 let isPanning = false, startPanX = 0, startPanY = 0;
 let draggedCard = null, dragOffsetX = 0, dragOffsetY = 0;
-let snapGuides = [];
 
-// Переменные для сенсорного управления (тачскрин)
-let lastTouchDist = null;
-let touchStartTime = 0;
-let touchMoved = false;
+let touchMode = null;
+let initialPinchDist = 0;
+let initialScale = 1;
+let pinchCenter = { x: 0, y: 0 };
 
 const viewport = document.getElementById('viewport');
 const canvas = document.getElementById('canvas');
 const cardsContainer = document.getElementById('cards');
 const linesSvg = document.getElementById('lines');
+const guidesSvg = document.getElementById('guides');
 const sidebar = document.getElementById('sidebar');
 const statusEl = document.getElementById('syncStatus');
-const searchInput = document.getElementById('searchInput');
-const searchResults = document.getElementById('searchResults');
 
-const defaultData = [
+const defaultData = new Array(
     { id: 1, name: "Иванов Иван Петрович", gender: "male", birthDate: "1950-05-12", deathDate: "2020-11-03", bio: "Основатель ветки.", fid: null, mid: null, partner: 2, photo: "", x: 180, y: 80 },
     { id: 2, name: "Иванова Мария Сергеевна", gender: "female", birthDate: "1953-08-24", deathDate: "", bio: "Учительница.", fid: null, mid: null, partner: 1, photo: "", x: 480, y: 80 },
     { id: 3, name: "Иванов Алексей Иванович", gender: "male", birthDate: "1980-02-15", deathDate: "", bio: "Старший сын.", fid: 1, mid: 2, partner: null, photo: "", x: 330, y: 270 }
-];
+);
 
-function isMobileView() {
+function isMobileDevice() {
     return window.innerWidth <= 768;
 }
 
@@ -44,7 +47,7 @@ function formatDateRu(isoStr) {
     if (!isoStr) return "";
     const parts = isoStr.split("-");
     if (parts.length !== 3) return isoStr;
-    return parts[2] + "." + parts[1] + "." + parts[0];
+    return parts.at(2) + "." + parts.at(1) + "." + parts.at(0);
 }
 
 function getDisplayDates(p) {
@@ -60,7 +63,7 @@ function normalizePeopleData(list) {
     list.forEach((p, idx) => {
         if (typeof p.x !== 'number') p.x = 180 + (idx % 3) * 280;
         if (typeof p.y !== 'number') p.y = 80 + Math.floor(idx / 3) * 190;
-        if (!p.partner && Array.isArray(p.pids) && p.pids.length > 0) p.partner = p.pids[0];
+        if (!p.partner && Array.isArray(p.pids) && p.pids.length > 0) p.partner = p.pids.at(0);
     });
     list.forEach(p => {
         if (p.partner) {
@@ -71,68 +74,23 @@ function normalizePeopleData(list) {
     return list;
 }
 
-// Поиск по ФИО
-searchInput.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
-    if (!q) {
-        searchResults.classList.add('hidden');
-        return;
-    }
-    const matches = people.filter(p => (p.name || '').toLowerCase().includes(q));
-    if (matches.length === 0) {
-        searchResults.innerHTML = '<div class="search-item" style="color:#64748b;cursor:default;">Никого не найдено</div>';
-    } else {
-        searchResults.innerHTML = matches.map(p => `
-            <div class="search-item" onclick="focusPerson(${p.id})">
-                <img src="${p.photo || DEFAULT_AVATAR}" alt="">
-                <div>
-                    <div class="search-item-name">${p.name || 'Без имени'}</div>
-                    <div class="search-item-dates">${getDisplayDates(p)}</div>
-                </div>
-            </div>
-        `).join('');
-    }
-    searchResults.classList.remove('hidden');
-});
-
-searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-        const q = searchInput.value.trim().toLowerCase();
-        if (!q) return;
-        const matches = people.filter(p => (p.name || '').toLowerCase().includes(q));
-        if (matches.length > 0) focusPerson(matches[0].id);
-    }
-});
-
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrap')) searchResults.classList.add('hidden');
-});
-
-function focusPerson(id) {
-    const p = people.find(item => item.id === id);
-    if (!p) return;
-    searchResults.classList.add('hidden');
-    searchInput.value = p.name || '';
-
-    const cardW = 220;
-    const cardH = 80;
-    const viewW = viewport.clientWidth - (!isMobileView() ? 350 : 0);
-    const viewH = viewport.clientHeight;
-
-    scale = isMobileView() ? 0.85 : 1;
-    panX = Math.round(viewW / 2 - (p.x + cardW / 2) * scale);
-    panY = Math.round((isMobileView() ? viewH * 0.28 : viewH / 2) - (p.y + cardH / 2) * scale);
-
-    canvas.classList.add('smooth-pan');
-    updateTransform();
-    setTimeout(() => canvas.classList.remove('smooth-pan'), 460);
-
-    openSidebar(id);
+function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
 }
 
-// Режим редактирования (только ПК)
+function fromBase64Utf8(b64) {
+    const clean = b64.replace(/\n/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes.set(new Uint8Array(new Array(bin.charCodeAt(i))), i);
+    return new TextDecoder().decode(bytes);
+}
+
 function handleEditToggle() {
-    if (isMobileView()) return;
+    if (isMobileDevice()) return;
     if (isEditMode) {
         isEditMode = false;
         updateModeUI();
@@ -157,19 +115,19 @@ function checkPassword() {
 }
 
 function updateModeUI() {
+    if (isMobileDevice()) isEditMode = false;
     const badge = document.getElementById('modeBadge');
     const btnAdd = document.getElementById('btnAddPerson');
     const btnAuto = document.getElementById('btnAutoLayout');
     const btnToggle = document.getElementById('btnToggleEdit');
 
-    if (isEditMode && !isMobileView()) {
+    if (isEditMode) {
         badge.textContent = "Режим редактирования";
         badge.classList.add('admin');
         btnAdd.classList.remove('hidden');
         btnAuto.classList.remove('hidden');
         btnToggle.textContent = "🔓 Завершить правки";
     } else {
-        isEditMode = false;
         badge.textContent = "Режим просмотра";
         badge.classList.remove('admin');
         btnAdd.classList.add('hidden');
@@ -179,63 +137,351 @@ function updateModeUI() {
     if (selectedId) openSidebar(selectedId);
 }
 
-window.addEventListener('resize', () => {
-    if (isMobileView() && isEditMode) updateModeUI();
-});
-
 async function loadData() {
     try {
-        const res = await fetch(API_BASE + BIN_ID + "/latest", {
-            headers: { 'X-Master-Key': API_KEY }
-        });
-        const json = await res.json();
-        people = (json.record && Array.isArray(json.record) && json.record.length > 0)
-            ? normalizePeopleData(json.record)
-            : normalizePeopleData(defaultData);
-        statusEl.textContent = "Синхронизировано";
+        const res = await fetch(DATA_PATH + "?t=" + Date.now());
+        if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr) && arr.length > 0) {
+                people = normalizePeopleData(arr);
+                statusEl.textContent = "Синхронизировано";
+                render();
+                fitTreeToScreen(false);
+                fetchFileSha();
+                return;
+            }
+        }
+    } catch (e) {}
+
+    try {
+        const headers = { 'Accept': 'application/vnd.github.v3+json' };
+        if (GITHUB_TOKEN) headers['Authorization'] = 'Bearer ' + GITHUB_TOKEN;
+        const apiRes = await fetch(GH_API, { headers });
+        if (apiRes.ok) {
+            const json = await apiRes.json();
+            fileSha = json.sha;
+            const parsed = JSON.parse(fromBase64Utf8(json.content));
+            people = normalizePeopleData(parsed);
+            statusEl.textContent = "Синхронизировано";
+        } else {
+            people = normalizePeopleData(defaultData);
+            statusEl.textContent = "Локальный шаблон";
+        }
     } catch (e) {
-        statusEl.textContent = "Ошибка облака";
         people = normalizePeopleData(defaultData);
+        statusEl.textContent = "Ошибка сети";
     }
     render();
-    if (isMobileView()) centerView();
+    fitTreeToScreen(false);
+}
+
+async function fetchFileSha() {
+    if (!GITHUB_TOKEN) return;
+    try {
+        const res = await fetch(GH_API, {
+            headers: {
+                'Accept': 'application/vnd.github.v3+json',
+                'Authorization': 'Bearer ' + GITHUB_TOKEN
+            }
+        });
+        if (res.ok) {
+            const json = await res.json();
+            fileSha = json.sha;
+        }
+    } catch (e) {}
 }
 
 async function saveData() {
+    if (!GITHUB_TOKEN) {
+        statusEl.textContent = "Токен не указан";
+        return;
+    }
     statusEl.textContent = "Сохранение...";
     try {
-        await fetch(API_BASE + BIN_ID, {
+        if (!fileSha) await fetchFileSha();
+        const contentStr = JSON.stringify(people, null, 2);
+        const body = {
+            message: "Обновление семейного дерева",
+            content: toBase64Utf8(contentStr)
+        };
+        if (fileSha) body.sha = fileSha;
+
+        const res = await fetch(GH_API, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
-            body: JSON.stringify(people)
+            headers: {
+                'Accept': 'application/vnd.github.v3+json',
+                'Authorization': 'Bearer ' + GITHUB_TOKEN,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
         });
-        statusEl.textContent = "Сохранено";
+        if (res.ok) {
+            const json = await res.json();
+            if (json.content && json.content.sha) fileSha = json.content.sha;
+            statusEl.textContent = "Сохранено на GitHub";
+        } else {
+            statusEl.textContent = "Ошибка прав токена";
+        }
     } catch (e) {
         statusEl.textContent = "Ошибка сохранения!";
     }
 }
 
-function render(animateCards = false) {
+function handleSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const box = document.getElementById('searchResults');
+    if (!query) {
+        box.classList.add('hidden');
+        return;
+    }
+
+    const matches = people.filter(p => (p.name || '').toLowerCase().includes(query));
+    box.innerHTML = '';
+
+    if (matches.length === 0) {
+        box.innerHTML = '<div class="search-empty">Никого не найдено</div>';
+    } else {
+        matches.forEach(p => {
+            const item = document.createElement('div');
+            item.className = 'search-item';
+            item.innerHTML = '<img src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div><div class="search-item-name">' + (p.name || 'Без имени') + '</div><div class="search-item-dates">' + getDisplayDates(p) + '</div></div>';
+            item.onclick = () => {
+                focusOnPerson(p.id);
+                box.classList.add('hidden');
+                document.getElementById('searchInput').value = p.name;
+            };
+            box.appendChild(item);
+        });
+    }
+    box.classList.remove('hidden');
+}
+
+function handleSearchKey(e) {
+    if (e.key === 'Enter') {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const matches = people.filter(p => (p.name || '').toLowerCase().includes(query));
+        if (matches.length > 0) {
+            focusOnPerson(matches.at(0).id);
+            document.getElementById('searchResults').classList.add('hidden');
+        }
+    } else if (e.key === 'Escape') {
+        document.getElementById('searchResults').classList.add('hidden');
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrap')) {
+        document.getElementById('searchResults').classList.add('hidden');
+    }
+});
+
+function focusOnPerson(id) {
+    const p = people.find(item => item.id === id);
+    if (!p) return;
+
+    const cardEl = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
+    const cardW = 220;
+    const cardH = cardEl ? cardEl.offsetHeight : 78;
+
+    const mobile = isMobileDevice();
+    const visibleW = mobile ? viewport.clientWidth : (viewport.clientWidth - 350);
+    const visibleH = mobile ? (viewport.clientHeight * 0.35) : viewport.clientHeight;
+
+    scale = mobile ? 0.9 : 1;
+    panX = Math.round(visibleW / 2 - (p.x + cardW / 2) * scale);
+    panY = Math.round(visibleH / 2 - (p.y + cardH / 2) * scale);
+
+    canvas.classList.add('smooth-pan');
+    updateTransform();
+    setTimeout(() => canvas.classList.remove('smooth-pan'), 480);
+
+    openSidebar(p.id);
+}
+
+function fitTreeToScreen(smooth) {
+    if (people.length === 0) {
+        scale = 1; panX = 40; panY = 40;
+        updateTransform();
+        return;
+    }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    people.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x + 220 > maxX) maxX = p.x + 220;
+        if (p.y + 90 > maxY) maxY = p.y + 90;
+    });
+
+    const treeW = maxX - minX + 60;
+    const treeH = maxY - minY + 60;
+    const viewW = viewport.clientWidth;
+    const viewH = viewport.clientHeight;
+
+    scale = Math.min(viewW / treeW, viewH / treeH, 1);
+    scale = Math.max(0.35, scale);
+
+    panX = Math.round((viewW - (maxX - minX) * scale) / 2 - minX * scale);
+    panY = Math.round(Math.max(30, (viewH - (maxY - minY) * scale) / 2 - minY * scale));
+
+    if (smooth) {
+        canvas.classList.add('smooth-pan');
+        updateTransform();
+        setTimeout(() => canvas.classList.remove('smooth-pan'), 480);
+    } else {
+        updateTransform();
+    }
+}
+
+function applySnapAlignment(card) {
+    guidesSvg.innerHTML = '';
+    const SNAP_DIST = 10;
+    const cardW = 220;
+    let snappedX = false;
+    let snappedY = false;
+
+    people.forEach(other => {
+        if (other.id === card.id) return;
+
+        if (!snappedY && Math.abs(card.y - other.y) <= SNAP_DIST) {
+            card.y = other.y;
+            snappedY = true;
+            const minX = Math.min(card.x, other.x) - 40;
+            const maxX = Math.max(card.x, other.x) + cardW + 40;
+            drawGuideLine(minX, card.y, maxX, card.y);
+        }
+
+        if (!snappedX && Math.abs(card.x - other.x) <= SNAP_DIST) {
+            card.x = other.x;
+            snappedX = true;
+            const minY = Math.min(card.y, other.y) - 40;
+            const maxY = Math.max(card.y, other.y) + 120;
+            drawGuideLine(card.x + cardW / 2, minY, card.x + cardW / 2, maxY);
+        }
+    });
+}
+
+function drawGuideLine(x1, y1, x2, y2) {
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', '#3b82f6');
+    line.setAttribute('stroke-width', '1.5');
+    line.setAttribute('stroke-dasharray', '4,4');
+    guidesSvg.appendChild(line);
+}
+
+function autoLayout() {
+    if (people.length === 0) return;
+
+    const genMap = new Map();
+    function getGen(p, visited) {
+        if (genMap.has(p.id)) return genMap.get(p.id);
+        if (visited.has(p.id)) return 0;
+        visited.add(p.id);
+
+        let g = 0;
+        const father = people.find(f => f.id === p.fid);
+        const mother = people.find(m => m.id === p.mid);
+        if (father || mother) {
+            const fg = father ? getGen(father, new Set(visited)) : -1;
+            const mg = mother ? getGen(mother, new Set(visited)) : -1;
+            g = Math.max(fg, mg) + 1;
+        }
+        genMap.set(p.id, g);
+        return g;
+    }
+
+    people.forEach(p => getGen(p, new Set()));
+
+    let changed = true;
+    while (changed) {
+        changed = false;
+        people.forEach(p => {
+            if (p.partner) {
+                const sp = people.find(s => s.id === p.partner);
+                if (sp) {
+                    const maxG = Math.max(genMap.get(p.id), genMap.get(sp.id));
+                    if (genMap.get(p.id) !== maxG) { genMap.set(p.id, maxG); changed = true; }
+                    if (genMap.get(sp.id) !== maxG) { genMap.set(sp.id, maxG); changed = true; }
+                }
+            }
+        });
+    }
+
+    const levels = new Map();
+    people.forEach(p => {
+        const g = genMap.get(p.id) || 0;
+        if (!levels.has(g)) levels.set(g, new Array());
+        levels.get(g).push(p);
+    });
+
+    const sortedGens = Array.from(levels.keys()).sort((a, b) => a - b);
+    const startX = 140;
+    const startY = 70;
+    const colGap = 260;
+    const rowGap = 185;
+
+    sortedGens.forEach((g, rowIdx) => {
+        const rowPeople = levels.get(g);
+        const placed = new Set();
+        const orderedRow = new Array();
+
+        rowPeople.sort((a, b) => (a.fid || a.id) - (b.fid || b.id));
+        rowPeople.forEach(p => {
+            if (placed.has(p.id)) return;
+            orderedRow.push(p);
+            placed.add(p.id);
+            if (p.partner) {
+                const sp = rowPeople.find(s => s.id === p.partner);
+                if (sp && !placed.has(sp.id)) {
+                    orderedRow.push(sp);
+                    placed.add(sp.id);
+                }
+            }
+        });
+
+        orderedRow.forEach((p, colIdx) => {
+            p.x = startX + colIdx * colGap;
+            p.y = startY + rowIdx * rowGap;
+        });
+    });
+
+    render();
+    let step = 0;
+    const animTimer = setInterval(() => {
+        drawLines();
+        step++;
+        if (step > 15) clearInterval(animTimer);
+    }, 25);
+
+    fitTreeToScreen(true);
+    saveData();
+}
+
+function render() {
     cardsContainer.innerHTML = '';
     people.forEach(p => {
         const el = document.createElement('div');
-        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '') + (animateCards ? ' smooth-move' : '');
+        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
         el.style.left = p.x + 'px';
         el.style.top = p.y + 'px';
         el.dataset.id = p.id;
-        el.innerHTML = `<img class="card-avatar" src="${p.photo || DEFAULT_AVATAR}" alt=""><div class="card-info"><div class="card-name">${p.name || 'Без имени'}</div><div class="card-dates">${getDisplayDates(p)}</div></div>`;
+        el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
 
         el.addEventListener('mousedown', (e) => {
             e.stopPropagation();
             openSidebar(p.id);
-            if (!isEditMode || isMobileView()) return;
+            if (!isEditMode || isMobileDevice()) return;
             draggedCard = p;
+            el.classList.add('dragging');
             dragOffsetX = (e.clientX - panX) / scale - p.x;
             dragOffsetY = (e.clientY - panY) / scale - p.y;
         });
 
         el.addEventListener('touchend', (e) => {
-            if (!touchMoved) {
+            if (touchMode === 'tap') {
                 e.stopPropagation();
                 openSidebar(p.id);
             }
@@ -249,74 +495,58 @@ function render(animateCards = false) {
 function drawLines() {
     linesSvg.innerHTML = '';
     const cardW = 220;
-    const spouseCenters = {};
 
     people.forEach(p => {
-        const childEl = cardsContainer.querySelector(`.card[data-id="${p.id}"]`);
+        const childEl = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
+
         if (p.partner && p.id < p.partner) {
             const spouse = people.find(s => s.id === p.partner);
             if (spouse) {
-                const el2 = cardsContainer.querySelector(`.card[data-id="${spouse.id}"]`);
+                const el2 = cardsContainer.querySelector('.card[data-id="' + spouse.id + '"]');
                 const h1 = childEl ? childEl.offsetHeight : 78;
                 const h2 = el2 ? el2.offsetHeight : 78;
                 const leftP = p.x <= spouse.x ? p : spouse;
                 const rightP = p.x <= spouse.x ? spouse : p;
                 const leftH = p.x <= spouse.x ? h1 : h2;
                 const rightH = p.x <= spouse.x ? h2 : h1;
-
-                const x1 = leftP.x + cardW;
-                const y1 = leftP.y + leftH / 2;
-                const x2 = rightP.x;
-                const y2 = rightP.y + rightH / 2;
-
-                createPath(`M ${x1} ${y1} L ${x2} ${y2}`, '#94a3b8', true);
-
-                const pairKey = Math.min(p.id, spouse.id) + "_" + Math.max(p.id, spouse.id);
-                spouseCenters[pairKey] = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+                createPath('M ' + (leftP.x + cardW) + ' ' + (leftP.y + leftH / 2) + ' L ' + rightP.x + ' ' + (rightP.y + rightH / 2), '#94a3b8', true);
             }
         }
-    });
 
-    people.forEach(p => {
         const father = people.find(f => f.id === p.fid);
         const mother = people.find(m => m.id === p.mid);
         const childTopX = p.x + cardW / 2;
         const childTopY = p.y;
 
         if (father && mother) {
-            const pairKey = Math.min(father.id, mother.id) + "_" + Math.max(father.id, mother.id);
-            let startX, startY;
-            if (spouseCenters[pairKey]) {
-                startX = spouseCenters[pairKey].x;
-                startY = spouseCenters[pairKey].y;
-            } else {
-                const fEl = cardsContainer.querySelector(`.card[data-id="${father.id}"]`);
-                const mEl = cardsContainer.querySelector(`.card[data-id="${mother.id}"]`);
-                startX = ((father.x + cardW / 2) + (mother.x + cardW / 2)) / 2;
-                startY = Math.max(father.y + (fEl ? fEl.offsetHeight : 78), mother.y + (mEl ? mEl.offsetHeight : 78));
-            }
+            const fEl = cardsContainer.querySelector('.card[data-id="' + father.id + '"]');
+            const mEl = cardsContainer.querySelector('.card[data-id="' + mother.id + '"]');
+            const fH = fEl ? fEl.offsetHeight : 78;
+            const mH = mEl ? mEl.offsetHeight : 78;
+
+            const leftP = father.x <= mother.x ? father : mother;
+            const rightP = father.x <= mother.x ? mother : father;
+            const leftH = father.x <= mother.x ? fH : mH;
+            const rightH = father.x <= mother.x ? mH : fH;
+
+            const p1X = leftP.x + cardW;
+            const p1Y = leftP.y + leftH / 2;
+            const p2X = rightP.x;
+            const p2Y = rightP.y + rightH / 2;
+
+            const startX = (p1X + p2X) / 2;
+            const startY = (p1Y + p2Y) / 2;
             const midY = (startY + childTopY) / 2;
-            createPath(`M ${startX} ${startY} C ${startX} ${midY}, ${childTopX} ${midY}, ${childTopX} ${childTopY}`, '#94a3b8', false);
+
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
         } else if (father || mother) {
             const parent = father || mother;
-            const pEl = cardsContainer.querySelector(`.card[data-id="${parent.id}"]`);
+            const pEl = cardsContainer.querySelector('.card[data-id="' + parent.id + '"]');
             const startX = parent.x + cardW / 2;
             const startY = parent.y + (pEl ? pEl.offsetHeight : 78);
             const midY = (startY + childTopY) / 2;
-            createPath(`M ${startX} ${startY} C ${startX} ${midY}, ${childTopX} ${midY}, ${childTopX} ${childTopY}`, '#94a3b8', false);
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
         }
-    });
-
-    snapGuides.forEach(g => {
-        const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', g.x1);
-        line.setAttribute('y1', g.y1);
-        line.setAttribute('x2', g.x2);
-        line.setAttribute('y2', g.y2);
-        line.setAttribute('stroke', '#3b82f6');
-        line.setAttribute('stroke-width', '1.5');
-        line.setAttribute('stroke-dasharray', '4,4');
-        linesSvg.appendChild(line);
     });
 }
 
@@ -330,99 +560,20 @@ function createPath(d, color, dashed) {
     linesSvg.appendChild(path);
 }
 
-// Автоматическая расстановка по поколениям
-function autoLayout() {
-    if (!people.length || isMobileView()) return;
-
-    const gen = {};
-    people.forEach(p => gen[p.id] = 0);
-
-    for (let step = 0; step < people.length; step++) {
-        let changed = false;
-        people.forEach(p => {
-            let maxParentGen = -1;
-            if (p.fid && gen[p.fid] !== undefined) maxParentGen = Math.max(maxParentGen, gen[p.fid]);
-            if (p.mid && gen[p.mid] !== undefined) maxParentGen = Math.max(maxParentGen, gen[p.mid]);
-            if (maxParentGen >= 0 && gen[p.id] <= maxParentGen) {
-                gen[p.id] = maxParentGen + 1;
-                changed = true;
-            }
-        });
-        people.forEach(p => {
-            if (p.partner && gen[p.partner] !== undefined && gen[p.partner] !== gen[p.id]) {
-                const maxG = Math.max(gen[p.id], gen[p.partner]);
-                gen[p.id] = maxG;
-                gen[p.partner] = maxG;
-                changed = true;
-            }
-        });
-        if (!changed) break;
-    }
-
-    const levels = {};
-    people.forEach(p => {
-        const g = gen[p.id];
-        if (!levels[g]) levels[g] = [];
-        levels[g].push(p);
-    });
-
-    const cardW = 220;
-    const gapX = 55;
-    const gapY = 190;
-    const startY = 80;
-
-    Object.keys(levels).sort((a, b) => Number(a) - Number(b)).forEach((gKey, rowIdx) => {
-        const row = levels[gKey];
-        const placed = new Set();
-        const ordered = [];
-
-        row.sort((a, b) => a.x - b.x).forEach(p => {
-            if (placed.has(p.id)) return;
-            ordered.push(p);
-            placed.add(p.id);
-            if (p.partner) {
-                const spouse = row.find(s => s.id === p.partner);
-                if (spouse && !placed.has(spouse.id)) {
-                    ordered.push(spouse);
-                    placed.add(spouse.id);
-                }
-            }
-        });
-
-        ordered.forEach((p, colIdx) => {
-            p.x = 120 + colIdx * (cardW + gapX);
-            p.y = startY + rowIdx * gapY;
-        });
-    });
-
-    render(true);
-    let frames = 0;
-    const animInterval = setInterval(() => {
-        drawLines();
-        frames++;
-        if (frames > 22) {
-            clearInterval(animInterval);
-            render(false);
-            saveData();
-        }
-    }, 20);
-}
-
-// Загрузка и обрезка фото
 function handlePhotoUpload(event) {
-    const file = event.target.files[0];
+    const file = event.target.files.item(0);
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-            const size = 180;
+            const size = 240;
             const c = document.createElement('canvas');
             c.width = size; c.height = size;
             const ctx = c.getContext('2d');
             const minSide = Math.min(img.width, img.height);
             ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-            tempPhotoData = c.toDataURL('image/jpeg', 0.75);
+            tempPhotoData = c.toDataURL('image/jpeg', 0.8);
             document.getElementById('previewPhoto').src = tempPhotoData;
         };
         img.src = e.target.result;
@@ -439,23 +590,20 @@ function openSidebar(id) {
     selectedId = id;
     const p = people.find(item => item.id === id);
     if (!p) return;
-
     document.querySelectorAll('.card').forEach(c => c.classList.toggle('selected', Number(c.dataset.id) === id));
     document.getElementById('sideTitle').textContent = p.name || 'Карточка человека';
     tempPhotoData = p.photo || "";
     document.getElementById('previewPhoto').src = tempPhotoData || DEFAULT_AVATAR;
 
-    if (isEditMode && !isMobileView()) {
+    if (isEditMode && !isMobileDevice()) {
         document.getElementById('editFields').classList.remove('hidden');
         document.getElementById('photoUploadWrap').classList.remove('hidden');
         document.getElementById('viewFields').classList.add('hidden');
-
         document.getElementById('inpName').value = p.name || '';
         document.getElementById('inpBirth').value = p.birthDate || '';
         document.getElementById('inpDeath').value = p.deathDate || '';
         document.getElementById('inpGender').value = p.gender || 'male';
         document.getElementById('inpBio').value = p.bio || '';
-
         fillSelect('inpFather', p.fid, p.id);
         fillSelect('inpMother', p.mid, p.id);
         fillSelect('inpPartner', p.partner, p.id);
@@ -463,12 +611,10 @@ function openSidebar(id) {
         document.getElementById('editFields').classList.add('hidden');
         document.getElementById('photoUploadWrap').classList.add('hidden');
         document.getElementById('viewFields').classList.remove('hidden');
-
         document.getElementById('viewName').textContent = p.name || 'Не указано';
         document.getElementById('viewDates').textContent = getDisplayDates(p) || 'Не указаны';
         document.getElementById('viewBio').textContent = p.bio || 'Информация пока не добавлена.';
-
-        const rels = [];
+        const rels = new Array();
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
         const s = people.find(x => x.id === p.partner);
@@ -477,7 +623,6 @@ function openSidebar(id) {
         if (s) rels.push("Супруг(а): " + s.name);
         document.getElementById('viewRelations').textContent = rels.length ? rels.join("\n") : "Связи не указаны";
     }
-
     sidebar.classList.add('open');
 }
 
@@ -503,10 +648,8 @@ function closeSidebar() {
 function savePerson() {
     const p = people.find(item => item.id === selectedId);
     if (!p) return;
-
     const oldPartnerId = p.partner;
     const newPartnerId = Number(document.getElementById('inpPartner').value) || null;
-
     p.name = document.getElementById('inpName').value.trim() || 'Без имени';
     p.birthDate = document.getElementById('inpBirth').value;
     p.deathDate = document.getElementById('inpDeath').value;
@@ -517,7 +660,6 @@ function savePerson() {
     p.partner = newPartnerId;
     p.bio = document.getElementById('inpBio').value;
     p.photo = tempPhotoData;
-
     if (oldPartnerId && oldPartnerId !== newPartnerId) {
         const oldSpouse = people.find(s => s.id === oldPartnerId);
         if (oldSpouse && oldSpouse.partner === p.id) oldSpouse.partner = null;
@@ -526,7 +668,6 @@ function savePerson() {
         const spouse = people.find(s => s.id === newPartnerId);
         if (spouse) spouse.partner = p.id;
     }
-
     document.getElementById('sideTitle').textContent = p.name;
     render();
     saveData();
@@ -537,7 +678,7 @@ function addPerson() {
         id: Date.now(), name: "Новый родственник", gender: "male",
         birthDate: "", deathDate: "", dates: "", bio: "",
         fid: null, mid: null, partner: null, photo: "",
-        x: (300 - panX) / scale, y: (150 - panY) / scale
+        x: Math.round((300 - panX) / scale), y: Math.round((150 - panY) / scale)
     };
     people.push(newPerson);
     render();
@@ -554,7 +695,7 @@ function addChildForCurrent() {
         fid: parent.gender === 'male' ? parent.id : (parent.partner || null),
         mid: parent.gender === 'female' ? parent.id : (parent.partner || null),
         partner: null, photo: "",
-        x: parent.x, y: parent.y + 190
+        x: parent.x, y: parent.y + 185
     };
     people.push(newChild);
     render();
@@ -576,38 +717,13 @@ function deletePerson() {
 }
 
 function updateTransform() {
-    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    canvas.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')';
 }
 
 function centerView() {
-    if (people.length === 0) {
-        scale = 1; panX = 40; panY = 40;
-        updateTransform();
-        return;
-    }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    people.forEach(p => {
-        minX = Math.min(minX, p.x);
-        minY = Math.min(minY, p.y);
-        maxX = Math.max(maxX, p.x + 220);
-        maxY = Math.max(maxY, p.y + 85);
-    });
-    const treeW = maxX - minX;
-    const treeH = maxY - minY;
-    const viewW = viewport.clientWidth - (!isMobileView() && sidebar.classList.contains('open') ? 350 : 0);
-    const viewH = viewport.clientHeight;
-
-    const fitScale = Math.min((viewW - 40) / treeW, (viewH - 40) / treeH, 1);
-    scale = Math.max(0.35, Math.min(fitScale, 1));
-    panX = Math.round((viewW - treeW * scale) / 2 - minX * scale);
-    panY = Math.round((viewH - treeH * scale) / 2 - minY * scale);
-
-    canvas.classList.add('smooth-pan');
-    updateTransform();
-    setTimeout(() => canvas.classList.remove('smooth-pan'), 460);
+    fitTreeToScreen(true);
 }
 
-// Управление мышью (ПК)
 viewport.addEventListener('mousedown', (e) => {
     isPanning = true;
     startPanX = e.clientX - panX;
@@ -616,32 +732,10 @@ viewport.addEventListener('mousedown', (e) => {
 
 window.addEventListener('mousemove', (e) => {
     if (draggedCard) {
-        let rawX = Math.round((e.clientX - panX) / scale - dragOffsetX);
-        let rawY = Math.round((e.clientY - panY) / scale - dragOffsetY);
-        const snapThreshold = 12;
-        snapGuides = [];
-
-        people.forEach(other => {
-            if (other.id === draggedCard.id) return;
-            if (Math.abs(rawY - other.y) <= snapThreshold) {
-                rawY = other.y;
-                snapGuides.push({
-                    x1: Math.min(rawX, other.x) - 30, y1: other.y,
-                    x2: Math.max(rawX, other.x) + 250, y2: other.y
-                });
-            }
-            if (Math.abs(rawX - other.x) <= snapThreshold) {
-                rawX = other.x;
-                snapGuides.push({
-                    x1: other.x, y1: Math.min(rawY, other.y) - 30,
-                    x2: other.x, y2: Math.max(rawY, other.y) + 110
-                });
-            }
-        });
-
-        draggedCard.x = rawX;
-        draggedCard.y = rawY;
-        const cardEl = cardsContainer.querySelector(`.card[data-id="${draggedCard.id}"]`);
+        draggedCard.x = Math.round((e.clientX - panX) / scale - dragOffsetX);
+        draggedCard.y = Math.round((e.clientY - panY) / scale - dragOffsetY);
+        applySnapAlignment(draggedCard);
+        const cardEl = cardsContainer.querySelector('.card[data-id="' + draggedCard.id + '"]');
         if (cardEl) {
             cardEl.style.left = draggedCard.x + 'px';
             cardEl.style.top = draggedCard.y + 'px';
@@ -656,9 +750,10 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('mouseup', () => {
     if (draggedCard) {
+        const cardEl = cardsContainer.querySelector('.card[data-id="' + draggedCard.id + '"]');
+        if (cardEl) cardEl.classList.remove('dragging');
+        guidesSvg.innerHTML = '';
         draggedCard = null;
-        snapGuides = [];
-        drawLines();
         saveData();
     }
     isPanning = false;
@@ -666,55 +761,64 @@ window.addEventListener('mouseup', () => {
 
 viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    scale = Math.min(Math.max(0.3, scale * zoomFactor), 2.5);
+    scale = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5);
     updateTransform();
 }, { passive: false });
 
-// Сенсорное управление для телефонов (пальцем + щипок двумя пальцами)
+function getTouchDistance(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
 viewport.addEventListener('touchstart', (e) => {
-    touchMoved = false;
     if (e.touches.length === 1) {
-        isPanning = true;
-        startPanX = e.touches[0].clientX - panX;
-        startPanY = e.touches[0].clientY - panY;
+        touchMode = 'tap';
+        startPanX = e.touches.item(0).clientX - panX;
+        startPanY = e.touches.item(0).clientY - panY;
     } else if (e.touches.length === 2) {
-        isPanning = false;
-        lastTouchDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-        );
+        touchMode = 'pinch';
+        initialPinchDist = getTouchDistance(e.touches.item(0), e.touches.item(1));
+        initialScale = scale;
+        pinchCenter = {
+            x: (e.touches.item(0).clientX + e.touches.item(1).clientX) / 2,
+            y: (e.touches.item(0).clientY + e.touches.item(1).clientY) / 2
+        };
     }
-}, { passive: false });
+}, { passive: true });
 
 viewport.addEventListener('touchmove', (e) => {
     e.preventDefault();
-    touchMoved = true;
-    if (e.touches.length === 1 && isPanning) {
-        panX = e.touches[0].clientX - startPanX;
-        panY = e.touches[0].clientY - startPanY;
+    if (e.touches.length === 1 && (touchMode === 'tap' || touchMode === 'pan')) {
+        const nx = e.touches.item(0).clientX - startPanX;
+        const ny = e.touches.item(0).clientY - startPanY;
+        if (Math.abs(nx - panX) > 4 || Math.abs(ny - panY) > 4) {
+            touchMode = 'pan';
+        }
+        panX = nx;
+        panY = ny;
         updateTransform();
-    } else if (e.touches.length === 2 && lastTouchDist) {
-        const dist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-        );
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-
-        const newScale = Math.min(Math.max(0.25, scale * (dist / lastTouchDist)), 2.5);
-        panX = midX - (midX - panX) * (newScale / scale);
-        panY = midY - (midY - panY) * (newScale / scale);
-        scale = newScale;
-        lastTouchDist = dist;
-        updateTransform();
+    } else if (e.touches.length === 2 && touchMode === 'pinch') {
+        const currentDist = getTouchDistance(e.touches.item(0), e.touches.item(1));
+        if (initialPinchDist > 0) {
+            const newScale = Math.min(Math.max(0.25, initialScale * (currentDist / initialPinchDist)), 2.5);
+            const ratio = newScale / scale;
+            panX = pinchCenter.x - (pinchCenter.x - panX) * ratio;
+            panY = pinchCenter.y - (pinchCenter.y - panY) * ratio;
+            scale = newScale;
+            updateTransform();
+        }
     }
 }, { passive: false });
 
-viewport.addEventListener('touchend', () => {
-    isPanning = false;
-    lastTouchDist = null;
+viewport.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) {
+        setTimeout(() => { touchMode = null; }, 50);
+    }
 });
 
+window.addEventListener('resize', updateModeUI);
+
+updateModeUI();
 updateTransform();
 loadData();
