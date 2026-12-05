@@ -57,6 +57,12 @@
             <div class="field"><label>Дата рождения</label><input type="date" id="inpBirth"></div>
             <div class="field"><label>Дата смерти</label><input type="date" id="inpDeath"></div>
         </div>
+        <div class="field" style="margin-top: -6px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;">
+                <input type="checkbox" id="inpIsAlive" style="width: auto; margin: 0;" onchange="toggleDeathInput()">
+                Жив(а) (указать «н.в.»)
+            </label>
+        </div>
         <div class="field"><label>Пол</label><select id="inpGender"><option value="male">Мужской</option><option value="female">Женский</option></select></div>
         <div class="field"><label>Отец</label><select id="inpFather"></select></div>
         <div class="field"><label>Мать</label><select id="inpMother"></select></div>
