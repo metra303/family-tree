@@ -42,7 +42,8 @@
     "partner": null,
     "photo": "",
     "x": 955,
-    "y": 300
+    "y": 300,
+    "isAlive": true
   },
   {
     "id": 1796479351923,
