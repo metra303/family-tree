@@ -761,7 +761,17 @@ window.addEventListener('mouseup', () => {
 
 viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
-    scale = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5);
+    const rect = viewport.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+    const newScale = Math.min(Math.max(0.25, scale * zoomFactor), 2.5);
+
+    panX = mouseX - (mouseX - panX) * (newScale / scale);
+    panY = mouseY - (mouseY - panY) * (newScale / scale);
+    scale = newScale;
+
     updateTransform();
 }, { passive: false });
 
