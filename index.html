@@ -5,86 +5,332 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Семейное дерево</title>
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
         body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow: hidden; background-color: #f1f5f9; color: #1e293b;
+            overflow: hidden;
+            background-color: #f1f5f9;
+            user-select: none;
         }
         #toolbar {
-            position: fixed; top: 0; left: 0; right: 0; height: 56px;
-            background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 20px; z-index: 100;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 200;
         }
-        .left-side { display: flex; align-items: center; gap: 12px; }
-        #toolbar h1 { font-size: 18px; margin: 0; }
-        .status { font-size: 13px; color: #64748b; }
-        .btn-group { display: flex; gap: 8px; }
+        .left-side {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #toolbar h1 {
+            font-size: 18px;
+            margin: 0;
+            color: #0f172a;
+        }
+        .status {
+            font-size: 13px;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
         button {
-            background: #2563eb; color: white; border: none;
-            padding: 8px 14px; border-radius: 6px; cursor: pointer;
-            font-size: 14px; font-weight: 500; transition: background 0.15s;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s;
         }
-        button:hover { background: #1d4ed8; }
-        button.secondary { background: #e2e8f0; color: #334155; }
-        button.secondary:hover { background: #cbd5e1; }
-        button.danger { background: #ef4444; }
-        button.danger:hover { background: #dc2626; }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button.secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        button.secondary:hover {
+            background: #cbd5e1;
+        }
+        button.danger {
+            background: #ef4444;
+            color: white;
+        }
+        button.danger:hover {
+            background: #dc2626;
+        }
+        button.admin-active {
+            background: #16a34a;
+            color: white;
+        }
+        button.admin-active:hover {
+            background: #15803d;
+        }
 
+        /* Холст */
         #viewport {
-            position: relative; width: 100%; height: calc(100% - 56px);
-            margin-top: 56px; overflow: hidden; cursor: grab;
+            position: relative;
+            width: 100%;
+            height: calc(100% - 58px);
+            margin-top: 58px;
+            overflow: hidden;
+            cursor: grab;
             background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
             background-size: 24px 24px;
         }
-        #viewport:active { cursor: grabbing; }
+        #viewport:active {
+            cursor: grabbing;
+        }
         #canvas {
-            position: absolute; top: 0; left: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
             transform-origin: 0 0;
         }
-        #lines {
-            position: absolute; top: 0; left: 0;
-            width: 6000px; height: 6000px; pointer-events: none;
+        #connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10000px;
+            height: 10000px;
+            pointer-events: none;
+            overflow: visible;
         }
-        .node {
-            position: absolute; width: 220px; background: #ffffff;
-            border-radius: 10px; padding: 12px 14px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            border-top: 4px solid #3b82f6; cursor: pointer;
-            transition: transform 0.12s, box-shadow 0.12s;
-            user-select: none;
-        }
-        .node.female { border-top-color: #ec4899; }
-        .node:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-        }
-        .node.selected { outline: 2px solid #2563eb; }
-        .node-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; line-height: 1.3; }
-        .node-dates { font-size: 12px; color: #64748b; }
 
-        #drawer {
-            position: fixed; top: 56px; right: -380px; width: 360px; max-width: 100%;
-            height: calc(100% - 56px); background: #ffffff;
-            box-shadow: -4px 0 16px rgba(0,0,0,0.1);
-            padding: 20px; z-index: 90; transition: right 0.25s ease;
-            overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+        /* Карточка родственника */
+        .node {
+            position: absolute;
+            width: 230px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border: 2px solid transparent;
+            border-top: 5px solid #3b82f6;
+            cursor: pointer;
+            transition: box-shadow 0.15s, border-color 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        #drawer.open { right: 0; }
-        .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-        .drawer-header h2 { margin: 0; font-size: 17px; }
-        .close-btn { background: none; color: #64748b; font-size: 20px; padding: 2px 8px; }
-        .close-btn:hover { background: #f1f5f9; color: #0f172a; }
-        .field { display: flex; flex-direction: column; gap: 5px; }
-        .field label { font-size: 12px; font-weight: 600; color: #475569; }
+        .node.female {
+            border-top-color: #ec4899;
+        }
+        .node:hover {
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+        }
+        .node.selected {
+            border-color: #2563eb;
+        }
+        .node-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+        }
+        .node-info {
+            overflow: hidden;
+            flex: 1;
+        }
+        .node-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #0f172a;
+            margin-bottom: 4px;
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+        .node-dates {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Боковая панель карточки */
+        #sidebar {
+            position: fixed;
+            top: 58px;
+            right: 0;
+            width: 350px;
+            height: calc(100% - 58px);
+            background: #ffffff;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.08);
+            padding: 20px;
+            z-index: 150;
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        #sidebar.open {
+            transform: translateX(0);
+        }
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 17px;
+            color: #0f172a;
+        }
+        .close-btn {
+            background: transparent;
+            color: #64748b;
+            font-size: 20px;
+            padding: 4px 8px;
+        }
+        .close-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Фото в панели */
+        .photo-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .photo-preview {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e2e8f0;
+            border: 2px solid #cbd5e1;
+        }
+
+        /* Поля формы и просмотр */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
         .field input, .field select, .field textarea {
-            padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
-            font-size: 14px; font-family: inherit;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
         }
-        .field textarea { resize: vertical; min-height: 90px; }
-        .drawer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-        .hint { font-size: 12px; color: #64748b; background: #f8fafc; padding: 10px; border-radius: 6px; }
+        .field textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+        .view-value {
+            font-size: 14px;
+            color: #1e293b;
+            background: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 6px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        .sidebar-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .sidebar-actions button {
+            flex: 1;
+        }
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            line-height: 1.4;
+        }
+
+        /* Модальное окно ввода пароля */
+        #passwordModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+        #passwordModal.show {
+            display: flex;
+        }
+        .modal-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal-card h3 {
+            margin: 0;
+            font-size: 17px;
+            color: #0f172a;
+        }
+        .modal-card input {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .modal-error {
+            color: #dc2626;
+            font-size: 13px;
+            display: none;
+        }
+        .modal-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
     </style>
 </head>
 <body>
@@ -94,111 +340,247 @@
         <h1>Семейное дерево</h1>
         <span id="syncStatus" class="status">Загрузка...</span>
     </div>
-    <div class="btn-group">
-        <button class="secondary" onclick="centerTree()">По центру</button>
-        <button onclick="addNewPerson()">+ Добавить человека</button>
+    <div class="actions">
+        <button class="secondary" onclick="resetView()">По центру</button>
+        <button id="addPersonBtn" style="display:none;" onclick="addNewPerson()">+ Добавить человека</button>
+        <button id="editModeBtn" class="secondary" onclick="toggleEditMode()">🔒 Редактировать</button>
     </div>
 </div>
 
 <div id="viewport">
     <div id="canvas">
-        <svg id="lines"></svg>
-        <div id="nodes"></div>
+        <svg id="connections"></svg>
+        <div id="nodesContainer"></div>
     </div>
 </div>
 
-<div id="drawer">
-    <div class="drawer-header">
-        <h2 id="drawerTitle">Карточка</h2>
-        <button class="close-btn" onclick="closeDrawer()">✕</button>
+<!-- Боковая панель -->
+<div id="sidebar">
+    <div class="sidebar-header">
+        <h2 id="panelTitle">Карточка</h2>
+        <button class="close-btn" onclick="closeSidebar()">✕</button>
     </div>
-    <div class="field">
-        <label>ФИО</label>
-        <input type="text" id="editName">
+
+    <!-- Блок фото -->
+    <div class="photo-box">
+        <img id="editPhotoPreview" class="photo-preview" src="" alt="Фото">
+        <div id="photoControls" style="display:none; gap:6px;">
+            <button type="button" class="secondary" style="font-size:12px; padding:6px 10px;" onclick="document.getElementById('photoInput').click()">📷 Загрузить фото</button>
+            <button type="button" class="danger" style="font-size:12px; padding:6px 10px;" onclick="removePhoto()">Удалить</button>
+            <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+        </div>
     </div>
-    <div class="field">
-        <label>Даты жизни (например: 1950 — 2020)</label>
-        <input type="text" id="editDates">
+
+    <!-- Режим РЕДАКТИРОВАНИЯ -->
+    <div id="editFormBlock" style="display:none; flex-direction:column; gap:12px;">
+        <div class="field">
+            <label>ФИО</label>
+            <input type="text" id="editName" placeholder="Иванов Иван Иванович">
+        </div>
+        <div class="field">
+            <label>Даты жизни (например: 1950 — 2020)</label>
+            <input type="text" id="editDates" placeholder="1950 — н.в.">
+        </div>
+        <div class="field">
+            <label>Пол</label>
+            <select id="editGender">
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Отец</label>
+            <select id="editFather"></select>
+        </div>
+        <div class="field">
+            <label>Мать</label>
+            <select id="editMother"></select>
+        </div>
+        <div class="field">
+            <label>Супруг / Супруга</label>
+            <select id="editSpouse"></select>
+        </div>
+        <div class="field">
+            <label>Информация / Биография</label>
+            <textarea id="editBio" placeholder="Место рождения, профессия, интересные факты..."></textarea>
+        </div>
+        <div class="sidebar-actions">
+            <button onclick="saveCardChanges()">Сохранить</button>
+            <button class="secondary" onclick="addChildToSelected()">+ Ребёнок</button>
+            <button class="danger" onclick="deleteSelected()">Удалить</button>
+        </div>
     </div>
-    <div class="field">
-        <label>Пол</label>
-        <select id="editGender">
-            <option value="male">Мужской</option>
-            <option value="female">Женский</option>
-        </select>
+
+    <!-- Режим ПРОСМОТРА (для родственников) -->
+    <div id="viewFormBlock" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+            <label>ФИО</label>
+            <div class="view-value" id="viewName"></div>
+        </div>
+        <div class="field">
+            <label>Даты жизни</label>
+            <div class="view-value" id="viewDates"></div>
+        </div>
+        <div class="field" id="viewParentsBlock">
+            <label>Родители</label>
+            <div class="view-value" id="viewParents"></div>
+        </div>
+        <div class="field" id="viewSpouseBlock">
+            <label>Супруг / Супруга</label>
+            <div class="view-value" id="viewSpouse"></div>
+        </div>
+        <div class="field">
+            <label>Информация / Биография</label>
+            <div class="view-value" id="viewBio"></div>
+        </div>
     </div>
-    <div class="field">
-        <label>Отец</label>
-        <select id="editFid"></select>
+
+    <div class="hint" id="sidebarHint">
+        Нажмите на любого человека в дереве, чтобы посмотреть информацию о нём.
     </div>
-    <div class="field">
-        <label>Мать</label>
-        <select id="editMid"></select>
-    </div>
-    <div class="field">
-        <label>Супруг / Супруга</label>
-        <select id="editSpouse"></select>
-    </div>
-    <div class="field">
-        <label>Информация / Биография</label>
-        <textarea id="editBio"></textarea>
-    </div>
-    <div class="drawer-actions">
-        <button onclick="savePersonChanges()">Сохранить</button>
-        <button class="secondary" onclick="addChildToCurrent()">+ Ребёнок</button>
-        <button class="danger" onclick="deleteCurrentPerson()">Удалить</button>
-    </div>
-    <div class="hint">
-        💡 Чтобы переместить карточку вручную, зажмите её мышкой и перетащите. Колёсико мыши меняет масштаб.
+</div>
+
+<!-- Окно пароля -->
+<div id="passwordModal">
+    <div class="modal-card">
+        <h3>Вход в режим редактирования</h3>
+        <input type="password" id="passwordInput" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') confirmPassword()">
+        <div class="modal-error" id="passwordError">Неверный пароль</div>
+        <div class="modal-btns">
+            <button class="secondary" onclick="closePasswordModal()">Отмена</button>
+            <button onclick="confirmPassword()">Войти</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // ВСТАВЬТЕ ВАШИ ДАННЫЕ ИЗ JSONBIN.IO СЮДА:
+    // ==========================================
+    // НАСТРОЙКИ (уже заполнены вашими ключами)
+    // ==========================================
     const BIN_ID = "6b13f6039ae09061bb996dd8";
     const API_KEY = "$2a$10$2QB6teGNogfnM2SdUCThFuzcVdopez3svnihVL1my4xBKxpfyMS4y";
+    const ADMIN_PASSWORD = "123"; // <-- Можете поменять пароль на свой
+    // ==========================================
 
     const statusEl = document.getElementById('syncStatus');
     const viewport = document.getElementById('viewport');
     const canvas = document.getElementById('canvas');
-    const nodesContainer = document.getElementById('nodes');
-    const linesSvg = document.getElementById('lines');
-    const drawer = document.getElementById('drawer');
+    const nodesContainer = document.getElementById('nodesContainer');
+    const connectionsSvg = document.getElementById('connections');
+    const sidebar = document.getElementById('sidebar');
 
-    let people = [];
-    let selectedId = null;
+    // Стандартная заглушка-аватар (SVG Data URI)
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 66, 80 66, 80 88' fill='%23ffffff'/></svg>";
 
-    // Параметры камеры (панорамирование и масштаб)
-    let scale = 1;
-    let panX = 100;
-    let panY = 80;
-    let isPanning = false;
-    let startPanX = 0, startPanY = 0;
+    let isEditMode = false;
+    let currentPhotoData = "";
 
-    // Перетаскивание карточек
-    let draggingNode = null;
-    let dragOffsetX = 0, dragOffsetY = 0;
-    let hasMovedNode = false;
-
-    const defaultData = [
-        { id: 1, pids: [2], name: "Иванов Иван Петрович", gender: "male", dates: "1950 — 2020", bio: "Основатель ветки. Инженер-строитель.", x: 100, y: 60 },
-        { id: 2, pids: [1], name: "Иванова Мария Сергеевна", gender: "female", dates: "1953 — н.в.", bio: "Учительница математики.", x: 380, y: 60 },
-        { id: 3, fid: 1, mid: 2, name: "Иванов Алексей Иванович", gender: "male", dates: "1980 — н.в.", bio: "Старший сын.", x: 100, y: 240 },
-        { id: 4, fid: 1, mid: 2, name: "Соколова Елена Ивановна", gender: "female", dates: "1985 — н.в.", bio: "Младшая дочь.", x: 380, y: 240 }
+    let people = [
+        { id: 1, name: "Иванов Иван Петрович", gender: "male", dates: "1950 — 2020", bio: "Основатель ветки.", x: 250, y: 80, spouseId: 2, photo: "" },
+        { id: 2, name: "Иванова Мария Сергеевна", gender: "female", dates: "1953 — н.в.", bio: "Учительница.", x: 540, y: 80, spouseId: 1, photo: "" },
+        { id: 3, fid: 1, mid: 2, name: "Иванов Алексей Иванович", gender: "male", dates: "1980 — н.в.", bio: "Сын.", x: 395, y: 270, photo: "" }
     ];
+
+    let selectedId = null;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
 
     function updateTransform() {
         canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
     }
 
-    function centerTree() {
+    function resetView() {
         scale = 1;
-        panX = 80;
-        panY = 60;
+        panX = 0;
+        panY = 0;
         updateTransform();
     }
 
-    // Панорамирование фона
+    // --- Управление режимом редактирования ---
+    function toggleEditMode() {
+        if (isEditMode) {
+            isEditMode = false;
+            applyModeUI();
+        } else {
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordModal').classList.add('show');
+            setTimeout(() => document.getElementById('passwordInput').focus(), 50);
+        }
+    }
+
+    function closePasswordModal() {
+        document.getElementById('passwordModal').classList.remove('show');
+    }
+
+    function confirmPassword() {
+        const val = document.getElementById('passwordInput').value;
+        if (val === ADMIN_PASSWORD) {
+            isEditMode = true;
+            closePasswordModal();
+            applyModeUI();
+        } else {
+            document.getElementById('passwordError').style.display = 'block';
+        }
+    }
+
+    function applyModeUI() {
+        const btn = document.getElementById('editModeBtn');
+        const addBtn = document.getElementById('addPersonBtn');
+        if (isEditMode) {
+            btn.textContent = "🔓 Режим правки (Выйти)";
+            btn.className = "admin-active";
+            addBtn.style.display = "inline-block";
+            document.getElementById('sidebarHint').textContent = "Режим редактирования: перетаскивайте карточки мышкой, нажимайте на карточку чтобы изменить данные или загрузить фото.";
+        } else {
+            btn.textContent = "🔒 Редактировать";
+            btn.className = "secondary";
+            addBtn.style.display = "none";
+            document.getElementById('sidebarHint').textContent = "Нажмите на любого человека в дереве, чтобы посмотреть информацию о нём.";
+        }
+        if (selectedId) {
+            openSidebar(selectedId);
+        }
+    }
+
+    // --- Загрузка и сжатие фото ---
+    function handlePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvasTmp = document.createElement('canvas');
+                const size = 160;
+                canvasTmp.width = size;
+                canvasTmp.height = size;
+                const ctx = canvasTmp.getContext('2d');
+
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                currentPhotoData = canvasTmp.toDataURL('image/jpeg', 0.72);
+                document.getElementById('editPhotoPreview').src = currentPhotoData;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+        currentPhotoData = "";
+        document.getElementById('editPhotoPreview').src = DEFAULT_AVATAR;
+    }
+
+    // --- Зум и панорамирование ---
+    let isPanning = false;
+    let startPanX = 0;
+    let startPanY = 0;
+
     viewport.addEventListener('mousedown', (e) => {
         if (e.target.closest('.node')) return;
         isPanning = true;
@@ -211,323 +593,399 @@
             panX = e.clientX - startPanX;
             panY = e.clientY - startPanY;
             updateTransform();
-        } else if (draggingNode) {
-            hasMovedNode = true;
-            const rect = viewport.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left - panX) / scale;
-            const mouseY = (e.clientY - rect.top - panY) / scale;
-            draggingNode.x = Math.round(mouseX - dragOffsetX);
-            draggingNode.y = Math.round(mouseY - dragOffsetY);
-            render();
         }
     });
 
     window.addEventListener('mouseup', () => {
         isPanning = false;
-        if (draggingNode) {
-            if (hasMovedNode) saveData();
-            draggingNode = null;
-        }
     });
 
-    // Зум колесиком
     viewport.addEventListener('wheel', (e) => {
         e.preventDefault();
-        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-        const newScale = Math.min(Math.max(0.3, scale * zoomFactor), 2.5);
+        const zoomFactor = 0.08;
+        const delta = e.deltaY < 0 ? 1 + zoomFactor : 1 - zoomFactor;
+        const newScale = Math.min(Math.max(0.3, scale * delta), 2.5);
+
         const rect = viewport.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
+
         panX = mouseX - (mouseX - panX) * (newScale / scale);
         panY = mouseY - (mouseY - panY) * (newScale / scale);
         scale = newScale;
         updateTransform();
     }, { passive: false });
 
-    // Авторасстановка координат, если их нет
-    function ensurePositions() {
-        let col = 0;
-        people.forEach((p, idx) => {
-            if (typeof p.x !== 'number' || typeof p.y !== 'number') {
-                const level = (p.fid || p.mid) ? 1 : 0;
-                p.x = 100 + (idx % 4) * 260;
-                p.y = 60 + level * 180 + Math.floor(idx / 4) * 160;
-            }
-        });
-    }
-
-    function render() {
-        ensurePositions();
+    // --- Отрисовка дерева ---
+    function renderTree() {
         nodesContainer.innerHTML = '';
-        linesSvg.innerHTML = '';
 
-        const cardW = 220;
-        const cardH = 74;
+        people.forEach((person, index) => {
+            if (typeof person.x !== 'number') person.x = 180 + (index % 4) * 260;
+            if (typeof person.y !== 'number') person.y = 80 + Math.floor(index / 4) * 190;
 
-        // 1. Рисуем линии связей
-        const drawnPairs = new Set();
-
-        people.forEach(p => {
-            // Линия между супругами
-            if (Array.isArray(p.pids)) {
-                p.pids.forEach(pid => {
-                    const spouse = people.find(x => x.id == pid);
-                    if (spouse) {
-                        const pairKey = [p.id, spouse.id].sort().join('-');
-                        if (!drawnPairs.has(pairKey)) {
-                            drawnPairs.add(pairKey);
-                            const x1 = p.x + cardW / 2;
-                            const y1 = p.y + cardH / 2;
-                            const x2 = spouse.x + cardW / 2;
-                            const y2 = spouse.y + cardH / 2;
-                            drawLine(x1, y1, x2, y2, '#ec4899', '6,4');
-                        }
-                    }
-                });
-            }
-
-            // Линии от родителей к ребёнку
-            const father = people.find(x => x.id == p.fid);
-            const mother = people.find(x => x.id == p.mid);
-            const childX = p.x + cardW / 2;
-            const childY = p.y;
-
-            if (father && mother) {
-                const midX = (father.x + mother.x + cardW) / 2;
-                const midY = (father.y + mother.y + cardH) / 2;
-                drawCurve(midX, midY, childX, childY, '#64748b');
-            } else if (father) {
-                drawCurve(father.x + cardW / 2, father.y + cardH, childX, childY, '#64748b');
-            } else if (mother) {
-                drawCurve(mother.x + cardW / 2, mother.y + cardH, childX, childY, '#64748b');
-            }
-        });
-
-        // 2. Рисуем карточки
-        people.forEach(p => {
             const el = document.createElement('div');
-            el.className = `node ${p.gender === 'female' ? 'female' : ''} ${p.id === selectedId ? 'selected' : ''}`;
-            el.style.left = p.x + 'px';
-            el.style.top = p.y + 'px';
+            el.className = `node ${person.gender === 'female' ? 'female' : ''} ${person.id === selectedId ? 'selected' : ''}`;
+            el.dataset.id = person.id;
+            el.style.left = person.x + 'px';
+            el.style.top = person.y + 'px';
+
+            const avatarSrc = person.photo ? person.photo : DEFAULT_AVATAR;
+
             el.innerHTML = `
-                <div class="node-name">${escapeHtml(p.name || 'Без имени')}</div>
-                <div class="node-dates">${escapeHtml(p.dates || '')}</div>
+                <img class="node-avatar" src="${avatarSrc}" alt="">
+                <div class="node-info">
+                    <div class="node-name">${escapeHtml(person.name)}</div>
+                    <div class="node-dates">${escapeHtml(person.dates || '')}</div>
+                </div>
             `;
+
+            // Перетаскивание карточки (только в режиме редактирования)
+            let isDragging = false;
+            let hasMoved = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let origX = person.x;
+            let origY = person.y;
 
             el.addEventListener('mousedown', (e) => {
                 e.stopPropagation();
-                draggingNode = p;
-                hasMovedNode = false;
-                const rect = viewport.getBoundingClientRect();
-                const mouseX = (e.clientX - rect.left - panX) / scale;
-                const mouseY = (e.clientY - rect.top - panY) / scale;
-                dragOffsetX = mouseX - p.x;
-                dragOffsetY = mouseY - p.y;
+                isDragging = true;
+                hasMoved = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                origX = person.x;
+                origY = person.y;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging || !isEditMode) return;
+                const dx = (e.clientX - dragStartX) / scale;
+                const dy = (e.clientY - dragStartY) / scale;
+                if (Math.abs(dx) > 3 || Math.abs(dy) > 3) hasMoved = true;
+                person.x = Math.round(origX + dx);
+                person.y = Math.round(origY + dy);
+                el.style.left = person.x + 'px';
+                el.style.top = person.y + 'px';
+                drawLines();
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (hasMoved && isEditMode) {
+                    saveData();
+                }
             });
 
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (!hasMovedNode) openDrawer(p.id);
+                if (!hasMoved) {
+                    openSidebar(person.id);
+                }
             });
 
             nodesContainer.appendChild(el);
         });
+
+        drawLines();
     }
 
-    function drawLine(x1, y1, x2, y2, color, dash = '') {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', x1);
-        line.setAttribute('y1', y1);
-        line.setAttribute('x2', x2);
-        line.setAttribute('y2', y2);
-        line.setAttribute('stroke', color);
-        line.setAttribute('stroke-width', '2');
-        if (dash) line.setAttribute('stroke-dasharray', dash);
-        linesSvg.appendChild(line);
+    // --- Отрисовка связей по реальным размерам карточек ---
+    function drawLines() {
+        connectionsSvg.innerHTML = '';
+
+        // Собираем реальные координаты и размеры каждой карточки из DOM
+        const rects = {};
+        document.querySelectorAll('.node').forEach(el => {
+            const id = Number(el.dataset.id);
+            const p = people.find(item => item.id === id);
+            if (p) {
+                rects[id] = {
+                    x: p.x,
+                    y: p.y,
+                    w: el.offsetWidth || 230,
+                    h: el.offsetHeight || 82
+                };
+            }
+        });
+
+        const drawnSpouses = new Set();
+
+        // 1. Линии между супругами
+        people.forEach(p => {
+            if (p.spouseId && rects[p.id] && rects[p.spouseId]) {
+                const pairKey = [p.id, p.spouseId].sort().join('-');
+                if (!drawnSpouses.has(pairKey)) {
+                    drawnSpouses.add(pairKey);
+                    const r1 = rects[p.id];
+                    const r2 = rects[p.spouseId];
+
+                    const leftR = r1.x <= r2.x ? r1 : r2;
+                    const rightR = r1.x <= r2.x ? r2 : r1;
+
+                    const x1 = leftR.x + leftR.w;
+                    const y1 = leftR.y + leftR.h / 2;
+                    const x2 = rightR.x;
+                    const y2 = rightR.y + rightR.h / 2;
+
+                    createSvgPath(`M ${x1} ${y1} L ${x2} ${y2}`, '#ec4899', true);
+                }
+            }
+        });
+
+        // 2. Линии от родителей к детям
+        people.forEach(child => {
+            const childR = rects[child.id];
+            if (!childR) return;
+
+            const fatherR = child.fid ? rects[child.fid] : null;
+            const motherR = child.mid ? rects[child.mid] : null;
+
+            const childTopX = childR.x + childR.w / 2;
+            const childTopY = childR.y;
+
+            if (fatherR && motherR) {
+                // Если оба родителя указаны: линия идет от середины между ними
+                const startX = (fatherR.x + fatherR.w / 2 + motherR.x + motherR.w / 2) / 2;
+                const startY = Math.max(fatherR.y + fatherR.h / 2, motherR.y + motherR.h / 2);
+                const midY = (startY + childTopY) / 2;
+                const d = `M ${startX} ${startY} C ${startX} ${midY}, ${childTopX} ${midY}, ${childTopX} ${childTopY}`;
+                createSvgPath(d, '#64748b', false);
+            } else if (fatherR || motherR) {
+                // Если указан один родитель: строго от нижнего края его карточки
+                const parentR = fatherR || motherR;
+                const startX = parentR.x + parentR.w / 2;
+                const startY = parentR.y + parentR.h;
+                const midY = (startY + childTopY) / 2;
+                const d = `M ${startX} ${startY} C ${startX} ${midY}, ${childTopX} ${midY}, ${childTopX} ${childTopY}`;
+                createSvgPath(d, '#64748b', false);
+            }
+        });
     }
 
-    function drawCurve(x1, y1, x2, y2, color) {
+    function createSvgPath(d, color, dashed) {
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const midY = (y1 + y2) / 2;
-        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
         path.setAttribute('d', d);
-        path.setAttribute('fill', 'none');
         path.setAttribute('stroke', color);
         path.setAttribute('stroke-width', '2');
-        linesSvg.appendChild(path);
+        path.setAttribute('fill', 'none');
+        if (dashed) path.setAttribute('stroke-dasharray', '6,4');
+        connectionsSvg.appendChild(path);
     }
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    function openDrawer(id) {
+    // --- Боковая панель ---
+    function openSidebar(id) {
         selectedId = id;
         const person = people.find(p => p.id === id);
         if (!person) return;
 
-        document.getElementById('drawerTitle').textContent = person.name || 'Карточка';
-        document.getElementById('editName').value = person.name || '';
-        document.getElementById('editDates').value = person.dates || '';
-        document.getElementById('editGender').value = person.gender || 'male';
-        document.getElementById('editBio').value = person.bio || '';
+        document.querySelectorAll('.node').forEach(el => {
+            el.classList.toggle('selected', Number(el.dataset.id) === id);
+        });
 
-        fillSelect('editFid', people.filter(p => p.id !== id && p.gender === 'male'), person.fid);
-        fillSelect('editMid', people.filter(p => p.id !== id && p.gender === 'female'), person.mid);
-        const currentSpouse = Array.isArray(person.pids) && person.pids.length ? person.pids[0] : '';
-        fillSelect('editSpouse', people.filter(p => p.id !== id), currentSpouse);
+        document.getElementById('panelTitle').textContent = person.name;
+        currentPhotoData = person.photo || "";
+        document.getElementById('editPhotoPreview').src = currentPhotoData || DEFAULT_AVATAR;
 
-        drawer.classList.add('open');
-        render();
+        if (isEditMode) {
+            document.getElementById('photoControls').style.display = 'flex';
+            document.getElementById('editFormBlock').style.display = 'flex';
+            document.getElementById('viewFormBlock').style.display = 'none';
+
+            document.getElementById('editName').value = person.name || '';
+            document.getElementById('editDates').value = person.dates || '';
+            document.getElementById('editGender').value = person.gender || 'male';
+            document.getElementById('editBio').value = person.bio || '';
+
+            fillSelect('editFather', person.fid, person.id);
+            fillSelect('editMother', person.mid, person.id);
+            fillSelect('editSpouse', person.spouseId, person.id);
+        } else {
+            document.getElementById('photoControls').style.display = 'none';
+            document.getElementById('editFormBlock').style.display = 'none';
+            document.getElementById('viewFormBlock').style.display = 'flex';
+
+            document.getElementById('viewName').textContent = person.name || 'Без имени';
+            document.getElementById('viewDates').textContent = person.dates || 'Не указаны';
+            document.getElementById('viewBio').textContent = person.bio || 'Нет дополнительной информации.';
+
+            const father = people.find(p => p.id === person.fid);
+            const mother = people.find(p => p.id === person.mid);
+            const parentsList = [father ? `Отец: ${father.name}` : '', mother ? `Мать: ${mother.name}` : ''].filter(Boolean);
+            if (parentsList.length > 0) {
+                document.getElementById('viewParentsBlock').style.display = 'flex';
+                document.getElementById('viewParents').textContent = parentsList.join('\n');
+            } else {
+                document.getElementById('viewParentsBlock').style.display = 'none';
+            }
+
+            const spouse = people.find(p => p.id === person.spouseId);
+            if (spouse) {
+                document.getElementById('viewSpouseBlock').style.display = 'flex';
+                document.getElementById('viewSpouse').textContent = spouse.name;
+            } else {
+                document.getElementById('viewSpouseBlock').style.display = 'none';
+            }
+        }
+
+        sidebar.classList.add('open');
     }
 
-    function fillSelect(selectId, list, selectedVal) {
-        const sel = document.getElementById(selectId);
-        sel.innerHTML = '<option value="">— Не указано —</option>';
-        list.forEach(item => {
+    function closeSidebar() {
+        selectedId = null;
+        sidebar.classList.remove('open');
+        document.querySelectorAll('.node').forEach(el => el.classList.remove('selected'));
+    }
+
+    function fillSelect(selectId, currentValue, excludeId) {
+        const select = document.getElementById(selectId);
+        select.innerHTML = '<option value="">— Не указано —</option>';
+        people.forEach(p => {
+            if (p.id === excludeId) return;
             const opt = document.createElement('option');
-            opt.value = item.id;
-            opt.textContent = item.name;
-            if (String(item.id) === String(selectedVal)) opt.selected = true;
-            sel.appendChild(opt);
+            opt.value = p.id;
+            opt.textContent = p.name;
+            if (p.id === currentValue) opt.selected = true;
+            select.appendChild(opt);
         });
     }
 
-    function closeDrawer() {
-        selectedId = null;
-        drawer.classList.remove('open');
-        render();
-    }
-
-    function savePersonChanges() {
+    function saveCardChanges() {
+        if (!selectedId || !isEditMode) return;
         const person = people.find(p => p.id === selectedId);
         if (!person) return;
 
         person.name = document.getElementById('editName').value.trim() || 'Без имени';
         person.dates = document.getElementById('editDates').value.trim();
         person.gender = document.getElementById('editGender').value;
-        person.bio = document.getElementById('editBio').value;
+        person.bio = document.getElementById('editBio').value.trim();
+        person.photo = currentPhotoData;
 
-        const fidVal = document.getElementById('editFid').value;
-        const midVal = document.getElementById('editMid').value;
+        const fidVal = document.getElementById('editFather').value;
+        const midVal = document.getElementById('editMother').value;
         const spouseVal = document.getElementById('editSpouse').value;
 
         person.fid = fidVal ? Number(fidVal) : null;
         person.mid = midVal ? Number(midVal) : null;
 
-        // Обновляем двустороннюю связь супругов
-        people.forEach(p => {
-            if (Array.isArray(p.pids)) {
-                p.pids = p.pids.filter(pid => pid !== person.id);
-            }
-        });
-        if (spouseVal) {
-            const spId = Number(spouseVal);
-            person.pids = [spId];
-            const spouse = people.find(p => p.id === spId);
-            if (spouse) {
-                spouse.pids = Array.isArray(spouse.pids) ? [...new Set([...spouse.pids, person.id])] : [person.id];
-            }
-        } else {
-            person.pids = [];
+        const newSpouseId = spouseVal ? Number(spouseVal) : null;
+        if (person.spouseId && person.spouseId !== newSpouseId) {
+            const oldSpouse = people.find(p => p.id === person.spouseId);
+            if (oldSpouse && oldSpouse.spouseId === person.id) oldSpouse.spouseId = null;
+        }
+        person.spouseId = newSpouseId;
+        if (newSpouseId) {
+            const newSpouse = people.find(p => p.id === newSpouseId);
+            if (newSpouse) newSpouse.spouseId = person.id;
         }
 
-        document.getElementById('drawerTitle').textContent = person.name;
-        render();
+        document.getElementById('panelTitle').textContent = person.name;
+        renderTree();
         saveData();
     }
 
     function addNewPerson() {
+        if (!isEditMode) return;
         const newId = Date.now();
         const newPerson = {
             id: newId,
-            name: "Новый родственник",
-            dates: "Год рождения",
-            gender: "male",
-            bio: "",
-            x: Math.round((200 - panX) / scale),
-            y: Math.round((150 - panY) / scale)
+            name: 'Новый родственник',
+            dates: 'Год рождения',
+            gender: 'male',
+            bio: '',
+            photo: '',
+            x: Math.round(-panX / scale + 280),
+            y: Math.round(-panY / scale + 140)
         };
         people.push(newPerson);
-        render();
-        openDrawer(newId);
+        renderTree();
+        openSidebar(newId);
         saveData();
     }
 
-    function addChildToCurrent() {
+    function addChildToSelected() {
+        if (!selectedId || !isEditMode) return;
         const parent = people.find(p => p.id === selectedId);
         if (!parent) return;
+
         const newId = Date.now();
-        const spouseId = (Array.isArray(parent.pids) && parent.pids.length) ? parent.pids[0] : null;
         const child = {
             id: newId,
-            name: "Ребёнок",
-            dates: "Год рождения",
-            gender: "male",
-            fid: parent.gender === 'male' ? parent.id : spouseId,
-            mid: parent.gender === 'female' ? parent.id : spouseId,
-            bio: "",
+            name: 'Ребёнок',
+            dates: 'Год рождения',
+            gender: 'male',
+            bio: '',
+            photo: '',
+            fid: parent.gender === 'male' ? parent.id : (parent.spouseId || null),
+            mid: parent.gender === 'female' ? parent.id : (parent.spouseId || null),
             x: parent.x,
             y: parent.y + 180
         };
         people.push(child);
-        render();
-        openDrawer(newId);
+        renderTree();
+        openSidebar(newId);
         saveData();
     }
 
-    function deleteCurrentPerson() {
-        if (!selectedId) return;
-        if (!confirm("Удалить этого человека из дерева?")) return;
-        people = people.filter(p => p.id !== selectedId);
+    function deleteSelected() {
+        if (!selectedId || !isEditMode) return;
+        if (!confirm('Удалить этого человека из дерева?')) return;
+
         people.forEach(p => {
             if (p.fid === selectedId) p.fid = null;
             if (p.mid === selectedId) p.mid = null;
-            if (Array.isArray(p.pids)) p.pids = p.pids.filter(pid => pid !== selectedId);
+            if (p.spouseId === selectedId) p.spouseId = null;
         });
-        closeDrawer();
+
+        people = people.filter(p => p.id !== selectedId);
+        closeSidebar();
+        renderTree();
         saveData();
     }
 
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // --- Синхронизация с JSONBin.io ---
     async function loadData() {
         if (!BIN_ID || !API_KEY) {
-            const local = localStorage.getItem('familyTreeStandalone');
-            people = local ? JSON.parse(local) : defaultData;
-            statusEl.textContent = "Локальный режим (ключи не введены)";
-            updateTransform();
-            render();
+            const local = localStorage.getItem('familyTreeCustom');
+            if (local) people = JSON.parse(local);
+            statusEl.textContent = 'Локальный режим';
+            renderTree();
             return;
         }
 
         try {
-            const response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
                 headers: { 'X-Master-Key': API_KEY }
             });
-            const result = await response.json();
-            if (result.record && Array.isArray(result.record)) {
-                people = result.record;
-                statusEl.textContent = "Синхронизировано с облаком";
-            } else {
-                people = defaultData;
-                statusEl.textContent = "Загружен шаблон";
+            const data = await res.json();
+            if (data.record && Array.isArray(data.record) && data.record.length > 0) {
+                people = data.record;
             }
-        } catch (e) {
-            console.error(e);
-            statusEl.textContent = "Ошибка облака, открыта локальная копия";
-            const local = localStorage.getItem('familyTreeStandalone');
-            people = local ? JSON.parse(local) : defaultData;
+            statusEl.textContent = 'Синхронизировано';
+            renderTree();
+        } catch (err) {
+            console.error(err);
+            statusEl.textContent = 'Ошибка подключения';
+            renderTree();
         }
-        updateTransform();
-        render();
     }
 
     async function saveData() {
-        localStorage.setItem('familyTreeStandalone', JSON.stringify(people));
-        if (!BIN_ID || !API_KEY) return;
+        if (!BIN_ID || !API_KEY) {
+            localStorage.setItem('familyTreeCustom', JSON.stringify(people));
+            return;
+        }
 
-        statusEl.textContent = "Сохранение...";
+        statusEl.textContent = 'Сохранение...';
         try {
-            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -535,13 +993,19 @@
                 },
                 body: JSON.stringify(people)
             });
-            statusEl.textContent = "Сохранено в облаке";
-        } catch (e) {
-            statusEl.textContent = "Ошибка сохранения в облако!";
+            if (res.ok) {
+                statusEl.textContent = 'Сохранено';
+            } else {
+                statusEl.textContent = 'Ошибка лимита или доступа';
+            }
+        } catch (err) {
+            statusEl.textContent = 'Ошибка сохранения';
         }
     }
 
+    // Старт
     loadData();
 </script>
+
 </body>
 </html>
