@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Семейное дерево</title>
-    <!-- Стабильный CDN, доступный в РФ -->
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@balkangraph/familytree.js@1.11.4/familytree.js"></script>
     <style>
         body, html {
             margin: 0;
@@ -87,8 +86,8 @@
     const statusEl = document.getElementById('syncStatus');
 
     const defaultData = [
-        { id: 1, pids:, name: "Иванов Иван Петрович", gender: "male", dates: "1950 — 2020", bio: "Основатель ветки." },
-        { id: 2, pids:, name: "Иванова Мария Сергеевна", gender: "female", dates: "1953 — н.в.", bio: "Учительница." },
+        { id: 1, pids: [2], name: "Иванов Иван Петрович", gender: "male", dates: "1950 — 2020", bio: "Основатель ветки." },
+        { id: 2, pids: [1], name: "Иванова Мария Сергеевна", gender: "female", dates: "1953 — н.в.", bio: "Учительница." },
         { id: 3, fid: 1, mid: 2, name: "Иванов Алексей Иванович", gender: "male", dates: "1980 — н.в.", bio: "Старший сын." }
     ];
 
@@ -124,7 +123,6 @@
         }
     });
 
-    // Загрузка данных
     async function loadData() {
         if (!BIN_ID || !API_KEY) {
             const local = localStorage.getItem('familyDataLocal');
@@ -134,7 +132,7 @@
         }
 
         try {
-            const response = await fetch(`https://jsonbin.io{BIN_ID}/latest`, {
+            const response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
                 headers: { 'X-Master-Key': API_KEY }
             });
             const result = await response.json();
@@ -151,7 +149,6 @@
         }
     }
 
-    // Сохранение данных
     async function saveData() {
         const nodesToSave = Object.values(family.nodes).map(n => {
             let clean = { 
@@ -174,7 +171,7 @@
 
         statusEl.textContent = "Сохранение...";
         try {
-            await fetch(`https://jsonbin.io{BIN_ID}`, {
+            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
