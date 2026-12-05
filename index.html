@@ -7,960 +7,584 @@
     <style>
         * { box-sizing: border-box; }
         body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
+            margin: 0; padding: 0; width: 100%; height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow: hidden;
-            background-color: #f4f6f9;
+            overflow: hidden; background-color: #f1f5f9;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
             user-select: none;
         }
         #toolbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 56px;
-            background: #ffffff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            z-index: 100;
+            position: fixed; top: 0; left: 0; right: 0; height: 56px;
+            background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; z-index: 100;
         }
-        .left-side, .btn-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .left-side { display: flex; align-items: center; gap: 12px; }
+        #toolbar h1 { font-size: 18px; margin: 0; color: #0f172a; }
+        .status { font-size: 13px; color: #64748b; }
+        .badge-mode {
+            font-size: 12px; padding: 3px 8px; border-radius: 12px;
+            background: #e2e8f0; color: #475569; font-weight: 500;
         }
-        #toolbar h1 {
-            font-size: 18px;
-            margin: 0;
-            color: #1e293b;
-        }
-        .status {
-            font-size: 13px;
-            color: #64748b;
-            margin-left: 6px;
-        }
+        .badge-mode.admin { background: #dcfce7; color: #166534; }
+        .btn-group { display: flex; gap: 8px; }
         button {
-            background: #2b7de9;
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background 0.2s;
+            background: #2563eb; color: white; border: none;
+            padding: 8px 14px; border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 500; transition: 0.15s;
         }
-        button:hover { background: #1b66c9; }
-        button.secondary {
-            background: #eef2f6;
-            color: #334155;
-        }
-        button.secondary:hover { background: #e2e8f0; }
-        button.danger {
-            background: #ef4444;
-            color: white;
-        }
+        button:hover { background: #1d4ed8; }
+        button.secondary { background: #e2e8f0; color: #334155; }
+        button.secondary:hover { background: #cbd5e1; }
+        button.danger { background: #ef4444; color: white; }
         button.danger:hover { background: #dc2626; }
-        button.success {
-            background: #10b981;
-            color: white;
-        }
-        button.success:hover { background: #059669; }
         .hidden { display: none !important; }
-
-        /* Рабочая область дерева */
         #viewport {
-            position: relative;
-            width: 100%;
-            height: calc(100% - 56px);
-            margin-top: 56px;
-            overflow: hidden;
-            cursor: grab;
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 24px 24px;
+            width: 100%; height: calc(100% - 56px); margin-top: 56px;
+            position: relative; overflow: hidden; cursor: grab;
         }
         #viewport:active { cursor: grabbing; }
         #canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            transform-origin: 0 0;
+            position: absolute; top: 0; left: 0;
+            transform-origin: 0 0; width: 4000px; height: 4000px;
         }
-        #edges {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 8000px;
-            height: 8000px;
-            pointer-events: none;
-            overflow: visible;
+        #lines {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; pointer-events: none;
         }
-
-        /* Карточка человека */
-        .node-card {
-            position: absolute;
-            width: 230px;
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            padding: 12px;
-            border-top: 4px solid #3b82f6;
-            cursor: pointer;
-            transition: box-shadow 0.2s, border-color 0.2s;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .card {
+            position: absolute; width: 220px; background: #ffffff;
+            border-radius: 12px; padding: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border-top: 4px solid #3b82f6; cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.1s;
+            display: flex; align-items: center; gap: 12px;
         }
-        .node-card.female { border-top-color: #ec4899; }
-        .node-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.14); }
-        .node-card.selected {
-            outline: 2px solid #2b7de9;
-            box-shadow: 0 8px 24px rgba(43,125,233,0.25);
-        }
-        .node-avatar {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #e2e8f0;
-            flex-shrink: 0;
+        .card.female { border-top-color: #ec4899; }
+        .card:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15); }
+        .card.selected { outline: 2px solid #2563eb; }
+        .card-avatar {
+            width: 50px; height: 50px; border-radius: 8px;
+            object-fit: cover; background: #e2e8f0; flex-shrink: 0;
             border: 1px solid #cbd5e1;
         }
-        .node-info {
-            min-width: 0;
-            flex: 1;
+        .card-info { overflow: hidden; }
+        .card-name {
+            font-weight: 600; font-size: 14px; color: #1e293b;
+            margin-bottom: 4px; line-height: 1.3;
         }
-        .node-name {
-            font-weight: 600;
-            font-size: 13.5px;
-            color: #0f172a;
-            margin-bottom: 3px;
-            line-height: 1.25;
-            word-wrap: break-word;
-        }
-        .node-dates {
-            font-size: 11.5px;
-            color: #64748b;
-        }
-
-        /* Боковая панель карточки */
+        .card-dates { font-size: 12px; color: #64748b; }
         #sidebar {
-            position: fixed;
-            top: 56px;
-            right: -380px;
-            width: 360px;
-            max-width: 100%;
-            height: calc(100% - 56px);
-            background: #ffffff;
-            box-shadow: -4px 0 16px rgba(0,0,0,0.1);
-            padding: 20px;
-            z-index: 90;
-            transition: right 0.25s ease;
-            overflow-y: auto;
+            position: fixed; top: 56px; right: 0; width: 350px;
+            height: calc(100% - 56px); background: #ffffff;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.08);
+            padding: 20px; z-index: 90; overflow-y: auto;
+            transform: translateX(100%); transition: transform 0.25s ease;
             user-select: text;
         }
-        #sidebar.open { right: 0; }
+        #sidebar.open { transform: translateX(0); }
         .sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;
         }
-        .sidebar-header h2 {
-            margin: 0;
-            font-size: 17px;
-            color: #1e293b;
-        }
+        .sidebar-header h2 { margin: 0; font-size: 17px; color: #0f172a; }
         .close-btn {
-            background: none;
-            border: none;
-            font-size: 20px;
-            color: #64748b;
-            padding: 0 6px;
-            cursor: pointer;
+            background: none; color: #64748b; font-size: 20px;
+            padding: 0 6px; line-height: 1;
         }
-        .form-group { margin-bottom: 13px; }
-        .form-row {
-            display: flex;
-            gap: 10px;
+        .close-btn:hover { background: #f1f5f9; color: #0f172a; }
+        .profile-photo-wrap {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 16px;
         }
-        .form-row .form-group {
-            flex: 1;
+        .profile-photo {
+            width: 120px; height: 120px; border-radius: 10px;
+            object-fit: cover; background: #f1f5f9;
+            border: 2px solid #cbd5e1; margin-bottom: 8px;
         }
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 4px;
+        .field { margin-bottom: 14px; }
+        .field label {
+            display: block; font-size: 12px; font-weight: 600;
+            color: #475569; margin-bottom: 5px;
         }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: inherit;
-            background: #fff;
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+            border-radius: 6px; font-size: 14px; font-family: inherit;
         }
-        .form-group textarea {
-            min-height: 90px;
-            resize: vertical;
+        .field textarea { height: 95px; resize: vertical; }
+        .field-readonly {
+            font-size: 14px; color: #1e293b; background: #f8fafc;
+            padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0;
+            white-space: pre-wrap; line-height: 1.4;
         }
-        .sidebar-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 16px;
-            flex-wrap: wrap;
-        }
-
-        /* Стили режима просмотра */
-        .view-avatar {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
-            object-fit: cover;
-            display: block;
-            margin: 0 auto 14px auto;
-            border: 2px solid #e2e8f0;
-            background: #f1f5f9;
-        }
-        .view-block {
-            margin-bottom: 14px;
-            background: #f8fafc;
-            padding: 10px 12px;
-            border-radius: 8px;
-        }
-        .view-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #64748b;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        .view-value {
-            font-size: 14px;
-            color: #0f172a;
-            white-space: pre-wrap;
-            line-height: 1.45;
-        }
-
-        /* Модальное окно пароля */
+        .date-row { display: flex; gap: 8px; }
+        .date-row > div { flex: 1; }
+        .sidebar-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
         #modalOverlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+            display: flex; align-items: center; justify-content: center;
             z-index: 200;
         }
         .modal-box {
-            background: #fff;
-            padding: 24px;
-            border-radius: 12px;
-            width: 320px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: #ffffff; padding: 24px; border-radius: 12px;
+            width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
         }
-        .modal-box h3 {
-            margin: 0 0 12px 0;
-            font-size: 17px;
-            color: #1e293b;
+        .modal-box h3 { margin: 0 0 12px 0; font-size: 16px; color: #0f172a; }
+        .modal-box input {
+            width: 100%; padding: 10px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 14px; margin-bottom: 14px;
         }
-        .modal-error {
-            color: #ef4444;
-            font-size: 13px;
-            margin-top: 6px;
-        }
+        .modal-error { color: #ef4444; font-size: 13px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
-
 <div id="toolbar">
     <div class="left-side">
         <h1>Семейное дерево</h1>
+        <span id="modeBadge" class="badge-mode">Режим просмотра</span>
         <span id="syncStatus" class="status">Загрузка...</span>
     </div>
     <div class="btn-group">
-        <button class="secondary" onclick="centerTree()">По центру</button>
-        <button id="addBtn" class="hidden" onclick="addNewPerson()">+ Добавить человека</button>
-        <button id="editModeBtn" class="secondary" onclick="toggleEditMode()">🔒 Редактировать</button>
+        <button class="secondary" onclick="centerView()">По центру</button>
+        <button id="btnAddPerson" class="hidden" onclick="addPerson()">+ Добавить человека</button>
+        <button id="btnToggleEdit" class="secondary" onclick="handleEditToggle()">🔒 Редактировать</button>
     </div>
 </div>
-
 <div id="viewport">
     <div id="canvas">
-        <svg id="edges"></svg>
-        <div id="nodes"></div>
+        <svg id="lines"></svg>
+        <div id="cards"></div>
     </div>
 </div>
-
-<!-- Боковая панель -->
 <div id="sidebar">
     <div class="sidebar-header">
-        <h2 id="panelTitle">Карточка</h2>
-        <button class="close-btn" onclick="closeSidebar()">✕</button>
+        <h2 id="sideTitle">Карточка человека</h2>
+        <button class="close-btn" onclick="closeSidebar()">×</button>
     </div>
-
-    <!-- Блок только для просмотра -->
-    <div id="viewModeContainer">
-        <img id="viewPhoto" class="view-avatar" src="" alt="Фото">
-        <div class="view-block">
-            <div class="view-label">ФИО</div>
-            <div id="viewName" class="view-value"></div>
-        </div>
-        <div class="view-block">
-            <div class="view-label">Даты жизни</div>
-            <div id="viewDates" class="view-value"></div>
-        </div>
-        <div class="view-block">
-            <div class="view-label">Семья</div>
-            <div id="viewFamily" class="view-value"></div>
-        </div>
-        <div class="view-block">
-            <div class="view-label">Информация / Биография</div>
-            <div id="viewBio" class="view-value"></div>
+    <div class="profile-photo-wrap">
+        <img id="previewPhoto" class="profile-photo" src="" alt="Фото">
+        <div id="photoUploadWrap" class="hidden" style="text-align: center;">
+            <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+            <button type="button" class="secondary" style="font-size: 12px; padding: 6px 10px;" onclick="document.getElementById('photoInput').click()">📷 Загрузить фото</button>
+            <button type="button" class="secondary" style="font-size: 12px; padding: 6px 10px;" onclick="clearPhoto()">Убрать</button>
         </div>
     </div>
-
-    <!-- Блок редактирования -->
-    <div id="editModeContainer" class="hidden">
-        <div class="form-group">
-            <label>Фотография (автоматически сжимается)</label>
-            <input type="file" id="fieldPhotoFile" accept="image/*" onchange="handlePhotoUpload(event)">
-            <div style="margin-top: 6px; display: flex; align-items: center; gap: 10px;">
-                <img id="editPhotoPreview" class="node-avatar" src="" alt="">
-                <button type="button" class="secondary" style="padding: 4px 8px; font-size: 12px;" onclick="removePhoto()">Удалить фото</button>
-            </div>
+    <div id="editFields" class="hidden">
+        <div class="field"><label>ФИО</label><input type="text" id="inpName"></div>
+        <div class="date-row">
+            <div class="field"><label>Дата рождения</label><input type="date" id="inpBirth"></div>
+            <div class="field"><label>Дата смерти</label><input type="date" id="inpDeath"></div>
         </div>
-        <div class="form-group">
-            <label>ФИО</label>
-            <input type="text" id="fieldName" placeholder="Иванов Иван Иванович">
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label>Дата рождения</label>
-                <input type="date" id="fieldBirthDate">
-            </div>
-            <div class="form-group">
-                <label>Дата смерти (необязательно)</label>
-                <input type="date" id="fieldDeathDate">
-            </div>
-        </div>
-        <div class="form-group">
-            <label>Пол</label>
-            <select id="fieldGender">
-                <option value="male">Мужской</option>
-                <option value="female">Женский</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>Отец</label>
-            <select id="fieldFather"></select>
-        </div>
-        <div class="form-group">
-            <label>Мать</label>
-            <select id="fieldMother"></select>
-        </div>
-        <div class="form-group">
-            <label>Супруг / Супруга</label>
-            <select id="fieldSpouse"></select>
-        </div>
-        <div class="form-group">
-            <label>Информация / Биография</label>
-            <textarea id="fieldBio" placeholder="Место рождения, профессия, интересные факты..."></textarea>
-        </div>
+        <div class="field"><label>Пол</label><select id="inpGender"><option value="male">Мужской</option><option value="female">Женский</option></select></div>
+        <div class="field"><label>Отец</label><select id="inpFather"></select></div>
+        <div class="field"><label>Мать</label><select id="inpMother"></select></div>
+        <div class="field"><label>Супруг / Супруга</label><select id="inpPartner"></select></div>
+        <div class="field"><label>Информация / Биография</label><textarea id="inpBio" placeholder="Место рождения, профессия, заметки..."></textarea></div>
         <div class="sidebar-actions">
-            <button onclick="saveSelectedPerson()">Сохранить</button>
-            <button class="secondary" onclick="addChildToSelected()">+ Ребёнок</button>
-            <button class="danger" onclick="deleteSelectedPerson()">Удалить</button>
+            <button onclick="savePerson()">Сохранить</button>
+            <button class="secondary" onclick="addChildForCurrent()">+ Ребёнок</button>
+            <button class="danger" onclick="deletePerson()">Удалить</button>
         </div>
+    </div>
+    <div id="viewFields">
+        <div class="field"><label>ФИО</label><div id="viewName" class="field-readonly"></div></div>
+        <div class="field"><label>Даты жизни</label><div id="viewDates" class="field-readonly"></div></div>
+        <div class="field"><label>Близкие связи</label><div id="viewRelations" class="field-readonly"></div></div>
+        <div class="field"><label>Информация / Биография</label><div id="viewBio" class="field-readonly"></div></div>
     </div>
 </div>
-
-<!-- Окно ввода пароля -->
 <div id="modalOverlay" class="hidden">
     <div class="modal-box">
         <h3>Вход в режим редактирования</h3>
-        <div class="form-group">
-            <label>Введите пароль администратора</label>
-            <input type="password" id="passwordInput" placeholder="Пароль" onkeydown="if(event.key==='Enter') checkPassword()">
-            <div id="passwordError" class="modal-error hidden">Неверный пароль</div>
-        </div>
-        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
-            <button class="secondary" onclick="closePasswordModal()">Отмена</button>
+        <input type="password" id="passwordInput" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') checkPassword()">
+        <div id="passwordError" class="modal-error hidden">Неверный пароль</div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="secondary" onclick="closeModal()">Отмена</button>
             <button onclick="checkPassword()">Войти</button>
         </div>
     </div>
 </div>
-
 <script>
-    // НАСТРОЙКИ БАЗЫ ДАННЫХ И ПАРОЛЯ:
-    const BIN_ID = "6b13f6039ae09061bb996dd8"; 
-    const API_KEY = "$2a$10$2QB6teGNogfnM2SdUCThFuzcVdopez3svnihVL1my4xBKxpfyMS4y"; 
-    const ADMIN_PASSWORD = "123"; // Пароль для включения редактирования
+const BIN_ID = "6b13f6039ae09061bb996dd8";
+const API_KEY = "$2a$10$2QB6teGNogfnM2SdUCThFuzcVdopez3svnihVL1my4xBKxpfyMS4y";
+const ADMIN_PASSWORD = "123";
+const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 65, 80 65, 80 88' fill='%23ffffff'/></svg>";
 
-    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'><rect width='24' height='24' fill='%23e2e8f0'/><circle cx='12' cy='9' r='4' fill='%23ffffff'/><path d='M4 20c0-4 3.6-7 8-7s8 3 8 7' fill='%23ffffff'/></svg>";
+let people = new Array();
+let selectedId = null;
+let isEditMode = false;
+let tempPhotoData = "";
+let scale = 1, panX = 100, panY = 60;
+let isPanning = false, startPanX = 0, startPanY = 0;
+let draggedCard = null, dragOffsetX = 0, dragOffsetY = 0;
 
-    const statusEl = document.getElementById('syncStatus');
-    const viewport = document.getElementById('viewport');
-    const canvas = document.getElementById('canvas');
-    const nodesContainer = document.getElementById('nodes');
-    const edgesSvg = document.getElementById('edges');
-    const sidebar = document.getElementById('sidebar');
+const viewport = document.getElementById('viewport');
+const canvas = document.getElementById('canvas');
+const cardsContainer = document.getElementById('cards');
+const linesSvg = document.getElementById('lines');
+const sidebar = document.getElementById('sidebar');
+const statusEl = document.getElementById('syncStatus');
 
-    let isEditMode = false;
-    let currentPhotoBase64 = "";
+const defaultData = new Array(
+    { id: 1, name: "Иванов Иван Петрович", gender: "male", birthDate: "1950-05-12", deathDate: "2020-11-03", bio: "Основатель ветки.", fid: null, mid: null, partner: 2, photo: "", x: 180, y: 80 },
+    { id: 2, name: "Иванова Мария Сергеевна", gender: "female", birthDate: "1953-08-24", deathDate: "", bio: "Учительница.", fid: null, mid: null, partner: 1, photo: "", x: 480, y: 80 },
+    { id: 3, name: "Иванов Алексей Иванович", gender: "male", birthDate: "1980-02-15", deathDate: "", bio: "Старший сын.", fid: 1, mid: 2, partner: null, photo: "", x: 330, y: 270 }
+);
 
-    let people = [
-        { id: 1, spouseId: 2, name: "Иванов Иван Петрович", gender: "male", birthDate: "1950-05-12", deathDate: "2020-11-03", dates: "1950 — 2020", bio: "Основатель ветки.", x: 140, y: 100 },
-        { id: 2, spouseId: 1, name: "Иванова Мария Сергеевна", gender: "female", birthDate: "1953-08-24", deathDate: "", dates: "1953 — н.в.", bio: "Учительница.", x: 460, y: 100 },
-        { id: 3, fid: 1, mid: 2, name: "Иванов Алексей Иванович", gender: "male", birthDate: "1980-02-15", deathDate: "", dates: "1980 — н.в.", bio: "Сын.", x: 300, y: 310 }
-    ];
+function formatDateRu(isoStr) {
+    if (!isoStr) return "";
+    const parts = isoStr.split("-");
+    if (parts.length !== 3) return isoStr;
+    return parts.at(2) + "." + parts.at(1) + "." + parts.at(0);
+}
 
-    let selectedId = null;
-    let panX = 0, panY = 0, scale = 1;
-    let isPanning = false, startPanX = 0, startPanY = 0;
-    let draggedNode = null, dragOffsetX = 0, dragOffsetY = 0, wasDragged = false;
-
-    // Преобразование YYYY-MM-DD в DD.MM.YYYY
-    function formatDateRu(isoStr) {
-        if (!isoStr) return "";
-        const parts = isoStr.split("-");
-        if (parts.length !== 3) return isoStr;
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+function getDisplayDates(p) {
+    if (p.birthDate || p.deathDate) {
+        const b = formatDateRu(p.birthDate) || "?";
+        const d = p.deathDate ? formatDateRu(p.deathDate) : "н.в.";
+        return b + " — " + d;
     }
+    return p.dates || "";
+}
 
-    // Формирование строки дат жизни из календарей (с поддержкой старых текстовых записей)
-    function getDisplayDates(person) {
-        if (person.birthDate || person.deathDate) {
-            const b = person.birthDate ? formatDateRu(person.birthDate) : "?";
-            const d = person.deathDate ? formatDateRu(person.deathDate) : "н.в.";
-            return `${b} — ${d}`;
-        }
-        return person.dates || "";
-    }
-
-    // Управление режимом редактирования и паролем
-    function toggleEditMode() {
-        if (isEditMode) {
-            isEditMode = false;
-            updateEditModeUI();
-        } else {
-            document.getElementById('passwordInput').value = "";
-            document.getElementById('passwordError').classList.add('hidden');
-            document.getElementById('modalOverlay').classList.remove('hidden');
-            setTimeout(() => document.getElementById('passwordInput').focus(), 50);
-        }
-    }
-
-    function closePasswordModal() {
-        document.getElementById('modalOverlay').classList.add('hidden');
-    }
-
-    function checkPassword() {
-        const val = document.getElementById('passwordInput').value;
-        if (val === ADMIN_PASSWORD) {
-            isEditMode = true;
-            closePasswordModal();
-            updateEditModeUI();
-        } else {
-            document.getElementById('passwordError').classList.remove('hidden');
-        }
-    }
-
-    function updateEditModeUI() {
-        const addBtn = document.getElementById('addBtn');
-        const editBtn = document.getElementById('editModeBtn');
-        if (isEditMode) {
-            addBtn.classList.remove('hidden');
-            editBtn.textContent = "🔓 Выйти из редактирования";
-            editBtn.className = "success";
-        } else {
-            addBtn.classList.add('hidden');
-            editBtn.textContent = "🔒 Редактировать";
-            editBtn.className = "secondary";
-        }
-        if (selectedId) openSidebar(selectedId);
-    }
-
-    // Сжатие фото при загрузке
-    function handlePhotoUpload(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvasTmp = document.createElement('canvas');
-                const size = 160;
-                canvasTmp.width = size;
-                canvasTmp.height = size;
-                const ctx = canvasTmp.getContext('2d');
-                const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                currentPhotoBase64 = canvasTmp.toDataURL('image/jpeg', 0.72);
-                document.getElementById('editPhotoPreview').src = currentPhotoBase64;
-            };
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function removePhoto() {
-        currentPhotoBase64 = "";
-        document.getElementById('editPhotoPreview').src = DEFAULT_AVATAR;
-        document.getElementById('fieldPhotoFile').value = "";
-    }
-
-    // Загрузка данных
-    async function loadData() {
-        if (!BIN_ID || !API_KEY) {
-            const saved = localStorage.getItem('familyTreeStandalone');
-            if (saved) people = JSON.parse(saved);
-            normalizeData();
-            statusEl.textContent = "Локальный режим";
-            render();
-            return;
-        }
-        try {
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
-                headers: { 'X-Master-Key': API_KEY }
-            });
-            const data = await res.json();
-            if (data.record && Array.isArray(data.record) && data.record.length > 0) {
-                people = data.record;
-            }
-            normalizeData();
-            statusEl.textContent = "Синхронизировано";
-        } catch (e) {
-            statusEl.textContent = "Ошибка сети (локальная копия)";
-            const saved = localStorage.getItem('familyTreeStandalone');
-            if (saved) people = JSON.parse(saved);
-            normalizeData();
-        }
-        render();
-    }
-
-    function normalizeData() {
-        people.forEach((p, idx) => {
-            if (typeof p.x !== 'number') p.x = 140 + (idx % 3) * 300;
-            if (typeof p.y !== 'number') p.y = 100 + Math.floor(idx / 3) * 210;
-            if (p.pids && Array.isArray(p.pids) && p.pids.length > 0 && !p.spouseId) {
-                p.spouseId = p.pids[0];
-            }
-        });
-        // Восстанавливаем двустороннюю связь супругов, если указана только у одного
-        people.forEach(p => {
-            if (p.spouseId) {
-                const partner = people.find(item => item.id == p.spouseId);
-                if (partner && !partner.spouseId) {
-                    partner.spouseId = p.id;
-                }
-            }
-        });
-    }
-
-    // Сохранение данных
-    async function saveData() {
-        localStorage.setItem('familyTreeStandalone', JSON.stringify(people));
-        if (!BIN_ID || !API_KEY) return;
-
-        statusEl.textContent = "Сохранение...";
-        try {
-            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Master-Key': API_KEY
-                },
-                body: JSON.stringify(people)
-            });
-            statusEl.textContent = "Сохранено в облаке";
-        } catch (e) {
-            statusEl.textContent = "Ошибка сохранения";
-        }
-    }
-
-    // Отрисовка карточек и линий
-    function render() {
-        nodesContainer.innerHTML = '';
-
-        people.forEach(p => {
-            const card = document.createElement('div');
-            card.className = `node-card ${p.gender === 'female' ? 'female' : ''} ${p.id === selectedId ? 'selected' : ''}`;
-            card.style.left = p.x + 'px';
-            card.style.top = p.y + 'px';
-            card.dataset.id = p.id;
-
-            const avatarSrc = p.photo || DEFAULT_AVATAR;
-            const displayDates = getDisplayDates(p);
-            card.innerHTML = `
-                <img class="node-avatar" src="${avatarSrc}" alt="">
-                <div class="node-info">
-                    <div class="node-name">${escapeHtml(p.name || 'Без имени')}</div>
-                    <div class="node-dates">${escapeHtml(displayDates)}</div>
-                </div>
-            `;
-
-            card.addEventListener('mousedown', (e) => {
-                if (e.button !== 0) return;
-                e.stopPropagation();
-                wasDragged = false;
-                if (isEditMode) {
-                    draggedNode = p;
-                    dragOffsetX = (e.clientX - panX) / scale - p.x;
-                    dragOffsetY = (e.clientY - panY) / scale - p.y;
-                }
-            });
-
-            card.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (!wasDragged) openSidebar(p.id);
-            });
-
-            nodesContainer.appendChild(card);
-        });
-
-        drawEdges();
-    }
-
-    // Отрисовка всех связей с учетом реальных размеров карточек
-    function drawEdges() {
-        edgesSvg.innerHTML = '';
-        const cardWidths = {};
-        const cardHeights = {};
-
-        document.querySelectorAll('.node-card').forEach(el => {
-            const id = el.dataset.id;
-            cardWidths[id] = el.offsetWidth || 230;
-            cardHeights[id] = el.offsetHeight || 74;
-        });
-
-        const drawnSpouses = new Set();
-
-        // 1. Пунктирная линия между супругами
-        people.forEach(p => {
-            if (p.spouseId) {
-                const partner = people.find(item => item.id == p.spouseId);
-                if (partner) {
-                    const pairKey = [Math.min(p.id, partner.id), Math.max(p.id, partner.id)].join('-');
-                    if (!drawnSpouses.has(pairKey)) {
-                        drawnSpouses.add(pairKey);
-
-                        const w1 = cardWidths[p.id] || 230;
-                        const h1 = cardHeights[p.id] || 74;
-                        const w2 = cardWidths[partner.id] || 230;
-                        const h2 = cardHeights[partner.id] || 74;
-
-                        // Соединяем ближайшие друг к другу боковые стороны карточек
-                        let x1, x2;
-                        if (p.x + w1 < partner.x) {
-                            x1 = p.x + w1;
-                            x2 = partner.x;
-                        } else if (partner.x + w2 < p.x) {
-                            x1 = p.x;
-                            x2 = partner.x + w2;
-                        } else {
-                            x1 = p.x + w1 / 2;
-                            x2 = partner.x + w2 / 2;
-                        }
-                        const y1 = p.y + h1 / 2;
-                        const y2 = partner.y + h2 / 2;
-
-                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                        line.setAttribute('x1', x1);
-                        line.setAttribute('y1', y1);
-                        line.setAttribute('x2', x2);
-                        line.setAttribute('y2', y2);
-                        line.setAttribute('stroke', '#ec4899');
-                        line.setAttribute('stroke-width', '2.5');
-                        line.setAttribute('stroke-dasharray', '6,5');
-                        edgesSvg.appendChild(line);
-                    }
-                }
-            }
-        });
-
-        // 2. Линии от родителей к детям
-        people.forEach(child => {
-            const father = people.find(item => item.id == child.fid);
-            const mother = people.find(item => item.id == child.mid);
-            const childW = cardWidths[child.id] || 230;
-            const childX = child.x + childW / 2;
-            const childY = child.y;
-
-            if (father && mother) {
-                const fW = cardWidths[father.id] || 230;
-                const fH = cardHeights[father.id] || 74;
-                const mW = cardWidths[mother.id] || 230;
-                const mH = cardHeights[mother.id] || 74;
-
-                const startX = ((father.x + fW / 2) + (mother.x + mW / 2)) / 2;
-                const startY = ((father.y + fH / 2) + (mother.y + mH / 2)) / 2;
-                drawCurve(startX, startY, childX, childY);
-            } else if (father) {
-                const fW = cardWidths[father.id] || 230;
-                const fH = cardHeights[father.id] || 74;
-                drawCurve(father.x + fW / 2, father.y + fH, childX, childY);
-            } else if (mother) {
-                const mW = cardWidths[mother.id] || 230;
-                const mH = cardHeights[mother.id] || 74;
-                drawCurve(mother.x + mW / 2, mother.y + mH, childX, childY);
-            }
-        });
-    }
-
-    function drawCurve(x1, y1, x2, y2) {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const midY = (y1 + y2) / 2;
-        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-        path.setAttribute('d', d);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', '#64748b');
-        path.setAttribute('stroke-width', '2');
-        edgesSvg.appendChild(path);
-    }
-
-    // Перетаскивание и зум
-    viewport.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        isPanning = true;
-        startPanX = e.clientX - panX;
-        startPanY = e.clientY - panY;
+function normalizePeopleData(list) {
+    list.forEach((p, idx) => {
+        if (typeof p.x !== 'number') p.x = 180 + (idx % 3) * 280;
+        if (typeof p.y !== 'number') p.y = 80 + Math.floor(idx / 3) * 190;
+        if (!p.partner && Array.isArray(p.pids) && p.pids.length > 0) p.partner = p.pids.at(0);
     });
-
-    window.addEventListener('mousemove', (e) => {
-        if (draggedNode && isEditMode) {
-            wasDragged = true;
-            draggedNode.x = Math.round((e.clientX - panX) / scale - dragOffsetX);
-            draggedNode.y = Math.round((e.clientY - panY) / scale - dragOffsetY);
-            const cardEl = document.querySelector(`.node-card[data-id="${draggedNode.id}"]`);
-            if (cardEl) {
-                cardEl.style.left = draggedNode.x + 'px';
-                cardEl.style.top = draggedNode.y + 'px';
-            }
-            drawEdges();
-        } else if (isPanning) {
-            panX = e.clientX - startPanX;
-            panY = e.clientY - startPanY;
-            updateTransform();
+    list.forEach(p => {
+        if (p.partner) {
+            const spouse = list.find(s => s.id === p.partner);
+            if (spouse && !spouse.partner) spouse.partner = p.id;
         }
     });
+    return list;
+}
 
-    window.addEventListener('mouseup', () => {
-        if (draggedNode) {
-            draggedNode = null;
-            if (wasDragged && isEditMode) saveData();
-        }
-        isPanning = false;
+function handleEditToggle() {
+    if (isEditMode) {
+        isEditMode = false;
+        updateModeUI();
+    } else {
+        document.getElementById('passwordInput').value = "";
+        document.getElementById('passwordError').classList.add('hidden');
+        document.getElementById('modalOverlay').classList.remove('hidden');
+        document.getElementById('passwordInput').focus();
+    }
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+function checkPassword() {
+    if (document.getElementById('passwordInput').value === ADMIN_PASSWORD) {
+        isEditMode = true;
+        closeModal();
+        updateModeUI();
+    } else {
+        document.getElementById('passwordError').classList.remove('hidden');
+    }
+}
+
+function updateModeUI() {
+    const badge = document.getElementById('modeBadge');
+    const btnAdd = document.getElementById('btnAddPerson');
+    const btnToggle = document.getElementById('btnToggleEdit');
+    if (isEditMode) {
+        badge.textContent = "Режим редактирования";
+        badge.classList.add('admin');
+        btnAdd.classList.remove('hidden');
+        btnToggle.textContent = "🔓 Завершить правки";
+    } else {
+        badge.textContent = "Режим просмотра";
+        badge.classList.remove('admin');
+        btnAdd.classList.add('hidden');
+        btnToggle.textContent = "🔒 Редактировать";
+    }
+    if (selectedId) openSidebar(selectedId);
+}
+
+async function loadData() {
+    try {
+        const res = await fetch("https://jsonbin.io" + BIN_ID + "/latest", {
+            headers: { 'X-Master-Key': API_KEY }
+        });
+        const json = await res.json();
+        people = (json.record && Array.isArray(json.record) && json.record.length > 0)
+            ? normalizePeopleData(json.record)
+            : normalizePeopleData(defaultData);
+        statusEl.textContent = "Синхронизировано";
+    } catch (e) {
+        statusEl.textContent = "Ошибка облака";
+        people = normalizePeopleData(defaultData);
+    }
+    render();
+}
+async function saveData() {
+    statusEl.textContent = "Сохранение...";
+    try {
+        await fetch("https://jsonbin.io" + BIN_ID, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+            body: JSON.stringify(people)
+        });
+        statusEl.textContent = "Сохранено";
+    } catch (e) {
+        statusEl.textContent = "Ошибка сохранения!";
+    }
+}
+
+function render() {
+    cardsContainer.innerHTML = '';
+    people.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
+        el.style.left = p.x + 'px';
+        el.style.top = p.y + 'px';
+        el.dataset.id = p.id;
+        el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
+        el.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            openSidebar(p.id);
+            if (!isEditMode) return;
+            draggedCard = p;
+            dragOffsetX = (e.clientX - panX) / scale - p.x;
+            dragOffsetY = (e.clientY - panY) / scale - p.y;
+        });
+        cardsContainer.appendChild(el);
     });
+    drawLines();
+}
 
-    viewport.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-        const newScale = Math.min(Math.max(0.3, scale * zoomFactor), 2.5);
-        const rect = viewport.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        panX = mouseX - (mouseX - panX) * (newScale / scale);
-        panY = mouseY - (mouseY - panY) * (newScale / scale);
-        scale = newScale;
-        updateTransform();
-    }, { passive: false });
-
-    function updateTransform() {
-        canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-    }
-
-    function centerTree() {
-        panX = 0; panY = 0; scale = 1;
-        updateTransform();
-    }
-
-    // Открытие боковой панели
-    function openSidebar(id) {
-        selectedId = id;
-        const p = people.find(item => item.id === id);
-        if (!p) return;
-
-        const viewContainer = document.getElementById('viewModeContainer');
-        const editContainer = document.getElementById('editModeContainer');
-
-        if (isEditMode) {
-            document.getElementById('panelTitle').textContent = "Редактирование";
-            viewContainer.classList.add('hidden');
-            editContainer.classList.remove('hidden');
-
-            currentPhotoBase64 = p.photo || "";
-            document.getElementById('editPhotoPreview').src = currentPhotoBase64 || DEFAULT_AVATAR;
-            document.getElementById('fieldPhotoFile').value = "";
-            document.getElementById('fieldName').value = p.name || '';
-            document.getElementById('fieldBirthDate').value = p.birthDate || '';
-            document.getElementById('fieldDeathDate').value = p.deathDate || '';
-            document.getElementById('fieldGender').value = p.gender || 'male';
-            document.getElementById('fieldBio').value = p.bio || '';
-
-            fillSelect('fieldFather', people.filter(item => item.id !== id && item.gender === 'male'), p.fid);
-            fillSelect('fieldMother', people.filter(item => item.id !== id && item.gender === 'female'), p.mid);
-            fillSelect('fieldSpouse', people.filter(item => item.id !== id), p.spouseId);
-        } else {
-            document.getElementById('panelTitle').textContent = "Информация";
-            editContainer.classList.add('hidden');
-            viewContainer.classList.remove('hidden');
-
-            document.getElementById('viewPhoto').src = p.photo || DEFAULT_AVATAR;
-            document.getElementById('viewName').textContent = p.name || 'Без имени';
-            document.getElementById('viewDates').textContent = getDisplayDates(p) || 'Не указаны';
-            document.getElementById('viewBio').textContent = p.bio || 'Описание не добавлено.';
-
-            const father = people.find(item => item.id == p.fid);
-            const mother = people.find(item => item.id == p.mid);
-            const spouse = people.find(item => item.id == p.spouseId);
-            const children = people.filter(item => item.fid == p.id || item.mid == p.id);
-
-            let familyLines = [];
-            if (father) familyLines.push(`Отец: ${father.name}`);
-            if (mother) familyLines.push(`Мать: ${mother.name}`);
-            if (spouse) familyLines.push(`Супруг(а): ${spouse.name}`);
-            if (children.length > 0) familyLines.push(`Дети: ${children.map(c => c.name).join(', ')}`);
-            document.getElementById('viewFamily').textContent = familyLines.length ? familyLines.join('\n') : 'Родственные связи не указаны';
+function drawLines() {
+    linesSvg.innerHTML = '';
+    const cardW = 220;
+    people.forEach(p => {
+        const childEl = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
+        if (p.partner && p.id < p.partner) {
+            const spouse = people.find(s => s.id === p.partner);
+            if (spouse) {
+                const el2 = cardsContainer.querySelector('.card[data-id="' + spouse.id + '"]');
+                const h1 = childEl ? childEl.offsetHeight : 78;
+                const h2 = el2 ? el2.offsetHeight : 78;
+                const leftP = p.x <= spouse.x ? p : spouse;
+                const rightP = p.x <= spouse.x ? spouse : p;
+                const leftH = p.x <= spouse.x ? h1 : h2;
+                const rightH = p.x <= spouse.x ? h2 : h1;
+                createPath('M ' + (leftP.x + cardW) + ' ' + (leftP.y + leftH / 2) + ' L ' + rightP.x + ' ' + (rightP.y + rightH / 2), '#94a3b8', true);
+            }
         }
-
-        sidebar.classList.add('open');
-        render();
-    }
-
-    function closeSidebar() {
-        selectedId = null;
-        sidebar.classList.remove('open');
-        render();
-    }
-
-    function fillSelect(selectId, list, currentValue) {
-        const sel = document.getElementById(selectId);
-        sel.innerHTML = '<option value="">— Не указано —</option>';
-        list.forEach(item => {
-            const opt = document.createElement('option');
-            opt.value = item.id;
-            opt.textContent = item.name || 'Без имени';
-            if (item.id == currentValue) opt.selected = true;
-            sel.appendChild(opt);
-        });
-    }
-
-    // Сохранение карточки
-    function saveSelectedPerson() {
-        if (!isEditMode) return;
-        const p = people.find(item => item.id === selectedId);
-        if (!p) return;
-
-        p.photo = currentPhotoBase64;
-        p.name = document.getElementById('fieldName').value.trim() || 'Без имени';
-        p.birthDate = document.getElementById('fieldBirthDate').value;
-        p.deathDate = document.getElementById('fieldDeathDate').value;
-        p.dates = getDisplayDates(p);
-        p.gender = document.getElementById('fieldGender').value;
-        p.bio = document.getElementById('fieldBio').value;
-
-        const fidVal = document.getElementById('fieldFather').value;
-        const midVal = document.getElementById('fieldMother').value;
-        const spouseVal = document.getElementById('fieldSpouse').value;
-
-        p.fid = fidVal ? Number(fidVal) : null;
-        p.mid = midVal ? Number(midVal) : null;
-
-        if (p.spouseId) {
-            const oldPartner = people.find(item => item.id == p.spouseId);
-            if (oldPartner && oldPartner.spouseId == p.id) oldPartner.spouseId = null;
+        const father = people.find(f => f.id === p.fid);
+        const mother = people.find(m => m.id === p.mid);
+        const childTopX = p.x + cardW / 2;
+        const childTopY = p.y;
+        if (father && mother) {
+            const fEl = cardsContainer.querySelector('.card[data-id="' + father.id + '"]');
+            const mEl = cardsContainer.querySelector('.card[data-id="' + mother.id + '"]');
+            const startX = ((father.x + cardW / 2) + (mother.x + cardW / 2)) / 2;
+            const startY = Math.max(father.y + (fEl ? fEl.offsetHeight : 78), mother.y + (mEl ? mEl.offsetHeight : 78));
+            const midY = (startY + childTopY) / 2;
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
+        } else if (father || mother) {
+            const parent = father || mother;
+            const pEl = cardsContainer.querySelector('.card[data-id="' + parent.id + '"]');
+            const startX = parent.x + cardW / 2;
+            const startY = parent.y + (pEl ? pEl.offsetHeight : 78);
+            const midY = (startY + childTopY) / 2;
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
         }
-        p.spouseId = spouseVal ? Number(spouseVal) : null;
-        if (p.spouseId) {
-            const newPartner = people.find(item => item.id == p.spouseId);
-            if (newPartner) newPartner.spouseId = p.id;
-        }
+    });
+}
 
-        render();
-        saveData();
-    }
+function createPath(d, color, dashed) {
+    const path = document.createElementNS('http://w3.org', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '2.5');
+    path.setAttribute('fill', 'none');
+    if (dashed) path.setAttribute('stroke-dasharray', '6,6');
+    linesSvg.appendChild(path);
+}
 
-    function addNewPerson() {
-        if (!isEditMode) return;
-        const newId = Date.now();
-        const newPerson = {
-            id: newId,
-            name: "Новый родственник",
-            birthDate: "",
-            deathDate: "",
-            dates: "",
-            gender: "male",
-            bio: "",
-            photo: "",
-            x: Math.round((-panX + 200) / scale),
-            y: Math.round((-panY + 120) / scale)
+function handlePhotoUpload(event) {
+    const file = event.target.files.item(0);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const size = 180;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+            tempPhotoData = c.toDataURL('image/jpeg', 0.75);
+            document.getElementById('previewPhoto').src = tempPhotoData;
         };
-        people.push(newPerson);
-        openSidebar(newId);
-        saveData();
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearPhoto() {
+    tempPhotoData = "";
+    document.getElementById('previewPhoto').src = DEFAULT_AVATAR;
+}
+function openSidebar(id) {
+    selectedId = id;
+    const p = people.find(item => item.id === id);
+    if (!p) return;
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('selected', Number(c.dataset.id) === id));
+    document.getElementById('sideTitle').textContent = p.name || 'Карточка человека';
+    tempPhotoData = p.photo || "";
+    document.getElementById('previewPhoto').src = tempPhotoData || DEFAULT_AVATAR;
+    if (isEditMode) {
+        document.getElementById('editFields').classList.remove('hidden');
+        document.getElementById('photoUploadWrap').classList.remove('hidden');
+        document.getElementById('viewFields').classList.add('hidden');
+        document.getElementById('inpName').value = p.name || '';
+        document.getElementById('inpBirth').value = p.birthDate || '';
+        document.getElementById('inpDeath').value = p.deathDate || '';
+        document.getElementById('inpGender').value = p.gender || 'male';
+        document.getElementById('inpBio').value = p.bio || '';
+        fillSelect('inpFather', p.fid, p.id);
+        fillSelect('inpMother', p.mid, p.id);
+        fillSelect('inpPartner', p.partner, p.id);
+    } else {
+        document.getElementById('editFields').classList.add('hidden');
+        document.getElementById('photoUploadWrap').classList.add('hidden');
+        document.getElementById('viewFields').classList.remove('hidden');
+        document.getElementById('viewName').textContent = p.name || 'Не указано';
+        document.getElementById('viewDates').textContent = getDisplayDates(p) || 'Не указаны';
+        document.getElementById('viewBio').textContent = p.bio || 'Информация пока не добавлена.';
+        const rels = new Array();
+        const f = people.find(x => x.id === p.fid);
+        const m = people.find(x => x.id === p.mid);
+        const s = people.find(x => x.id === p.partner);
+        if (f) rels.push("Отец: " + f.name);
+        if (m) rels.push("Мать: " + m.name);
+        if (s) rels.push("Супруг(а): " + s.name);
+        document.getElementById('viewRelations').textContent = rels.length ? rels.join("\n") : "Связи не указаны";
     }
+    sidebar.classList.add('open');
+}
 
-    function addChildToSelected() {
-        if (!isEditMode) return;
-        const parent = people.find(item => item.id === selectedId);
-        if (!parent) return;
+function fillSelect(selectId, currentVal, excludeId) {
+    const sel = document.getElementById(selectId);
+    sel.innerHTML = '<option value="">— Не указано —</option>';
+    people.forEach(item => {
+        if (item.id === excludeId) return;
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name || 'Без имени';
+        if (item.id === currentVal) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
 
-        const newId = Date.now();
-        const child = {
-            id: newId,
-            name: "Ребёнок",
-            birthDate: "",
-            deathDate: "",
-            dates: "",
-            gender: "male",
-            bio: "",
-            photo: "",
-            fid: parent.gender === 'male' ? parent.id : (parent.spouseId || null),
-            mid: parent.gender === 'female' ? parent.id : (parent.spouseId || null),
-            x: parent.x,
-            y: parent.y + 190
-        };
-        people.push(child);
-        openSidebar(newId);
-        saveData();
+function closeSidebar() {
+    selectedId = null;
+    sidebar.classList.remove('open');
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+}
+
+function savePerson() {
+    const p = people.find(item => item.id === selectedId);
+    if (!p) return;
+    const oldPartnerId = p.partner;
+    const newPartnerId = Number(document.getElementById('inpPartner').value) || null;
+    p.name = document.getElementById('inpName').value.trim() || 'Без имени';
+    p.birthDate = document.getElementById('inpBirth').value;
+    p.deathDate = document.getElementById('inpDeath').value;
+    p.dates = getDisplayDates(p);
+    p.gender = document.getElementById('inpGender').value;
+    p.fid = Number(document.getElementById('inpFather').value) || null;
+    p.mid = Number(document.getElementById('inpMother').value) || null;
+    p.partner = newPartnerId;
+    p.bio = document.getElementById('inpBio').value;
+    p.photo = tempPhotoData;
+    if (oldPartnerId && oldPartnerId !== newPartnerId) {
+        const oldSpouse = people.find(s => s.id === oldPartnerId);
+        if (oldSpouse && oldSpouse.partner === p.id) oldSpouse.partner = null;
     }
-
-    function deleteSelectedPerson() {
-        if (!isEditMode || !selectedId) return;
-        if (!confirm("Удалить этого человека из дерева?")) return;
-
-        people.forEach(item => {
-            if (item.fid == selectedId) item.fid = null;
-            if (item.mid == selectedId) item.mid = null;
-            if (item.spouseId == selectedId) item.spouseId = null;
-        });
-        people = people.filter(item => item.id !== selectedId);
-        closeSidebar();
-        saveData();
+    if (newPartnerId) {
+        const spouse = people.find(s => s.id === newPartnerId);
+        if (spouse) spouse.partner = p.id;
     }
+    document.getElementById('sideTitle').textContent = p.name;
+    render();
+    saveData();
+}
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function addPerson() {
+    const newPerson = {
+        id: Date.now(), name: "Новый родственник", gender: "male",
+        birthDate: "", deathDate: "", dates: "", bio: "",
+        fid: null, mid: null, partner: null, photo: "",
+        x: (300 - panX) / scale, y: (150 - panY) / scale
+    };
+    people.push(newPerson);
+    render();
+    openSidebar(newPerson.id);
+    saveData();
+}
+
+function addChildForCurrent() {
+    const parent = people.find(item => item.id === selectedId);
+    if (!parent) return;
+    const newChild = {
+        id: Date.now(), name: "Ребёнок", gender: "male",
+        birthDate: "", deathDate: "", dates: "", bio: "",
+        fid: parent.gender === 'male' ? parent.id : (parent.partner || null),
+        mid: parent.gender === 'female' ? parent.id : (parent.partner || null),
+        partner: null, photo: "",
+        x: parent.x, y: parent.y + 190
+    };
+    people.push(newChild);
+    render();
+    openSidebar(newChild.id);
+    saveData();
+}
+
+function deletePerson() {
+    if (!selectedId || !confirm('Удалить этого человека из дерева?')) return;
+    people.forEach(p => {
+        if (p.fid === selectedId) p.fid = null;
+        if (p.mid === selectedId) p.mid = null;
+        if (p.partner === selectedId) p.partner = null;
+    });
+    people = people.filter(p => p.id !== selectedId);
+    closeSidebar();
+    render();
+    saveData();
+}
+
+function updateTransform() { canvas.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')'; }
+function centerView() { scale = 1; panX = 100; panY = 60; updateTransform(); }
+
+viewport.addEventListener('mousedown', (e) => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });
+window.addEventListener('mousemove', (e) => {
+    if (draggedCard) {
+        draggedCard.x = Math.round((e.clientX - panX) / scale - dragOffsetX);
+        draggedCard.y = Math.round((e.clientY - panY) / scale - dragOffsetY);
+        const cardEl = cardsContainer.querySelector('.card[data-id="' + draggedCard.id + '"]');
+        if (cardEl) { cardEl.style.left = draggedCard.x + 'px'; cardEl.style.top = draggedCard.y + 'px'; }
+        drawLines();
+    } else if (isPanning) {
+        panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform();
     }
+});
+window.addEventListener('mouseup', () => { if (draggedCard) { draggedCard = null; saveData(); } isPanning = false; });
+viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale = Math.min(Math.max(0.3, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5);
+    updateTransform();
+}, { passive: false });
 
-    loadData();
+updateTransform();
+loadData();
 </script>
-
 </body>
 </html>
