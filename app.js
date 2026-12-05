@@ -51,12 +51,20 @@ function formatDateRu(isoStr) {
 }
 
 function getDisplayDates(p) {
-    if (p.birthDate || p.deathDate) {
+    if (p.birthDate || p.deathDate || p.isAlive) {
         const b = formatDateRu(p.birthDate) || "?";
-        const d = p.deathDate ? formatDateRu(p.deathDate) : "н.в.";
+        if (p.isAlive) return b + " — н.в.";
+        const d = p.deathDate ? formatDateRu(p.deathDate) : "?";
         return b + " — " + d;
     }
     return p.dates || "";
+}
+
+function toggleDeathInput() {
+    const alive = document.getElementById('inpIsAlive').checked;
+    const deathInp = document.getElementById('inpDeath');
+    deathInp.disabled = alive;
+    if (alive) deathInp.value = "";
 }
 
 function normalizePeopleData(list) {
