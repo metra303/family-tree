@@ -13,52 +13,49 @@ body, html {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 20px; z-index: 100; gap: 12px;
 }
-.left-side { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.left-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 #toolbar h1 { font-size: 18px; margin: 0; color: #0f172a; }
-.status { font-size: 13px; color: #64748b; }
+.status { font-size: 12px; color: #64748b; }
 .badge-mode {
     font-size: 12px; padding: 3px 8px; border-radius: 12px;
     background: #e2e8f0; color: #475569; font-weight: 500;
 }
 .badge-mode.admin { background: #dcfce7; color: #166534; }
 
-.search-wrap {
-    position: relative; flex: 1; max-width: 300px;
-}
+/* Поиск по ФИО */
+.search-wrap { position: relative; flex: 1; max-width: 300px; }
 #searchInput {
     width: 100%; padding: 7px 12px; border: 1px solid #cbd5e1;
     border-radius: 8px; font-size: 13px; background: #f8fafc;
-    outline: none; transition: border-color 0.15s, background 0.15s;
+    outline: none; transition: border-color 0.2s, background 0.2s;
 }
 #searchInput:focus { border-color: #2563eb; background: #ffffff; }
 .search-results {
-    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-    background: #ffffff; border-radius: 10px;
+    position: absolute; top: 38px; left: 0; right: 0;
+    background: #ffffff; border-radius: 8px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-    border: 1px solid #e2e8f0; max-height: 280px; overflow-y: auto; z-index: 150;
+    border: 1px solid #e2e8f0; max-height: 280px;
+    overflow-y: auto; z-index: 150;
 }
 .search-item {
     display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+    padding: 8px 12px; cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
 }
 .search-item:last-child { border-bottom: none; }
-.search-item:hover { background: #f1f5f9; }
+.search-item:hover { background: #eff6ff; }
 .search-item img {
-    width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 6px;
+    object-fit: cover; background: #e2e8f0; flex-shrink: 0;
 }
-.search-item-info { overflow: hidden; }
-.search-item-name {
-    font-size: 13px; font-weight: 600; color: #1e293b;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.search-item-name { font-size: 13px; font-weight: 600; color: #1e293b; }
 .search-item-dates { font-size: 11px; color: #64748b; }
-.search-empty { padding: 10px 12px; font-size: 13px; color: #64748b; text-align: center; }
 
 .btn-group { display: flex; gap: 8px; flex-shrink: 0; }
 button {
     background: #2563eb; color: white; border: none;
-    padding: 8px 14px; border-radius: 8px; cursor: pointer;
-    font-size: 14px; font-weight: 500; transition: 0.15s;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; transition: 0.15s;
 }
 button:hover { background: #1d4ed8; }
 button.secondary { background: #e2e8f0; color: #334155; }
@@ -74,24 +71,33 @@ button.danger:hover { background: #dc2626; }
 #viewport:active { cursor: grabbing; }
 #canvas {
     position: absolute; top: 0; left: 0;
-    transform-origin: 0 0; width: 4000px; height: 4000px;
+    transform-origin: 0 0; width: 5000px; height: 5000px;
 }
 #canvas.smooth-pan { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 #lines {
     position: absolute; top: 0; left: 0;
     width: 100%; height: 100%; pointer-events: none;
 }
+
+/* Умные направляющие выравнивания */
+.guide-line {
+    position: absolute; background: #3b82f6; pointer-events: none; z-index: 50;
+}
+.guide-line.horizontal { height: 1px; left: 0; width: 5000px; border-top: 1px dashed #2563eb; background: none; }
+.guide-line.vertical { width: 1px; top: 0; height: 5000px; border-left: 1px dashed #2563eb; background: none; }
+
 .card {
     position: absolute; width: 220px; background: #ffffff;
     border-radius: 12px; padding: 12px;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     border-top: 4px solid #3b82f6; cursor: pointer;
-    transition: box-shadow 0.2s, transform 0.1s;
+    transition: box-shadow 0.2s;
     display: flex; align-items: center; gap: 12px;
 }
+.card.smooth-move { transition: left 0.4s ease, top 0.4s ease, box-shadow 0.2s; }
 .card.female { border-top-color: #ec4899; }
 .card:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15); }
-.card.selected { outline: 2.5px solid #2563eb; box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.15); }
+.card.selected { outline: 2px solid #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
 
 .card-avatar {
     width: 50px; height: 50px; border-radius: 8px;
@@ -105,6 +111,7 @@ button.danger:hover { background: #dc2626; }
 }
 .card-dates { font-size: 12px; color: #64748b; }
 
+/* Боковая панель */
 #sidebar {
     position: fixed; top: 56px; right: 0; width: 350px;
     height: calc(100% - 56px); background: #ffffff;
@@ -154,6 +161,7 @@ button.danger:hover { background: #dc2626; }
 .date-row > div { flex: 1; }
 .sidebar-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
+/* Модальное окно пароля */
 #modalOverlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
     display: flex; align-items: center; justify-content: center;
