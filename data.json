@@ -56,7 +56,7 @@
     "bio": "",
     "fid": 1,
     "mid": 2,
-    "partner": null,
+    "partner": 1796489594118,
     "photo": "",
     "x": 1225,
     "y": 500,
@@ -102,11 +102,12 @@
     "deathDate": "",
     "dates": "",
     "bio": "",
-    "fid": null,
-    "mid": null,
-    "partner": null,
+    "fid": 1796483630487,
+    "mid": 1796489576644,
+    "partner": 1796479351923,
     "photo": "",
     "x": 884,
-    "y": 238
+    "y": 238,
+    "isAlive": false
   }
 ]
