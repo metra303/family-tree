@@ -41,7 +41,7 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 820,
+    "x": 955,
     "y": 300
   },
   {
@@ -56,22 +56,7 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 1090,
-    "y": 300
-  },
-  {
-    "id": 1796479369938,
-    "name": "Новый родственник 2",
-    "gender": "male",
-    "birthDate": "",
-    "deathDate": "",
-    "dates": "",
-    "bio": "",
-    "fid": 1,
-    "mid": 2,
-    "partner": null,
-    "photo": "",
-    "x": 1360,
+    "x": 1225,
     "y": 300
   }
 ]
