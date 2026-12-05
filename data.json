@@ -72,7 +72,7 @@
     "bio": "",
     "fid": null,
     "mid": null,
-    "partner": null,
+    "partner": 1796489576644,
     "photo": "",
     "x": 1090,
     "y": 100,
@@ -81,16 +81,17 @@
   {
     "id": 1796489576644,
     "name": "Новый родственник",
-    "gender": "male",
+    "gender": "female",
     "birthDate": "",
     "deathDate": "",
     "dates": "",
     "bio": "",
     "fid": null,
     "mid": null,
-    "partner": null,
+    "partner": 1796483630487,
     "photo": "",
     "x": 884,
-    "y": 238
+    "y": 238,
+    "isAlive": false
   }
 ]
