@@ -607,6 +607,8 @@ function openSidebar(id) {
         document.getElementById('inpName').value = p.name || '';
         document.getElementById('inpBirth').value = p.birthDate || '';
         document.getElementById('inpDeath').value = p.deathDate || '';
+        document.getElementById('inpIsAlive').checked = Boolean(p.isAlive);
+        toggleDeathInput();
         document.getElementById('inpGender').value = p.gender || 'male';
         document.getElementById('inpBio').value = p.bio || '';
         fillSelect('inpFather', p.fid, p.id);
@@ -658,6 +660,7 @@ function savePerson() {
     p.name = document.getElementById('inpName').value.trim() || 'Без имени';
     p.birthDate = document.getElementById('inpBirth').value;
     p.deathDate = document.getElementById('inpDeath').value;
+    p.isAlive = document.getElementById('inpIsAlive').checked;
     p.dates = getDisplayDates(p);
     p.gender = document.getElementById('inpGender').value;
     p.fid = Number(document.getElementById('inpFather').value) || null;
