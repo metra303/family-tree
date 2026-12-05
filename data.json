@@ -57,6 +57,7 @@
     "partner": null,
     "photo": "",
     "x": 1225,
-    "y": 300
+    "y": 300,
+    "isAlive": true
   }
 ]
