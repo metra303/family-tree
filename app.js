@@ -373,90 +373,87 @@ function drawGuideLine(x1, y1, x2, y2) {
 }
 
 function autoLayout() {
-    if (people.length === 0) return;
+    if (!people.length) return;
+    const levels = new Map();
 
-    const genMap = new Map();
-    function getGen(p, visited) {
-        if (genMap.has(p.id)) return genMap.get(p.id);
+    function getLevel(p, visited) {
+        if (levels.has(p.id)) return levels.get(p.id);
         if (visited.has(p.id)) return 0;
         visited.add(p.id);
 
-        let g = 0;
-        const father = people.find(f => f.id === p.fid);
-        const mother = people.find(m => m.id === p.mid);
-        if (father || mother) {
-            const fg = father ? getGen(father, new Set(visited)) : -1;
-            const mg = mother ? getGen(mother, new Set(visited)) : -1;
-            g = Math.max(fg, mg) + 1;
-        }
-        genMap.set(p.id, g);
-        return g;
+        let lvl = 0;
+        const f = people.find(x => x.id === p.fid);
+        const m = people.find(x => x.id === p.mid);
+        if (f) lvl = Math.max(lvl, getLevel(f, visited) + 1);
+        if (m) lvl = Math.max(lvl, getLevel(m, visited) + 1);
+        levels.set(p.id, lvl);
+        return lvl;
     }
 
-    people.forEach(p => getGen(p, new Set()));
+    people.forEach(p => getLevel(p, new Set()));
 
-    let changed = true;
-    while (changed) {
-        changed = false;
-        people.forEach(p => {
-            if (p.partner) {
-                const sp = people.find(s => s.id === p.partner);
-                if (sp) {
-                    const maxG = Math.max(genMap.get(p.id), genMap.get(sp.id));
-                    if (genMap.get(p.id) !== maxG) { genMap.set(p.id, maxG); changed = true; }
-                    if (genMap.get(sp.id) !== maxG) { genMap.set(sp.id, maxG); changed = true; }
-                }
-            }
-        });
-    }
-
-    const levels = new Map();
+    // Выравниваем уровни супругов
     people.forEach(p => {
-        const g = genMap.get(p.id) || 0;
-        if (!levels.has(g)) levels.set(g, new Array());
-        levels.get(g).push(p);
+        if (p.partner) {
+            const s = people.find(x => x.id === p.partner);
+            if (s) {
+                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
+                levels.set(p.id, maxL);
+                levels.set(s.id, maxL);
+            }
+        }
     });
 
-    const sortedGens = Array.from(levels.keys()).sort((a, b) => a - b);
-    const startX = 140;
-    const startY = 70;
-    const colGap = 260;
-    const rowGap = 185;
+    const rows = new Map();
+    people.forEach(p => {
+        const l = levels.get(p.id) || 0;
+        if (!rows.has(l)) rows.set(l, new Array());
+        rows.get(l).push(p);
+    });
 
-    sortedGens.forEach((g, rowIdx) => {
-        const rowPeople = levels.get(g);
+    const centerX = 1200; // Общая ось симметрии всего дерева
+    const startY = 100;
+    const cardW = 220;
+    const gapX = 50;
+    const spouseGap = 35;
+    const gapY = 200;
+
+    Array.from(rows.keys()).sort((a, b) => a - b).forEach(lvl => {
+        const row = rows.get(lvl);
         const placed = new Set();
-        const orderedRow = new Array();
+        const blocks = new Array();
 
-        rowPeople.sort((a, b) => (a.fid || a.id) - (b.fid || b.id));
-        rowPeople.forEach(p => {
+        // Группируем супругов в единые блоки, чтобы они всегда стояли рядом
+        row.forEach(p => {
             if (placed.has(p.id)) return;
-            orderedRow.push(p);
             placed.add(p.id);
-            if (p.partner) {
-                const sp = rowPeople.find(s => s.id === p.partner);
-                if (sp && !placed.has(sp.id)) {
-                    orderedRow.push(sp);
-                    placed.add(sp.id);
-                }
+            const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
+            if (spouse) {
+                placed.add(spouse.id);
+                const first = p.gender === 'female' ? spouse : p;
+                const second = first === p ? spouse : p;
+                blocks.push({ members: [first, second], width: cardW * 2 + spouseGap });
+            } else {
+                blocks.push({ members: [p], width: cardW });
             }
         });
 
-        orderedRow.forEach((p, colIdx) => {
-            p.x = startX + colIdx * colGap;
-            p.y = startY + rowIdx * rowGap;
+        // Считаем общую ширину ряда и вычисляем левый край для идеального центрирования
+        const totalWidth = blocks.reduce((sum, b) => sum + b.width, 0) + Math.max(0, blocks.length - 1) * gapX;
+        let curX = Math.round(centerX - totalWidth / 2);
+        const curY = startY + lvl * gapY;
+
+        blocks.forEach(b => {
+            b.members.forEach((m, idx) => {
+                m.x = curX + idx * (cardW + spouseGap);
+                m.y = curY;
+            });
+            curX += b.width + gapX;
         });
     });
 
     render();
-    let step = 0;
-    const animTimer = setInterval(() => {
-        drawLines();
-        step++;
-        if (step > 15) clearInterval(animTimer);
-    }, 25);
-
-    fitTreeToScreen(true);
+    centerView();
     saveData();
 }
 
