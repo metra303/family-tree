@@ -61,17 +61,17 @@
   },
   {
     "id": 1796479369938,
-    "name": "Новый родственник",
+    "name": "Новый родственник 2",
     "gender": "male",
     "birthDate": "",
     "deathDate": "",
     "dates": "",
     "bio": "",
-    "fid": null,
-    "mid": null,
+    "fid": 1,
+    "mid": 2,
     "partner": null,
     "photo": "",
-    "x": -88,
-    "y": 20
+    "x": -131,
+    "y": 144
   }
 ]
