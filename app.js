@@ -12,6 +12,7 @@ const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='" + SVG_NS + "' view
 let people = new Array();
 let allTrees = new Array();
 let activeTreeIds = new Array();
+let currentFileSha = null;
 let fileSha = null;
 let selectedId = null;
 let isEditMode = false;
