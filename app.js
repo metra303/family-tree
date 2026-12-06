@@ -974,6 +974,11 @@ async function exportOfflineHtml() {
             'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
             'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
             'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
+            'function applyTheme(m) { let d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
+            'function changeTheme(m) { try { localStorage.setItem("familyTreeTheme", m); } catch(e) {} applyTheme(m); }',
+            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; document.getElementById("settingsOverlay").classList.remove("hidden"); }',
+            'function closeSettings() { document.getElementById("settingsOverlay").classList.add("hidden"); }',
+            '(function() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(s); if (window.matchMedia) { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { let c = "system"; try { c = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} if (c === "system") applyTheme("system"); }); } })();',
             'render(); centerView();'
         );
 
