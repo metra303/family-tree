@@ -170,7 +170,14 @@ async function loadData() {
             allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
         }
 
-        activeTreeIds = new Array(allTrees.at(0).id);
+        let savedIds = new Array();
+        try {
+            const rawSaved = localStorage.getItem("familyTreeActiveIds");
+            if (rawSaved) savedIds = JSON.parse(rawSaved);
+        } catch (err) {}
+
+        const validSaved = Array.isArray(savedIds) ? savedIds.filter(id => allTrees.some(t => t.id === id)) : new Array();
+        activeTreeIds = validSaved.length > 0 ? validSaved : new Array(allTrees.at(0).id);
         applyActiveTrees();
         statusEl.textContent = "Синхронизировано";
     } catch (e) {
@@ -393,7 +400,7 @@ function drawGuideLine(x1, y1, x2, y2) {
     guidesSvg.appendChild(line);
 }
 
-function autoLayout() {
+function autoLayout(skipSave) {
     if (!people.length) return;
     const levels = new Map();
 
@@ -401,7 +408,6 @@ function autoLayout() {
         if (levels.has(p.id)) return levels.get(p.id);
         if (visited.has(p.id)) return 0;
         visited.add(p.id);
-
         let lvl = 0;
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
@@ -413,17 +419,19 @@ function autoLayout() {
 
     people.forEach(p => getLevel(p, new Set()));
 
-    // Выравниваем уровни супругов
-    people.forEach(p => {
-        if (p.partner) {
-            const s = people.find(x => x.id === p.partner);
-            if (s) {
-                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
-                levels.set(p.id, maxL);
-                levels.set(s.id, maxL);
+    // Выравниваем поколения супругов
+    for (let pass = 0; pass < 3; pass++) {
+        people.forEach(p => {
+            if (p.partner) {
+                const s = people.find(x => x.id === p.partner);
+                if (s) {
+                    const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
+                    levels.set(p.id, maxL);
+                    levels.set(s.id, maxL);
+                }
             }
-        }
-    });
+        });
+    }
 
     const rows = new Map();
     people.forEach(p => {
@@ -432,39 +440,59 @@ function autoLayout() {
         rows.get(l).push(p);
     });
 
-    const centerX = 1200; // Общая ось симметрии всего дерева
+    const centerX = 1200;
     const startY = 100;
     const cardW = 220;
     const gapX = 50;
     const spouseGap = 35;
     const gapY = 200;
+    const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
-    Array.from(rows.keys()).sort((a, b) => a - b).forEach(lvl => {
+    // 1. Первичная расстановка сверху вниз с привязкой к центру родителей
+    sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
         const blocks = new Array();
 
-        // Группируем супругов в единые блоки, чтобы они всегда стояли рядом
         row.forEach(p => {
             if (placed.has(p.id)) return;
             placed.add(p.id);
             const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
+            const members = new Array();
             if (spouse) {
                 placed.add(spouse.id);
                 const first = p.gender === 'female' ? spouse : p;
                 const second = first === p ? spouse : p;
-                blocks.push({ members: [first, second], width: cardW * 2 + spouseGap });
+                members.push(first, second);
             } else {
-                blocks.push({ members: [p], width: cardW });
+                members.push(p);
             }
+
+            // Вычисляем желаемый центр X на основе родителей участников блока
+            let sumParentX = 0, parentCount = 0;
+            members.forEach(m => {
+                const f = people.find(x => x.id === m.fid);
+                const mo = people.find(x => x.id === m.mid);
+                if (f) { sumParentX += f.x + cardW / 2; parentCount++; }
+                if (mo) { sumParentX += mo.x + cardW / 2; parentCount++; }
+            });
+            const desiredX = parentCount > 0 ? (sumParentX / parentCount) : centerX;
+            const width = members.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+            blocks.push({ members: members, width: width, desiredX: desiredX, hasParents: parentCount > 0 });
         });
 
-        // Считаем общую ширину ряда и вычисляем левый край для идеального центрирования
+        // Сортируем блоки слева направо по позиции родителей, чтобы линии не перекрещивались
+        blocks.sort((a, b) => a.desiredX - b.desiredX);
+
         const totalWidth = blocks.reduce((sum, b) => sum + b.width, 0) + Math.max(0, blocks.length - 1) * gapX;
         let curX = Math.round(centerX - totalWidth / 2);
         const curY = startY + lvl * gapY;
 
         blocks.forEach(b => {
+            if (b.hasParents) {
+                const targetLeft = Math.round(b.desiredX - b.width / 2);
+                if (targetLeft > curX) curX = targetLeft;
+            }
             b.members.forEach((m, idx) => {
                 m.x = curX + idx * (cardW + spouseGap);
                 m.y = curY;
@@ -473,9 +501,46 @@ function autoLayout() {
         });
     });
 
+    // 2. Обратный проход снизу вверх: центрируем родителей ровно над их детьми
+    for (let i = sortedLevels.length - 2; i >= 0; i--) {
+        const lvl = sortedLevels.at(i);
+        const row = rows.get(lvl);
+        const placed = new Set();
+        const blocks = new Array();
+
+        row.forEach(p => {
+            if (placed.has(p.id)) return;
+            placed.add(p.id);
+            const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
+            const members = spouse ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p)) : new Array(p);
+            const ids = members.map(m => m.id);
+            const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+
+            let targetCenter = (members.at(0).x + members.at(-1).x + cardW) / 2;
+            if (kids.length > 0) {
+                const minKidX = Math.min(...kids.map(k => k.x));
+                const maxKidX = Math.max(...kids.map(k => k.x + cardW));
+                targetCenter = (minKidX + maxKidX) / 2;
+            }
+            const width = members.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+            blocks.push({ members: members, width: width, targetCenter: targetCenter });
+        });
+
+        blocks.sort((a, b) => a.targetCenter - b.targetCenter);
+        let minAllowedX = -Infinity;
+        blocks.forEach(b => {
+            let leftX = Math.round(b.targetCenter - b.width / 2);
+            if (leftX < minAllowedX) leftX = minAllowedX;
+            b.members.forEach((m, idx) => {
+                m.x = leftX + idx * (cardW + spouseGap);
+            });
+            minAllowedX = leftX + b.width + gapX;
+        });
+    }
+
     render();
     centerView();
-    saveData();
+    if (!skipSave) saveData();
 }
 
 function render() {
@@ -1151,6 +1216,8 @@ function makePersonKey(p) {
 }
 
 function applyActiveTrees() {
+    try { localStorage.setItem("familyTreeActiveIds", JSON.stringify(activeTreeIds)); } catch (err) {}
+
     const btnTrees = document.getElementById('btnTrees');
     const selectedTrees = allTrees.filter(t => activeTreeIds.includes(t.id));
     if (!selectedTrees.length) return;
@@ -1165,7 +1232,6 @@ function applyActiveTrees() {
         return;
     }
 
-    // Режим объединения нескольких веток
     if (btnTrees) btnTrees.textContent = "🌳 Объединено (" + selectedTrees.length + ")";
     if (isEditMode) {
         isEditMode = false;
@@ -1177,7 +1243,6 @@ function applyActiveTrees() {
     const oldIdToMergedId = new Map();
     let nextId = 1;
 
-    // 1. Собираем уникальных людей и склеиваем совпадения по ФИО + году рождения
     selectedTrees.forEach((tree, tIdx) => {
         tree.people.forEach(p => {
             const uid = tree.id + "_" + p.id;
@@ -1208,7 +1273,6 @@ function applyActiveTrees() {
         });
     });
 
-    // 2. Переносим все родственные связи (родители и супруги) в объединенное дерево
     selectedTrees.forEach(tree => {
         tree.people.forEach(p => {
             const mId = oldIdToMergedId.get(tree.id + "_" + p.id);
@@ -1222,13 +1286,7 @@ function applyActiveTrees() {
 
     people = normalizePeopleData(mergedList);
     closeSidebar();
-    render();
-    requestAnimationFrame(() => drawLines());
-    centerView();
-
-    people = mergedList;
-    closeSidebar();
-    autoLayout(); // Автоматически выстраиваем объединенное дерево ровными поколениями
+    autoLayout(true);
 }
 
 function highlightConnections(personId) {
