@@ -11,6 +11,8 @@ const GH_API = "https://api." + "github.com" + "/repos/" + GITHUB_OWNER + "/" + 
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='" + SVG_NS + "' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 65, 80 65, 80 88' fill='%23ffffff'/></svg>";
 
 let people = new Array();
+let allTrees = new Array();
+let activeTreeIds = new Array();
 let fileSha = null;
 let selectedId = null;
 let isEditMode = false;
@@ -172,14 +174,26 @@ async function loadData() {
             const json = await apiRes.json();
             fileSha = json.sha;
             const parsed = JSON.parse(fromBase64Utf8(json.content));
-            people = normalizePeopleData(parsed);
-            statusEl.textContent = "Синхронизировано";
+            if (parsed && Array.isArray(parsed.trees) && parsed.trees.length > 0) {
+                allTrees = parsed.trees;
+                allTrees.forEach(t => { t.people = normalizePeopleData(t.people || new Array()); });
+            } else if (Array.isArray(parsed) && parsed.length > 0) {
+                allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(parsed) });
+            } else {
+                allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
+            }
+        activeTreeIds = new Array(allTrees.at(0).id);
+        applyActiveTrees();
+        statusEl.textContent = "Синхронизировано";
+
         } else {
-            people = normalizePeopleData(defaultData);
+            allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
+            activeTreeIds = new Array("tree_main");
+            applyActiveTrees();
             statusEl.textContent = "Локальный шаблон";
         }
     } catch (e) {
-        people = normalizePeopleData(defaultData);
+        allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) }); activeTreeIds = new Array("tree_main"); applyActiveTrees();
         statusEl.textContent = "Ошибка сети";
     }
     render();
