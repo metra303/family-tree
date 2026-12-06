@@ -216,38 +216,52 @@ async function fetchFileSha() {
 }
 
 async function saveData() {
-    if (!GITHUB_TOKEN) {
-        statusEl.textContent = "Токен не указан";
-        return;
-    }
     statusEl.textContent = "Сохранение...";
     try {
-        if (!fileSha) await fetchFileSha();
-        const contentStr = JSON.stringify(people, null, 2);
-        const body = {
-            message: "Обновление семейного дерева",
-            content: toBase64Utf8(contentStr)
-        };
-        if (fileSha) body.sha = fileSha;
-
-        const res = await fetch(GH_API, {
-            method: 'PUT',
+        // 1. Всегда получаем актуальный SHA файла перед записью (исключает ошибку 422)
+        let latestSha = currentFileSha || null;
+        const checkRes = await fetch(GH_API_URL + "?t=" + Date.now(), {
             headers: {
-                'Accept': 'application/vnd.github.v3+json',
-                'Authorization': 'Bearer ' + GITHUB_TOKEN,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ trees: allTrees })
+                "Authorization": "Bearer " + GITHUB_TOKEN,
+                "Accept": "application/vnd.github+json"
+            }
         });
+        if (checkRes.ok) {
+            const checkJson = await checkRes.json();
+            if (checkJson.sha) latestSha = checkJson.sha;
+        }
+
+        const payload = {
+            message: "Обновление родословной",
+            content: toBase64Utf8(JSON.stringify({ trees: allTrees }, null, 2))
+        };
+        if (latestSha) payload.sha = latestSha;
+
+        // 2. Записываем обновлённый файл
+        const res = await fetch(GH_API_URL, {
+            method: "PUT",
+            headers: {
+                "Authorization": "Bearer " + GITHUB_TOKEN,
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
         if (res.ok) {
-            const json = await res.json();
-            if (json.content && json.content.sha) fileSha = json.content.sha;
+            const resJson = await res.json();
+            if (resJson.content && resJson.content.sha) {
+                currentFileSha = resJson.content.sha;
+            }
             statusEl.textContent = "Сохранено на GitHub";
-        } else {
+        } else if (res.status === 401 || res.status === 403) {
             statusEl.textContent = "Ошибка прав токена";
+        } else {
+            statusEl.textContent = "Ошибка сохранения (" + res.status + ")";
         }
     } catch (e) {
-        statusEl.textContent = "Ошибка сохранения!";
+        console.error(e);
+        statusEl.textContent = "Ошибка сети при сохранении";
     }
 }
 
