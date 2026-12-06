@@ -173,7 +173,7 @@ button.danger:hover { background: #dc2626; }
 .modal-error { color: #ef4444; font-size: 13px; margin-bottom: 10px; }
 
 /* Адаптация под телефоны (строго режим просмотра) */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .desktop-only { display: none !important; }
     #toolbar {
         flex-direction: column; align-items: stretch;
@@ -212,24 +212,23 @@ button.danger:hover { background: #dc2626; }
     display: flex; align-items: center; justify-content: center; z-index: 200;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1025px) {
     #toolbar {
         position: fixed;
         top: 0; left: 0; right: 0;
         gap: 16px;
     }
-    .left-side, .btn-group {
-        flex-shrink: 0;
-    }
+    .left-side { order: 1; flex-shrink: 0; }
     .search-wrap {
+        order: 2;
         position: relative;
         left: auto;
         transform: none;
         flex: 1;
         max-width: 280px;
-        min-width: 140px;
         margin: 0 auto;
     }
+    .btn-group { order: 3; flex-shrink: 0; }
     #viewport {
         margin-top: 56px;
         height: calc(100% - 56px);
