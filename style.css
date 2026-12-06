@@ -281,3 +281,20 @@ body.dark-theme .field-readonly {
     background: #0f172a; color: #e2e8f0; border-color: #334155;
 }
 body.dark-theme .search-item:hover { background: #334155; }
+
+#treesOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: flex; align-items: center; justify-content: center; z-index: 200;
+}
+.tree-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; gap: 8px;
+}
+.tree-item label {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 500; flex: 1; margin: 0;
+}
+.tree-item input[type="checkbox"] { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+body.dark-theme .tree-item { background: #0f172a; border-color: #334155; }
+body.dark-theme #treesOverlay .modal-box { background: #1e293b; color: #f1f5f9; }
