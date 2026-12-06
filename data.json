@@ -11,8 +11,8 @@
     "mid": null,
     "partner": 2,
     "photo": "",
-    "x": 828,
-    "y": 500
+    "x": 753,
+    "y": 260
   },
   {
     "id": 2,
@@ -42,8 +42,8 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 820,
-    "y": 700,
+    "x": 1009,
+    "y": 376,
     "isAlive": true
   },
   {
@@ -74,8 +74,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 955,
-    "y": 300,
+    "x": 702,
+    "y": 541,
     "isAlive": false
   },
   {
