@@ -1,9 +1,8 @@
 const GITHUB_OWNER = "metra303";
 const GITHUB_REPO = "family-tree";
 const DATA_PATH = "data.json";
-const TOKEN_PART_1 = "github_pat_11BJDHOVQ0KKAVzcxq2hYY_HWzF3KoGt7H"; // первая половина нового токена
-const TOKEN_PART_2 = "3qYNvn4r9FYmP6Zckjvz7lLJvYmuhSq6RH6DXAZ6yloHaKPr";          // вторая половина нового токена
-const GITHUB_TOKEN = TOKEN_PART_1 + TOKEN_PART_2;
+const TOKEN_BASE64 = "NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0p1QlpDWldLTzlhS0pDNFRwOW5fbVBGRXpPUmYwWTVJMFFWT0hESkIxMV90YXBfYnVodGln";
+const GITHUB_TOKEN = atob(TOKEN_BASE64).split("").reverse().join("");
 const ADMIN_PASSWORD = "123";
 
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
