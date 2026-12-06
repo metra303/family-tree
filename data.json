@@ -22,7 +22,7 @@
           "id": 3,
           "name": "Иванов Алексей Иванович",
           "gender": "male",
-          "birthDate": "1980-02-15",
+          "birthDate": "15.02.1980",
           "deathDate": "",
           "bio": "Старший сын.",
           "fid": 1,
@@ -30,7 +30,9 @@
           "partner": null,
           "photo": "",
           "x": 330,
-          "y": 270
+          "y": 270,
+          "isAlive": false,
+          "dates": "15.02.1980 — ?"
         }
       ]
     },
@@ -85,6 +87,22 @@
           "partner": null,
           "x": 1218,
           "y": 300
+        },
+        {
+          "id": 1796547911572,
+          "name": "Иванов Алексей Иванович",
+          "gender": "male",
+          "birthDate": "15.02.1980",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "15.02.1980 — ?",
+          "bio": "Старший сын.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1090,
+          "y": 500
         }
       ]
     }
