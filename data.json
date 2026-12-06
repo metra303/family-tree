@@ -13,26 +13,10 @@
           "bio": "Основатель ветки.",
           "fid": null,
           "mid": null,
-          "partner": 2,
+          "partner": null,
           "photo": "",
           "x": 180,
           "y": 80
-        },
-        {
-          "id": 2,
-          "name": "Иванова Мария Сергеевна",
-          "gender": "female",
-          "birthDate": "24.08.1953",
-          "deathDate": "",
-          "bio": "Учительница.",
-          "fid": null,
-          "mid": null,
-          "partner": 1,
-          "photo": "",
-          "x": 480,
-          "y": 80,
-          "isAlive": false,
-          "dates": "24.08.1953 — ?"
         },
         {
           "id": 3,
@@ -42,7 +26,7 @@
           "deathDate": "",
           "bio": "Старший сын.",
           "fid": 1,
-          "mid": 2,
+          "mid": null,
           "partner": null,
           "photo": "",
           "x": 330,
@@ -85,6 +69,22 @@
           "partner": null,
           "x": 1218,
           "y": 100
+        },
+        {
+          "id": 1796547896798,
+          "name": "Иванова Мария Сергеевна",
+          "gender": "female",
+          "birthDate": "24.08.1953",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "24.08.1953 — ?",
+          "bio": "Учительница.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1218,
+          "y": 300
         }
       ]
     }
