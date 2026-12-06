@@ -419,7 +419,7 @@ function autoLayout(skipSave) {
 
     people.forEach(p => getLevel(p, new Set()));
 
-    // Выравниваем поколения супругов
+    // Выравниваем поколения супругов по горизонтали
     for (let pass = 0; pass < 3; pass++) {
         people.forEach(p => {
             if (p.partner) {
@@ -448,7 +448,7 @@ function autoLayout(skipSave) {
     const gapY = 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
-    // 1. Первичная расстановка сверху вниз с привязкой к центру родителей
+    // 1. Первичная расстановка сверху вниз
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
@@ -468,7 +468,6 @@ function autoLayout(skipSave) {
                 members.push(p);
             }
 
-            // Вычисляем желаемый центр X на основе родителей участников блока
             let sumParentX = 0, parentCount = 0;
             members.forEach(m => {
                 const f = people.find(x => x.id === m.fid);
@@ -478,21 +477,15 @@ function autoLayout(skipSave) {
             });
             const desiredX = parentCount > 0 ? (sumParentX / parentCount) : centerX;
             const width = members.length === 2 ? (cardW * 2 + spouseGap) : cardW;
-            blocks.push({ members: members, width: width, desiredX: desiredX, hasParents: parentCount > 0 });
+            blocks.push({ members: members, width: width, desiredX: desiredX });
         });
 
-        // Сортируем блоки слева направо по позиции родителей, чтобы линии не перекрещивались
         blocks.sort((a, b) => a.desiredX - b.desiredX);
-
         const totalWidth = blocks.reduce((sum, b) => sum + b.width, 0) + Math.max(0, blocks.length - 1) * gapX;
         let curX = Math.round(centerX - totalWidth / 2);
         const curY = startY + lvl * gapY;
 
         blocks.forEach(b => {
-            if (b.hasParents) {
-                const targetLeft = Math.round(b.desiredX - b.width / 2);
-                if (targetLeft > curX) curX = targetLeft;
-            }
             b.members.forEach((m, idx) => {
                 m.x = curX + idx * (cardW + spouseGap);
                 m.y = curY;
@@ -501,41 +494,67 @@ function autoLayout(skipSave) {
         });
     });
 
-    // 2. Обратный проход снизу вверх: центрируем родителей ровно над их детьми
-    for (let i = sortedLevels.length - 2; i >= 0; i--) {
-        const lvl = sortedLevels.at(i);
-        const row = rows.get(lvl);
-        const placed = new Set();
-        const blocks = new Array();
-
-        row.forEach(p => {
-            if (placed.has(p.id)) return;
-            placed.add(p.id);
-            const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
-            const members = spouse ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p)) : new Array(p);
-            const ids = members.map(m => m.id);
-            const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
-
-            let targetCenter = (members.at(0).x + members.at(-1).x + cardW) / 2;
-            if (kids.length > 0) {
-                const minKidX = Math.min(...kids.map(k => k.x));
-                const maxKidX = Math.max(...kids.map(k => k.x + cardW));
-                targetCenter = (minKidX + maxKidX) / 2;
-            }
-            const width = members.length === 2 ? (cardW * 2 + spouseGap) : cardW;
-            blocks.push({ members: members, width: width, targetCenter: targetCenter });
-        });
-
-        blocks.sort((a, b) => a.targetCenter - b.targetCenter);
-        let minAllowedX = -Infinity;
-        blocks.forEach(b => {
-            let leftX = Math.round(b.targetCenter - b.width / 2);
-            if (leftX < minAllowedX) leftX = minAllowedX;
-            b.members.forEach((m, idx) => {
-                m.x = leftX + idx * (cardW + spouseGap);
+    // 2. Выравнивание: каждый человек с родителями встаёт строго под их центром (раздвигая супругов при необходимости)
+    for (let iter = 0; iter < 2; iter++) {
+        // Сверху вниз: ставим детей строго под родителями
+        sortedLevels.forEach(lvl => {
+            const row = rows.get(lvl);
+            row.forEach(p => {
+                const f = people.find(x => x.id === p.fid);
+                const m = people.find(x => x.id === p.mid);
+                if (f && m) p.x = Math.round(((f.x + cardW / 2) + (m.x + cardW / 2)) / 2 - cardW / 2);
+                else if (f || m) p.x = (f || m).x;
             });
-            minAllowedX = leftX + b.width + gapX;
+            // Разводим карточки в ряду, чтобы не наезжали друг на друга
+            row.sort((a, b) => a.x - b.x);
+            for (let i = 1; i < row.length; i++) {
+                const prev = row.at(i - 1);
+                const curr = row.at(i);
+                const minGap = prev.partner === curr.id ? spouseGap : gapX;
+                if (curr.x < prev.x + cardW + minGap) {
+                    curr.x = prev.x + cardW + minGap;
+                }
+            }
         });
+
+        // Снизу вверх: центрируем родителей над их детьми (если у самих родителей нет своих предков выше)
+        for (let i = sortedLevels.length - 2; i >= 0; i--) {
+            const lvl = sortedLevels.at(i);
+            const row = rows.get(lvl);
+            const placed = new Set();
+            const blocks = new Array();
+
+            row.forEach(p => {
+                if (placed.has(p.id)) return;
+                placed.add(p.id);
+                const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
+                const members = spouse
+                    ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p))
+                    : new Array(p);
+                const ids = members.map(m => m.id);
+                const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+
+                let targetCenter = (members.at(0).x + members.at(-1).x + cardW) / 2;
+                if (kids.length > 0) {
+                    const minKidX = Math.min(...kids.map(k => k.x));
+                    const maxKidX = Math.max(...kids.map(k => k.x + cardW));
+                    targetCenter = (minKidX + maxKidX) / 2;
+                }
+                const width = members.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+                blocks.push({ members: members, width: width, targetCenter: targetCenter });
+            });
+
+            blocks.sort((a, b) => a.targetCenter - b.targetCenter);
+            let minAllowedX = -Infinity;
+            blocks.forEach(b => {
+                let leftX = Math.round(b.targetCenter - b.width / 2);
+                if (leftX < minAllowedX) leftX = minAllowedX;
+                b.members.forEach((m, idx) => {
+                    m.x = leftX + idx * (cardW + spouseGap);
+                });
+                minAllowedX = leftX + b.width + gapX;
+            });
+        }
     }
 
     render();
