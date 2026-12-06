@@ -21,6 +21,7 @@
             <button id="btnAutoLayout" class="secondary hidden" onclick="autoLayout()">✨ Авто-расстановка</button>
             <button id="btnAddPerson" class="hidden" onclick="addPerson()">+ Добавить</button>
             <button id="btnToggleEdit" class="secondary desktop-only" onclick="handleEditToggle()">🔒 Редактировать</button>
+            <button class="secondary" onclick="openSettings()" title="Настройки">⚙️</button>
         </div>
     </div>
     <div class="search-wrap">
@@ -92,6 +93,25 @@
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
             <button class="secondary" onclick="closeModal()">Отмена</button>
             <button onclick="checkPassword()">Войти</button>
+        </div>
+    </div>
+</div>
+<div id="settingsOverlay" class="hidden" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0;">Настройки</h3>
+            <button class="close-btn" onclick="closeSettings()">×</button>
+        </div>
+        <div class="field">
+            <label>Тема оформления</label>
+            <select id="themeSelect" onchange="changeTheme(this.value)">
+                <option value="system">Системная</option>
+                <option value="light">Светлая</option>
+                <option value="dark">Тёмная</option>
+            </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+            <button onclick="closeSettings()">Готово</button>
         </div>
     </div>
 </div>
