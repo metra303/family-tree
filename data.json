@@ -42,7 +42,7 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 955,
+    "x": 820,
     "y": 700,
     "isAlive": true
   },
@@ -58,7 +58,7 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 1225,
+    "x": 1090,
     "y": 700,
     "isAlive": true
   },
@@ -135,7 +135,7 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 1353,
-    "y": 685
+    "x": 523,
+    "y": 680
   }
 ]
