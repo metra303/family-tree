@@ -9,24 +9,22 @@
 <body>
 
 <div id="toolbar">
-    <div class="toolbar-top">
-        <div class="left-side">
-            <h1>Семейное дерево</h1>
-            <span id="modeBadge" class="badge-mode">Режим просмотра</span>
-            <span id="syncStatus" class="status">Загрузка...</span>
-        </div>
-        <div class="btn-group">
-            <button class="secondary" onclick="exportOfflineHtml()">📥 <span class="desktop-only">Скачать оффлайн</span><span class="mobile-only">Скачать</span></button>
-            <button class="secondary" onclick="centerView()">🎯 По центру</button>
-            <button id="btnAutoLayout" class="secondary hidden" onclick="autoLayout()">✨ Авто-расстановка</button>
-            <button id="btnAddPerson" class="hidden" onclick="addPerson()">+ Добавить</button>
-            <button id="btnToggleEdit" class="secondary desktop-only" onclick="handleEditToggle()">🔒 Редактировать</button>
-            <button class="secondary" onclick="openSettings()" title="Настройки">⚙️</button>
-        </div>
+    <div class="left-side">
+        <h1>Семейное дерево</h1>
+        <span id="modeBadge" class="badge-mode">Режим просмотра</span>
+        <span id="syncStatus" class="status">Загрузка...</span>
     </div>
     <div class="search-wrap">
-        <input type="text" id="searchInput" placeholder="🔍 Поиск по ФИО..." oninput="handleSearch()" onfocus="handleSearch()" onkeydown="handleSearchKey(event)">
+        <input type="text" id="searchInput" placeholder="🔍 Поиск по ФИО..." oninput="handleSearch()">
         <div id="searchResults" class="search-results hidden"></div>
+    </div>
+    <div class="btn-group">
+        <button class="secondary" onclick="exportOfflineHtml()">📥 <span class="desktop-only">Скачать оффлайн</span><span class="mobile-only">Скачать</span></button>
+        <button class="secondary" onclick="centerView()">🎯 По центру</button>
+        <button id="btnAutoLayout" class="secondary hidden" onclick="autoLayout()">✨ Авто-расстановка</button>
+        <button id="btnAddPerson" class="hidden" onclick="addPerson()">+ Добавить человека</button>
+        <button id="btnToggleEdit" class="secondary" onclick="handleEditToggle()">🔒 Редактировать</button>
+        <button class="secondary" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
 </div>
 
