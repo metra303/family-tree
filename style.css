@@ -202,7 +202,7 @@ button.danger:hover { background: #dc2626; }
 
 .mobile-only { display: none; }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .desktop-only { display: none; }
     .mobile-only { display: inline; }
 }
