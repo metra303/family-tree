@@ -997,3 +997,41 @@ async function exportOfflineHtml() {
         statusEl.textContent = "Ошибка экспорта";
     }
 }
+
+function applyTheme(mode) {
+    let isDark = false;
+    if (mode === "dark") {
+        isDark = true;
+    } else if (mode === "system") {
+        isDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+    document.body.classList.toggle("dark-theme", isDark);
+}
+
+function changeTheme(mode) {
+    localStorage.setItem("familyTreeTheme", mode);
+    applyTheme(mode);
+}
+
+function openSettings() {
+    const saved = localStorage.getItem("familyTreeTheme") || "system";
+    const sel = document.getElementById("themeSelect");
+    if (sel) sel.value = saved;
+    document.getElementById("settingsOverlay").classList.remove("hidden");
+}
+
+function closeSettings() {
+    document.getElementById("settingsOverlay").classList.add("hidden");
+}
+
+(function initTheme() {
+    const saved = localStorage.getItem("familyTreeTheme") || "system";
+    applyTheme(saved);
+    if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+            if ((localStorage.getItem("familyTreeTheme") || "system") === "system") {
+                applyTheme("system");
+            }
+        });
+    }
+})();
