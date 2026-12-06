@@ -84,9 +84,9 @@
           "dates": "24.08.1953 — ?",
           "bio": "Учительница.",
           "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
+          "fid": 1796547888866,
+          "mid": 1796547891889,
+          "partner": 1796547915264,
           "x": 1218,
           "y": 300
         },
@@ -118,7 +118,7 @@
           "photo": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1796547896798,
           "x": 963,
           "y": 300
         }
