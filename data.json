@@ -50,18 +50,19 @@
         },
         {
           "id": 1796547750356,
-          "name": "Новый родственник",
+          "name": "АБВ Сергей Андреевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1930",
           "deathDate": "",
-          "dates": "",
+          "dates": "1930 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 298,
-          "y": -100
+          "y": -100,
+          "isAlive": false
         }
       ]
     }
