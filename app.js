@@ -238,7 +238,7 @@ async function saveData() {
                 'Authorization': 'Bearer ' + GITHUB_TOKEN,
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ trees: allTrees })
         });
         if (res.ok) {
             const json = await res.json();
@@ -1080,3 +1080,148 @@ function closeSettings() {
         });
     }
 })();
+
+function openTreesModal() {
+    renderTreesList();
+    const addBox = document.getElementById('addTreeBox');
+    if (addBox) addBox.classList.toggle('hidden', !isEditMode);
+    document.getElementById('treesOverlay').classList.remove('hidden');
+}
+
+function closeTreesModal() {
+    document.getElementById('treesOverlay').classList.add('hidden');
+}
+
+function renderTreesList() {
+    const box = document.getElementById('treesList');
+    box.innerHTML = '';
+    allTrees.forEach(t => {
+        const checked = activeTreeIds.includes(t.id) ? 'checked' : '';
+        const delBtn = (isEditMode && allTrees.length > 1)
+            ? '<button class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteTree(\'' + t.id + '\')">✕</button>'
+            : '';
+        const row = document.createElement('div');
+        row.className = 'tree-item';
+        row.innerHTML = '<label><input type="checkbox" ' + checked + ' onchange="toggleTreeSelection(\'' + t.id + '\', this.checked)"> ' + t.name + ' <span style="color:#64748b;font-size:12px;">(' + t.people.length + ')</span></label>' + delBtn;
+        box.appendChild(row);
+    });
+}
+
+function toggleTreeSelection(id, isChecked) {
+    if (isChecked) {
+        if (!activeTreeIds.includes(id)) activeTreeIds.push(id);
+    } else {
+        if (activeTreeIds.length <= 1) { renderTreesList(); return; }
+        activeTreeIds = activeTreeIds.filter(x => x !== id);
+    }
+    applyActiveTrees();
+}
+
+function createNewTree() {
+    const inp = document.getElementById('newTreeName');
+    const name = inp.value.trim();
+    if (!name) return;
+    const newId = 'tree_' + Date.now();
+    allTrees.push({ id: newId, name: name, people: new Array() });
+    activeTreeIds = new Array(newId);
+    inp.value = '';
+    applyActiveTrees();
+    renderTreesList();
+    saveData();
+}
+
+function deleteTree(id) {
+    if (allTrees.length <= 1 || !confirm('Удалить эту родословную?')) return;
+    allTrees = allTrees.filter(t => t.id !== id);
+    activeTreeIds = activeTreeIds.filter(x => x !== id);
+    if (!activeTreeIds.length) activeTreeIds = new Array(allTrees.at(0).id);
+    applyActiveTrees();
+    renderTreesList();
+    saveData();
+}
+function extractBirthYear(p) {
+    const raw = (p.birthDate || p.dates || "").trim();
+    const match = raw.match(/\b(1[789]\d{2}|20\d{2})\b/);
+    return match ? match.at(0) : "";
+}
+
+function makePersonKey(p) {
+    const normName = (p.name || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+    const year = extractBirthYear(p);
+    return normName && year ? (normName + "|" + year) : "";
+}
+
+function applyActiveTrees() {
+    const btnTrees = document.getElementById('btnTrees');
+    const selectedTrees = allTrees.filter(t => activeTreeIds.includes(t.id));
+    if (!selectedTrees.length) return;
+
+    if (selectedTrees.length === 1) {
+        const single = selectedTrees.at(0);
+        if (btnTrees) btnTrees.textContent = "🌳 " + single.name;
+        people = single.people;
+        closeSidebar();
+        render();
+        centerView();
+        return;
+    }
+
+    // Режим объединения нескольких веток
+    if (btnTrees) btnTrees.textContent = "🌳 Объединено (" + selectedTrees.length + ")";
+    if (isEditMode) {
+        isEditMode = false;
+        updateModeUI();
+    }
+
+    const mergedList = new Array();
+    const keyToMerged = new Map();
+    const oldIdToMergedId = new Map();
+    let nextId = 1;
+
+    // 1. Собираем уникальных людей и склеиваем совпадения по ФИО + году рождения
+    selectedTrees.forEach((tree, tIdx) => {
+        tree.people.forEach(p => {
+            const uid = tree.id + "_" + p.id;
+            const key = makePersonKey(p);
+            if (key && keyToMerged.has(key)) {
+                const existing = keyToMerged.get(key);
+                oldIdToMergedId.set(uid, existing.id);
+                if (!existing.photo && p.photo) existing.photo = p.photo;
+                if (!existing.birthDate && p.birthDate) existing.birthDate = p.birthDate;
+                if (!existing.deathDate && p.deathDate) existing.deathDate = p.deathDate;
+                if (p.isAlive) existing.isAlive = true;
+                if (p.bio && (!existing.bio || !existing.bio.includes(p.bio))) {
+                    existing.bio = existing.bio ? (existing.bio + "\n\n[" + tree.name + "]: " + p.bio) : p.bio;
+                }
+            } else {
+                const copy = {
+                    id: nextId++,
+                    name: p.name, gender: p.gender,
+                    birthDate: p.birthDate, deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
+                    bio: p.bio || "", photo: p.photo || "",
+                    fid: null, mid: null, partner: null,
+                    x: p.x + tIdx * 650, y: p.y
+                };
+                mergedList.push(copy);
+                oldIdToMergedId.set(uid, copy.id);
+                if (key) keyToMerged.set(key, copy);
+            }
+        });
+    });
+
+    // 2. Переносим все родственные связи (родители и супруги) в объединенное дерево
+    selectedTrees.forEach(tree => {
+        tree.people.forEach(p => {
+            const mId = oldIdToMergedId.get(tree.id + "_" + p.id);
+            const mPerson = mergedList.find(x => x.id === mId);
+            if (!mPerson) return;
+            if (p.fid && !mPerson.fid) mPerson.fid = oldIdToMergedId.get(tree.id + "_" + p.fid) || null;
+            if (p.mid && !mPerson.mid) mPerson.mid = oldIdToMergedId.get(tree.id + "_" + p.mid) || null;
+            if (p.partner && !mPerson.partner) mPerson.partner = oldIdToMergedId.get(tree.id + "_" + p.partner) || null;
+        });
+    });
+
+    people = mergedList;
+    closeSidebar();
+    autoLayout(); // Автоматически выстраиваем объединенное дерево ровными поколениями
+}
