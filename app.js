@@ -959,12 +959,13 @@ async function exportOfflineHtml() {
             '  setTimeout(() => { canvas.style.transition = ""; }, 420); openSidebar(id);',
             '}',
             'function updateTransform() { canvas.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")"; }',
-            'function centerView() {',
+            'function centerView(instant) {',
             '  if (!people.length) { scale = 1; panX = 100; panY = 60; updateTransform(); return; }',
             '  const r = viewport.getBoundingClientRect(); let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;',
             '  people.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + 220); maxY = Math.max(maxY, p.y + 90); });',
             '  scale = Math.min(Math.max(0.25, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
             '  panX = Math.round((r.width - (maxX - minX) * scale) / 2 - minX * scale); panY = Math.round((r.height - (maxY - minY) * scale) / 2 - minY * scale);',
+            '  if (!instant) { canvas.style.transition = "transform 0.4s ease"; setTimeout(() => { canvas.style.transition = ""; }, 420); }',
             '  updateTransform();',
             '}',
             'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
@@ -974,12 +975,12 @@ async function exportOfflineHtml() {
             'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
             'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
             'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
-            'function applyTheme(m) { let d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
+            'function applyTheme(m) { const d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
             'function changeTheme(m) { try { localStorage.setItem("familyTreeTheme", m); } catch(e) {} applyTheme(m); }',
-            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; document.getElementById("settingsOverlay").classList.remove("hidden"); }',
-            'function closeSettings() { document.getElementById("settingsOverlay").classList.add("hidden"); }',
-            '(function() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(s); if (window.matchMedia) { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { let c = "system"; try { c = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} if (c === "system") applyTheme("system"); }); } })();',
-            'render(); centerView();'
+            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.remove("hidden"); }',
+            'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
+            'let initT = "system"; try { initT = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(initT);',
+            'render(); centerView(true);'
         );
 
         const openTag = "<" + "script>", closeTag = "<" + "/script>";
@@ -988,7 +989,8 @@ async function exportOfflineHtml() {
             '<div id="toolbar"><div class="left-side"><h1>Семейное дерево</h1><span class="badge-mode">Оффлайн-архив</span></div><div class="search-wrap"><input type="text" id="searchInput" placeholder="🔍 Поиск по ФИО..." oninput="handleSearch()"><div id="searchResults" class="search-results hidden"></div></div><div class="btn-group"><button class="secondary" onclick="centerView()">🎯 По центру</button><button class="secondary" onclick="openSettings()" title="Настройки">⚙️</button></div></div>',
             '<div id="viewport"><div id="canvas"><svg id="lines"></svg><div id="cards"></div></div></div>',
             '<div id="sidebar"><div class="sidebar-header"><h2 id="sideTitle">Карточка</h2><button class="close-btn" onclick="closeSidebar()">×</button></div><div class="profile-photo-wrap"><img id="previewPhoto" class="profile-photo" src="" alt=""></div><div id="viewFields"><div class="field"><label>ФИО</label><div id="viewName" class="field-readonly"></div></div><div class="field"><label>Даты жизни</label><div id="viewDates" class="field-readonly"></div></div><div class="field"><label>Близкие связи</label><div id="viewRelations" class="field-readonly"></div></div><div class="field"><label>Информация / Биография</label><div id="viewBio" class="field-readonly"></div></div></div></div>',
-            openTag, scriptLines.join("\n"), closeTag, '</body></html>'
+            '<div id="settingsOverlay" class="hidden" onclick="if(event.target===this) closeSettings()"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="margin:0;">Настройки</h3><button class="close-btn" onclick="closeSettings()">×</button></div><div class="field"><label>Тема оформления</label><select id="themeSelect" onchange="changeTheme(this.value)"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div><div style="display:flex;justify-content:flex-end;margin-top:16px;"><button onclick="closeSettings()">Готово</button></div></div></div>',
+            openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, '</body></html>'
         );
 
         const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
