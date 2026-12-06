@@ -8,6 +8,10 @@ const ADMIN_PASSWORD = "123";
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
 const GH_API = "https://api." + "github.com" + "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + DATA_PATH;
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='" + SVG_NS + "' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 65, 80 65, 80 88' fill='%23ffffff'/></svg>";
+const GH_API_URL = "https://github.com";
+function toBase64Utf8(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+}
 
 let people = new Array();
 let allTrees = new Array();
