@@ -11,6 +11,7 @@
 <div id="toolbar">
     <div class="left-side">
         <h1>Семейное дерево</h1>
+        <button id="btnTrees" class="secondary" onclick="openTreesModal()" style="padding: 5px 10px; font-size: 13px;">🌳 Основная</button>
         <span id="modeBadge" class="badge-mode">Режим просмотра</span>
         <span id="syncStatus" class="status">Загрузка...</span>
     </div>
@@ -94,6 +95,7 @@
         </div>
     </div>
 </div>
+
 <div id="settingsOverlay" class="hidden" onclick="if(event.target===this) closeSettings()">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -110,6 +112,26 @@
         </div>
         <div style="display:flex; justify-content:flex-end; margin-top:16px;">
             <button onclick="closeSettings()">Готово</button>
+        </div>
+    </div>
+</div>
+
+<div id="treesOverlay" class="hidden" onclick="if(event.target===this) closeTreesModal()">
+    <div class="modal-box" style="width: 380px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">Выбор родословных</h3>
+            <button class="close-btn" onclick="closeTreesModal()">×</button>
+        </div>
+        <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;">
+            Выберите одну ветку или отметьте несколько — общие люди (по ФИО и году рождения) объединятся автоматически.
+        </div>
+        <div id="treesList" style="display:flex; flex-direction:column; gap:8px; max-height: 260px; overflow-y: auto; margin-bottom: 14px;"></div>
+        <div id="addTreeBox" class="hidden" style="display:flex; gap:6px; margin-bottom: 14px; border-top: 1px solid #cbd5e1; padding-top: 12px;">
+            <input type="text" id="newTreeName" placeholder="Название новой ветки..." style="margin:0; flex:1;">
+            <button onclick="createNewTree()">+ Создать</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+            <button onclick="closeTreesModal()">Готово</button>
         </div>
     </div>
 </div>
