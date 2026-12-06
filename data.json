@@ -47,22 +47,6 @@
           "photo": "",
           "x": 330,
           "y": 270
-        },
-        {
-          "id": 1796547837775,
-          "name": "АБВ (ГДЕ) Даша Петровна",
-          "gender": "female",
-          "birthDate": "1932",
-          "deathDate": "",
-          "dates": "1932 — ?",
-          "bio": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "photo": "",
-          "x": 609,
-          "y": -100,
-          "isAlive": false
         }
       ]
     },
@@ -84,6 +68,22 @@
           "mid": null,
           "partner": null,
           "x": 963,
+          "y": 100
+        },
+        {
+          "id": 1796547891889,
+          "name": "АБВ (ГДЕ) Даша Петровна",
+          "gender": "female",
+          "birthDate": "1932",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1932 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1218,
           "y": 100
         }
       ]
