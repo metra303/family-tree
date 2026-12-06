@@ -1,3 +1,52 @@
 {
-  "trees": []
+  "trees": [
+    {
+      "id": "tree_main",
+      "name": "Основная родословная",
+      "people": [
+        {
+          "id": 1,
+          "name": "Иванов Иван Петрович",
+          "gender": "male",
+          "birthDate": "1950-05-12",
+          "deathDate": "2020-11-03",
+          "bio": "Основатель ветки.",
+          "fid": null,
+          "mid": null,
+          "partner": 2,
+          "photo": "",
+          "x": 180,
+          "y": 80
+        },
+        {
+          "id": 2,
+          "name": "Иванова Мария Сергеевна",
+          "gender": "female",
+          "birthDate": "1953-08-24",
+          "deathDate": "",
+          "bio": "Учительница.",
+          "fid": null,
+          "mid": null,
+          "partner": 1,
+          "photo": "",
+          "x": 471,
+          "y": 26
+        },
+        {
+          "id": 3,
+          "name": "Иванов Алексей Иванович",
+          "gender": "male",
+          "birthDate": "1980-02-15",
+          "deathDate": "",
+          "bio": "Старший сын.",
+          "fid": 1,
+          "mid": 2,
+          "partner": null,
+          "photo": "",
+          "x": 330,
+          "y": 270
+        }
+      ]
+    }
+  ]
 }
