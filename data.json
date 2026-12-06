@@ -94,21 +94,6 @@
     "y": 100
   },
   {
-    "id": 1796540514308,
-    "name": "Ребёнок",
-    "gender": "male",
-    "birthDate": "",
-    "deathDate": "",
-    "dates": "",
-    "bio": "",
-    "fid": 1796539762391,
-    "mid": null,
-    "partner": null,
-    "photo": "",
-    "x": 1225,
-    "y": 300
-  },
-  {
     "id": 1796540517630,
     "name": "Ребёнок",
     "gender": "male",
@@ -116,7 +101,7 @@
     "deathDate": "",
     "dates": "",
     "bio": "",
-    "fid": 1796540514308,
+    "fid": null,
     "mid": null,
     "partner": null,
     "photo": "",
