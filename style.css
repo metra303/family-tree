@@ -213,10 +213,26 @@ button.danger:hover { background: #dc2626; }
 }
 
 @media (min-width: 769px) {
-    #toolbar { position: relative; }
+    #toolbar {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        gap: 16px;
+    }
+    .left-side, .btn-group {
+        flex-shrink: 0;
+    }
     .search-wrap {
-        position: absolute; left: 50%; transform: translateX(-50%);
-        width: 280px; margin: 0;
+        position: relative;
+        left: auto;
+        transform: none;
+        flex: 1;
+        max-width: 280px;
+        min-width: 140px;
+        margin: 0 auto;
+    }
+    #viewport {
+        margin-top: 56px;
+        height: calc(100% - 56px);
     }
 }
 
