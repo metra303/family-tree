@@ -734,7 +734,28 @@ function updateTransform() {
 }
 
 function centerView() {
-    fitTreeToScreen(true);
+    if (!people.length) {
+        scale = 1; panX = 100; panY = 60;
+        updateTransform();
+        return;
+    }
+    const rect = viewport.getBoundingClientRect();
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    people.forEach(p => {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + 220);
+        maxY = Math.max(maxY, p.y + 90);
+    });
+    const treeW = maxX - minX + 80;
+    const treeH = maxY - minY + 80;
+    scale = Math.min(Math.max(0.25, Math.min(rect.width / treeW, rect.height / treeH)), 1);
+    panX = Math.round((rect.width - (maxX - minX) * scale) / 2 - minX * scale);
+    panY = Math.round((rect.height - (maxY - minY) * scale) / 2 - minY * scale);
+
+    canvas.style.transition = 'transform 0.4s ease';
+    updateTransform();
+    setTimeout(() => { canvas.style.transition = ''; }, 420);
 }
 
 viewport.addEventListener('mousedown', (e) => {
