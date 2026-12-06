@@ -101,7 +101,7 @@
           "bio": "Основатель ветки.",
           "photo": "",
           "fid": 1796548442676,
-          "mid": 1796548478489,
+          "mid": null,
           "partner": 1796548382541,
           "x": 963,
           "y": 300
@@ -148,27 +148,26 @@
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": 1796548478489,
+          "partner": null,
           "photo": "",
-          "x": 963,
-          "y": 100,
+          "x": 816,
+          "y": 142,
           "isAlive": false
         },
         {
           "id": 1796548478489,
-          "name": "Иванова Татьяна Сергеевна",
-          "gender": "female",
+          "name": "Новый родственник",
+          "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": 1796548442676,
+          "partner": null,
           "photo": "",
-          "x": 1218,
-          "y": 100,
-          "isAlive": false
+          "x": 1090,
+          "y": 142
         }
       ]
     }
