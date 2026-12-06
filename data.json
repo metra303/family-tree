@@ -15,8 +15,8 @@
           "mid": null,
           "partner": 2,
           "photo": "",
-          "x": 963,
-          "y": 100
+          "x": 180,
+          "y": 80
         },
         {
           "id": 2,
@@ -29,8 +29,8 @@
           "mid": null,
           "partner": 1,
           "photo": "",
-          "x": 1218,
-          "y": 100
+          "x": 480,
+          "y": 80
         },
         {
           "id": 3,
@@ -43,8 +43,23 @@
           "mid": 2,
           "partner": null,
           "photo": "",
-          "x": 1090,
-          "y": 300
+          "x": 330,
+          "y": 270
+        },
+        {
+          "id": 1796547750356,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": -24,
+          "y": 35
         }
       ]
     }
