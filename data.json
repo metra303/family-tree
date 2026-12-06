@@ -58,7 +58,7 @@
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1796547837775,
           "photo": "",
           "x": 298,
           "y": -100,
@@ -66,18 +66,19 @@
         },
         {
           "id": 1796547837775,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "АБВ (ГДЕ) Даша Петровна",
+          "gender": "female",
+          "birthDate": "1932",
           "deathDate": "",
-          "dates": "",
+          "dates": "1932 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1796547750356,
           "photo": "",
-          "x": -55,
-          "y": -179
+          "x": 602,
+          "y": -132,
+          "isAlive": false
         }
       ]
     }
