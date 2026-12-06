@@ -524,14 +524,25 @@ function drawLines() {
         if (p.partner && p.id < p.partner) {
             const spouse = people.find(s => s.id === p.partner);
             if (spouse) {
+                const el1 = childEl;
                 const el2 = cardsContainer.querySelector('.card[data-id="' + spouse.id + '"]');
-                const h1 = childEl ? childEl.offsetHeight : 78;
+                const w1 = el1 ? el1.offsetWidth : 220;
+                const w2 = el2 ? el2.offsetWidth : 220;
+                const h1 = el1 ? el1.offsetHeight : 78;
                 const h2 = el2 ? el2.offsetHeight : 78;
+
                 const leftP = p.x <= spouse.x ? p : spouse;
                 const rightP = p.x <= spouse.x ? spouse : p;
+                const leftW = p.x <= spouse.x ? w1 : w2;
                 const leftH = p.x <= spouse.x ? h1 : h2;
                 const rightH = p.x <= spouse.x ? h2 : h1;
-                createPath('M ' + (leftP.x + cardW) + ' ' + (leftP.y + leftH / 2) + ' L ' + rightP.x + ' ' + (rightP.y + rightH / 2), '#94a3b8', true);
+
+                const x1 = leftP.x + leftW;
+                const y1 = leftP.y + leftH / 2;
+                const x2 = rightP.x;
+                const y2 = rightP.y + rightH / 2;
+
+                createPath('M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2, '#94a3b8', true);
             }
         }
 
@@ -1220,6 +1231,12 @@ function applyActiveTrees() {
             if (p.partner && !mPerson.partner) mPerson.partner = oldIdToMergedId.get(tree.id + "_" + p.partner) || null;
         });
     });
+
+    people = normalizePeopleData(mergedList);
+    closeSidebar();
+    render();
+    requestAnimationFrame(() => drawLines());
+    centerView();
 
     people = mergedList;
     closeSidebar();
