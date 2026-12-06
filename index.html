@@ -19,7 +19,7 @@
         <div id="searchResults" class="search-results hidden"></div>
     </div>
     <div class="btn-group">
-        <button class="secondary" onclick="exportOfflineHtml()">📥 <span class="desktop-only">Скачать оффлайн</span><span class="mobile-only">Скачать</span></button>
+        <button id="btnExportOffline" class="secondary" onclick="exportOfflineHtml()">📥 <span class="desktop-only">Скачать оффлайн</span><span class="mobile-only">Скачать</span></button>
         <button class="secondary" onclick="centerView()">🎯 По центру</button>
         <button id="btnAutoLayout" class="secondary hidden" onclick="autoLayout()">✨ Авто-расстановка</button>
         <button id="btnAddPerson" class="hidden" onclick="addPerson()">+ Добавить человека</button>
@@ -54,8 +54,8 @@
     <div id="editFields" class="hidden">
         <div class="field"><label>ФИО</label><input type="text" id="inpName"></div>
         <div class="date-row">
-            <div class="field"><label>Дата рождения</label><input type="date" id="inpBirth"></div>
-            <div class="field"><label>Дата смерти</label><input type="date" id="inpDeath"></div>
+            <div class="field"><label>Дата рождения</label><input type="text" id="inpBirth" placeholder="ДД.ММ.ГГГГ или ГГГГ"></div>
+            <div class="field"><label>Дата смерти</label><input type="text" id="inpDeath" placeholder="ДД.ММ.ГГГГ или ГГГГ"></div>
         </div>
         <div class="field" style="margin-top: -6px;">
             <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;">
