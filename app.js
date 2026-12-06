@@ -155,53 +155,31 @@ function updateModeUI() {
 }
 
 async function loadData() {
+    statusEl.textContent = "Загрузка...";
     try {
-        const res = await fetch(DATA_PATH + "?t=" + Date.now());
-        if (res.ok) {
-            const arr = await res.json();
-            if (Array.isArray(arr) && arr.length > 0) {
-                people = normalizePeopleData(arr);
-                statusEl.textContent = "Синхронизировано";
-                render();
-                fitTreeToScreen(false);
-                fetchFileSha();
-                return;
-            }
-        }
-    } catch (e) {}
+        const res = await fetch("data.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const parsed = await res.json();
 
-    try {
-        const headers = { 'Accept': 'application/vnd.github.v3+json' };
-        if (GITHUB_TOKEN) headers['Authorization'] = 'Bearer ' + GITHUB_TOKEN;
-        const apiRes = await fetch(GH_API, { headers });
-        if (apiRes.ok) {
-            const json = await apiRes.json();
-            fileSha = json.sha;
-            const parsed = JSON.parse(fromBase64Utf8(json.content));
-            if (parsed && Array.isArray(parsed.trees) && parsed.trees.length > 0) {
-                allTrees = parsed.trees;
-                allTrees.forEach(t => { t.people = normalizePeopleData(t.people || new Array()); });
-            } else if (Array.isArray(parsed) && parsed.length > 0) {
-                allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(parsed) });
-            } else {
-                allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
-            }
+        if (parsed && Array.isArray(parsed.trees) && parsed.trees.length > 0) {
+            allTrees = parsed.trees;
+            allTrees.forEach(t => { t.people = normalizePeopleData(t.people || new Array()); });
+        } else if (Array.isArray(parsed) && parsed.length > 0) {
+            allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(parsed) });
+        } else {
+            allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
+        }
+
         activeTreeIds = new Array(allTrees.at(0).id);
         applyActiveTrees();
         statusEl.textContent = "Синхронизировано";
-
-        } else {
-            allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
-            activeTreeIds = new Array("tree_main");
-            applyActiveTrees();
-            statusEl.textContent = "Локальный шаблон";
-        }
     } catch (e) {
-        allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) }); activeTreeIds = new Array("tree_main"); applyActiveTrees();
+        console.error("Ошибка в loadData:", e);
         statusEl.textContent = "Ошибка сети";
+        allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
+        activeTreeIds = new Array("tree_main");
+        applyActiveTrees();
     }
-    render();
-    fitTreeToScreen(false);
 }
 
 async function fetchFileSha() {
