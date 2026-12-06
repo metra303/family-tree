@@ -68,7 +68,7 @@
     "gender": "male",
     "birthDate": "1900",
     "deathDate": "",
-    "dates": "1900 — н.в.",
+    "dates": "1900 — ?",
     "bio": "",
     "fid": null,
     "mid": null,
@@ -76,6 +76,6 @@
     "photo": "",
     "x": 1090,
     "y": 300,
-    "isAlive": true
+    "isAlive": false
   }
 ]
