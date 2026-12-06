@@ -43,11 +43,13 @@ function isMobileDevice() {
     return window.innerWidth <= 768;
 }
 
-function formatDateRu(isoStr) {
-    if (!isoStr) return "";
-    const parts = isoStr.split("-");
-    if (parts.length !== 3) return isoStr;
-    return parts.at(2) + "." + parts.at(1) + "." + parts.at(0);
+function formatDateRu(str) {
+    if (!str) return "";
+    const s = str.trim();
+    const isoFull = s.split("-");
+    if (isoFull.length === 3) return isoFull.at(2) + "." + isoFull.at(1) + "." + isoFull.at(0);
+    if (isoFull.length === 2) return isoFull.at(1) + "." + isoFull.at(0);
+    return s;
 }
 
 function getDisplayDates(p) {
@@ -123,23 +125,24 @@ function checkPassword() {
 }
 
 function updateModeUI() {
-    if (isMobileDevice()) isEditMode = false;
     const badge = document.getElementById('modeBadge');
     const btnAdd = document.getElementById('btnAddPerson');
     const btnAuto = document.getElementById('btnAutoLayout');
     const btnToggle = document.getElementById('btnToggleEdit');
-
+    const btnExport = document.getElementById('btnExportOffline');
     if (isEditMode) {
         badge.textContent = "Режим редактирования";
         badge.classList.add('admin');
         btnAdd.classList.remove('hidden');
         btnAuto.classList.remove('hidden');
+        if (btnExport) btnExport.classList.add('hidden');
         btnToggle.textContent = "🔓 Завершить правки";
     } else {
         badge.textContent = "Режим просмотра";
         badge.classList.remove('admin');
         btnAdd.classList.add('hidden');
         btnAuto.classList.add('hidden');
+        if (btnExport) btnExport.classList.remove('hidden');
         btnToggle.textContent = "🔒 Редактировать";
     }
     if (selectedId) openSidebar(selectedId);
@@ -660,8 +663,8 @@ function savePerson() {
     const oldPartnerId = p.partner;
     const newPartnerId = Number(document.getElementById('inpPartner').value) || null;
     p.name = document.getElementById('inpName').value.trim() || 'Без имени';
-    p.birthDate = document.getElementById('inpBirth').value;
-    p.deathDate = document.getElementById('inpDeath').value;
+    p.birthDate = document.getElementById('inpBirth').value.trim();
+    p.deathDate = document.getElementById('inpDeath').value.trim();
     p.isAlive = document.getElementById('inpIsAlive').checked;
     p.dates = getDisplayDates(p);
     p.gender = document.getElementById('inpGender').value;
