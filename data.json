@@ -168,6 +168,22 @@
           "photo": "",
           "x": 1090,
           "y": 142
+        },
+        {
+          "id": 1796549156106,
+          "name": "Иванова Настя Петровна",
+          "gender": "female",
+          "birthDate": "1930",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1930 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1759,
+          "y": 100
         }
       ]
     }
