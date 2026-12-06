@@ -8,15 +8,17 @@
           "id": 1,
           "name": "Иванов Иван Петрович",
           "gender": "male",
-          "birthDate": "1950-05-12",
-          "deathDate": "2020-11-03",
+          "birthDate": "12.05.1950",
+          "deathDate": "03.11.2020",
           "bio": "Основатель ветки.",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 180,
-          "y": 80
+          "y": 80,
+          "isAlive": false,
+          "dates": "12.05.1950 — 03.11.2020"
         },
         {
           "id": 3,
@@ -103,6 +105,22 @@
           "partner": null,
           "x": 1090,
           "y": 500
+        },
+        {
+          "id": 1796547915264,
+          "name": "Иванов Иван Петрович",
+          "gender": "male",
+          "birthDate": "12.05.1950",
+          "deathDate": "03.11.2020",
+          "isAlive": false,
+          "dates": "12.05.1950 — 03.11.2020",
+          "bio": "Основатель ветки.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 963,
+          "y": 300
         }
       ]
     }
