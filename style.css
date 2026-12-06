@@ -299,3 +299,27 @@ body.dark-theme .search-item:hover { background: #334155; }
 .tree-item input[type="checkbox"] { width: 16px; height: 16px; margin: 0; cursor: pointer; }
 body.dark-theme .tree-item { background: #0f172a; border-color: #334155; }
 body.dark-theme #treesOverlay .modal-box { background: #1e293b; color: #f1f5f9; }
+
+/* Подсветка связей при наведении */
+.card, #lines path {
+    transition: opacity 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+#canvas.has-hover .card {
+    opacity: 0.22;
+}
+#canvas.has-hover #lines path {
+    opacity: 0.12;
+}
+#canvas.has-hover .card.highlighted {
+    opacity: 1;
+    box-shadow: 0 0 0 2px #3b82f6, 0 8px 20px rgba(37, 99, 235, 0.25);
+}
+#canvas.has-hover #lines path.highlighted {
+    opacity: 1;
+    stroke: #2563eb;
+    stroke-width: 3;
+}
+body.dark-theme #inpPersonTrees {
+    background: #0f172a;
+    border-color: #334155;
+}
