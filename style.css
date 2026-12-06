@@ -212,27 +212,29 @@ button.danger:hover { background: #dc2626; }
     display: flex; align-items: center; justify-content: center; z-index: 200;
 }
 
-@media (min-width: 1025px) {
+/* На ПК: поиск гибко встает строго по центру между заголовком и кнопками */
+#toolbar { gap: 16px; }
+.left-side, .btn-group { flex-shrink: 0; }
+.search-wrap {
+    position: relative;
+    left: auto;
+    transform: none;
+    flex: 1;
+    max-width: 300px;
+    min-width: 120px;
+    margin: 0 auto;
+}
+
+/* На планшетах и сенсорных экранах шириной до 1366px: компактный вид без наездов */
+@media (max-width: 1366px) and (pointer: coarse) {
     #toolbar {
-        position: fixed;
-        top: 0; left: 0; right: 0;
-        gap: 16px;
+        height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 8px;
     }
-    .left-side { order: 1; flex-shrink: 0; }
-    .search-wrap {
-        order: 2;
-        position: relative;
-        left: auto;
-        transform: none;
-        flex: 1;
-        max-width: 280px;
-        margin: 0 auto;
-    }
-    .btn-group { order: 3; flex-shrink: 0; }
-    #viewport {
-        margin-top: 56px;
-        height: calc(100% - 56px);
-    }
+    .left-side { width: 100%; justify-content: space-between; }
+    #modeBadge, #btnToggleEdit, #btnAddPerson, #btnAutoLayout { display: none !important; }
+    .search-wrap { order: 3; width: 100%; max-width: none; flex: none; margin: 0; }
+    .btn-group { order: 2; }
+    #viewport { margin-top: 104px; height: calc(100% - 104px); }
 }
 
 /* Тёмная тема */
