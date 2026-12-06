@@ -3,24 +3,7 @@
     {
       "id": "tree_main",
       "name": "Основная родословная",
-      "people": [
-        {
-          "id": 3,
-          "name": "Иванов Алексей Иванович",
-          "gender": "male",
-          "birthDate": "15.02.1980",
-          "deathDate": "",
-          "bio": "Старший сын.",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "photo": "",
-          "x": 330,
-          "y": 270,
-          "isAlive": false,
-          "dates": "15.02.1980 — ?"
-        }
-      ]
+      "people": []
     },
     {
       "id": "tree_1796547875928",
@@ -127,6 +110,22 @@
           "partner": null,
           "x": 963,
           "y": 300
+        },
+        {
+          "id": 1796548378466,
+          "name": "Иванов Алексей Иванович",
+          "gender": "male",
+          "birthDate": "15.02.1980",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "15.02.1980 — ?",
+          "bio": "Старший сын.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1090,
+          "y": 500
         }
       ]
     }
