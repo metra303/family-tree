@@ -137,6 +137,21 @@
           "partner": 1796548372801,
           "x": 1218,
           "y": 300
+        },
+        {
+          "id": 1796548442676,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 639,
+          "y": 164
         }
       ]
     }
