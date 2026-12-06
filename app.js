@@ -527,6 +527,9 @@ function render() {
             }
         });
 
+        el.addEventListener('mouseenter', () => highlightConnections(p.id));
+        el.addEventListener('mouseleave', () => clearHighlightConnections());
+
         cardsContainer.appendChild(el);
     });
     drawLines();
@@ -535,79 +538,67 @@ function render() {
 function drawLines() {
     linesSvg.innerHTML = '';
     const cardW = 220;
-
     people.forEach(p => {
         const childEl = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
-
         if (p.partner && p.id < p.partner) {
             const spouse = people.find(s => s.id === p.partner);
             if (spouse) {
-                const el1 = childEl;
                 const el2 = cardsContainer.querySelector('.card[data-id="' + spouse.id + '"]');
-                const w1 = el1 ? el1.offsetWidth : 220;
-                const w2 = el2 ? el2.offsetWidth : 220;
-                const h1 = el1 ? el1.offsetHeight : 78;
+                const w1 = childEl ? childEl.offsetWidth : cardW;
+                const w2 = el2 ? el2.offsetWidth : cardW;
+                const h1 = childEl ? childEl.offsetHeight : 78;
                 const h2 = el2 ? el2.offsetHeight : 78;
-
                 const leftP = p.x <= spouse.x ? p : spouse;
                 const rightP = p.x <= spouse.x ? spouse : p;
                 const leftW = p.x <= spouse.x ? w1 : w2;
                 const leftH = p.x <= spouse.x ? h1 : h2;
                 const rightH = p.x <= spouse.x ? h2 : h1;
-
-                const x1 = leftP.x + leftW;
-                const y1 = leftP.y + leftH / 2;
-                const x2 = rightP.x;
-                const y2 = rightP.y + rightH / 2;
-
-                createPath('M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2, '#94a3b8', true);
+                createPath('M ' + (leftP.x + leftW) + ' ' + (leftP.y + leftH / 2) + ' L ' + rightP.x + ' ' + (rightP.y + rightH / 2), '#94a3b8', true, new Array(p.id, spouse.id));
             }
         }
-
         const father = people.find(f => f.id === p.fid);
         const mother = people.find(m => m.id === p.mid);
         const childTopX = p.x + cardW / 2;
         const childTopY = p.y;
-
         if (father && mother) {
             const fEl = cardsContainer.querySelector('.card[data-id="' + father.id + '"]');
             const mEl = cardsContainer.querySelector('.card[data-id="' + mother.id + '"]');
-            const fH = fEl ? fEl.offsetHeight : 78;
-            const mH = mEl ? mEl.offsetHeight : 78;
-
-            const leftP = father.x <= mother.x ? father : mother;
-            const rightP = father.x <= mother.x ? mother : father;
-            const leftH = father.x <= mother.x ? fH : mH;
-            const rightH = father.x <= mother.x ? mH : fH;
-
-            const p1X = leftP.x + cardW;
-            const p1Y = leftP.y + leftH / 2;
-            const p2X = rightP.x;
-            const p2Y = rightP.y + rightH / 2;
-
-            const startX = (p1X + p2X) / 2;
-            const startY = (p1Y + p2Y) / 2;
+            let startX, startY;
+            if (father.partner === mother.id) {
+                const leftP = father.x <= mother.x ? father : mother;
+                const rightP = father.x <= mother.x ? mother : father;
+                const leftW = (father.x <= mother.x ? fEl : mEl)?.offsetWidth || cardW;
+                const leftH = (father.x <= mother.x ? fEl : mEl)?.offsetHeight || 78;
+                const rightH = (father.x <= mother.x ? mEl : fEl)?.offsetHeight || 78;
+                startX = (leftP.x + leftW + rightP.x) / 2;
+                startY = (leftP.y + leftH / 2 + rightP.y + rightH / 2) / 2;
+            } else {
+                startX = ((father.x + cardW / 2) + (mother.x + cardW / 2)) / 2;
+                startY = Math.max(father.y + (fEl ? fEl.offsetHeight : 78), mother.y + (mEl ? mEl.offsetHeight : 78));
+            }
             const midY = (startY + childTopY) / 2;
-
-            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false, new Array(p.id, father.id, mother.id));
         } else if (father || mother) {
             const parent = father || mother;
             const pEl = cardsContainer.querySelector('.card[data-id="' + parent.id + '"]');
             const startX = parent.x + cardW / 2;
             const startY = parent.y + (pEl ? pEl.offsetHeight : 78);
             const midY = (startY + childTopY) / 2;
-            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false);
+            createPath('M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + childTopX + ' ' + midY + ', ' + childTopX + ' ' + childTopY, '#94a3b8', false, new Array(p.id, parent.id));
         }
     });
 }
 
-function createPath(d, color, dashed) {
+function createPath(d, color, dashed, relatedIds) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('stroke', color);
     path.setAttribute('stroke-width', '2.5');
     path.setAttribute('fill', 'none');
     if (dashed) path.setAttribute('stroke-dasharray', '6,6');
+    if (relatedIds && relatedIds.length) {
+        path.dataset.related = relatedIds.join(",");
+    }
     linesSvg.appendChild(path);
 }
 
@@ -645,14 +636,13 @@ function openSidebar(id) {
     document.getElementById('sideTitle').textContent = p.name || 'Карточка человека';
     tempPhotoData = p.photo || "";
     document.getElementById('previewPhoto').src = tempPhotoData || DEFAULT_AVATAR;
-
-    if (isEditMode && !isMobileDevice()) {
+    if (isEditMode) {
         document.getElementById('editFields').classList.remove('hidden');
         document.getElementById('photoUploadWrap').classList.remove('hidden');
         document.getElementById('viewFields').classList.add('hidden');
         document.getElementById('inpName').value = p.name || '';
-        document.getElementById('inpBirth').value = p.birthDate || '';
-        document.getElementById('inpDeath').value = p.deathDate || '';
+        document.getElementById('inpBirth').value = formatDateRu(p.birthDate || '');
+        document.getElementById('inpDeath').value = formatDateRu(p.deathDate || '');
         document.getElementById('inpIsAlive').checked = Boolean(p.isAlive);
         toggleDeathInput();
         document.getElementById('inpGender').value = p.gender || 'male';
@@ -660,6 +650,7 @@ function openSidebar(id) {
         fillSelect('inpFather', p.fid, p.id);
         fillSelect('inpMother', p.mid, p.id);
         fillSelect('inpPartner', p.partner, p.id);
+        renderPersonTreesCheckboxes(p);
     } else {
         document.getElementById('editFields').classList.add('hidden');
         document.getElementById('photoUploadWrap').classList.add('hidden');
@@ -724,6 +715,7 @@ function savePerson() {
         const spouse = people.find(s => s.id === newPartnerId);
         if (spouse) spouse.partner = p.id;
     }
+    syncPersonAcrossTrees(p);
     document.getElementById('sideTitle').textContent = p.name;
     render();
     saveData();
@@ -1259,4 +1251,104 @@ function applyActiveTrees() {
     people = mergedList;
     closeSidebar();
     autoLayout(); // Автоматически выстраиваем объединенное дерево ровными поколениями
+}
+
+function highlightConnections(personId) {
+    const p = people.find(x => x.id === personId);
+    if (!p) return;
+
+    const relatedSet = new Set();
+    relatedSet.add(p.id);
+    if (p.fid) relatedSet.add(p.fid);
+    if (p.mid) relatedSet.add(p.mid);
+    if (p.partner) relatedSet.add(p.partner);
+    people.forEach(child => {
+        if (child.fid === p.id || child.mid === p.id) relatedSet.add(child.id);
+    });
+
+    canvas.classList.add('has-hover');
+    cardsContainer.querySelectorAll('.card').forEach(card => {
+        const cid = Number(card.dataset.id);
+        card.classList.toggle('highlighted', relatedSet.has(cid));
+    });
+    linesSvg.querySelectorAll('path').forEach(path => {
+        const relAttr = path.dataset.related || "";
+        const ids = relAttr.split(",").map(Number);
+        path.classList.toggle('highlighted', ids.includes(p.id));
+    });
+}
+
+function clearHighlightConnections() {
+    canvas.classList.remove('has-hover');
+    cardsContainer.querySelectorAll('.card.highlighted').forEach(c => c.classList.remove('highlighted'));
+    linesSvg.querySelectorAll('path.highlighted').forEach(p => p.classList.remove('highlighted'));
+}
+
+function renderPersonTreesCheckboxes(person) {
+    const box = document.getElementById('inpPersonTrees');
+    if (!box) return;
+    box.innerHTML = '';
+    const pKey = makePersonKey(person);
+
+    allTrees.forEach(t => {
+        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
+        const existsInTree = isCurrentTree || t.people.some(item => {
+            if (pKey) return makePersonKey(item) === pKey;
+            return (item.name || "").trim().toLowerCase() === (person.name || "").trim().toLowerCase();
+        });
+
+        const lbl = document.createElement('label');
+        lbl.style.cssText = 'display:flex; align-items:center; gap:8px; margin:0; font-weight:400; cursor:pointer; font-size:13px;';
+        lbl.innerHTML = '<input type="checkbox" value="' + t.id + '" ' + (existsInTree ? 'checked' : '') + ' style="width:auto; margin:0;"> ' + t.name;
+        box.appendChild(lbl);
+    });
+}
+
+function syncPersonAcrossTrees(person) {
+    const box = document.getElementById('inpPersonTrees');
+    if (!box) return;
+    const checkedIds = Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+    const pKey = makePersonKey(person);
+    const normName = (person.name || "").trim().toLowerCase();
+
+    allTrees.forEach(t => {
+        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
+        const matchIdx = t.people.findIndex(item => {
+            if (isCurrentTree) return item.id === person.id;
+            if (pKey) return makePersonKey(item) === pKey;
+            return (item.name || "").trim().toLowerCase() === normName;
+        });
+
+        if (checkedIds.includes(t.id)) {
+            if (matchIdx === -1) {
+                t.people.push({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    name: person.name, gender: person.gender,
+                    birthDate: person.birthDate, deathDate: person.deathDate,
+                    isAlive: person.isAlive, dates: person.dates,
+                    bio: person.bio, photo: person.photo,
+                    fid: null, mid: null, partner: null,
+                    x: person.x, y: person.y
+                });
+            } else if (!isCurrentTree) {
+                const target = t.people.at(matchIdx);
+                target.name = person.name;
+                target.gender = person.gender;
+                target.birthDate = person.birthDate;
+                target.deathDate = person.deathDate;
+                target.isAlive = person.isAlive;
+                target.dates = person.dates;
+                target.bio = person.bio;
+                if (person.photo) target.photo = person.photo;
+            }
+        } else if (!isCurrentTree && matchIdx !== -1) {
+            const removedId = t.people.at(matchIdx).id;
+            t.people.forEach(m => {
+                if (m.fid === removedId) m.fid = null;
+                if (m.mid === removedId) m.mid = null;
+                if (m.partner === removedId) m.partner = null;
+            });
+            t.people.splice(matchIdx, 1);
+        }
+    });
 }
