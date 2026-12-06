@@ -206,3 +206,61 @@ button.danger:hover { background: #dc2626; }
     .desktop-only { display: none; }
     .mobile-only { display: inline; }
 }
+
+#settingsOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: flex; align-items: center; justify-content: center; z-index: 200;
+}
+
+@media (min-width: 769px) {
+    #toolbar { position: relative; }
+    .search-wrap {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        width: 280px; margin: 0;
+    }
+}
+
+/* Тёмная тема */
+body.dark-theme {
+    background-color: #0f172a;
+    background-image: radial-gradient(#334155 1px, transparent 1px);
+    color: #f1f5f9;
+}
+body.dark-theme #toolbar,
+body.dark-theme #sidebar,
+body.dark-theme .modal-box,
+body.dark-theme .search-results {
+    background: #1e293b; color: #f1f5f9;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+body.dark-theme #toolbar h1,
+body.dark-theme .sidebar-header h2,
+body.dark-theme .modal-box h3,
+body.dark-theme .card-name,
+body.dark-theme .s-name { color: #f8fafc; }
+body.dark-theme .status,
+body.dark-theme .card-dates,
+body.dark-theme .s-dates,
+body.dark-theme .field label { color: #94a3b8; }
+body.dark-theme .badge-mode { background: #334155; color: #cbd5e1; }
+body.dark-theme .badge-mode.admin { background: #14532d; color: #86efac; }
+body.dark-theme button.secondary { background: #334155; color: #e2e8f0; }
+body.dark-theme button.secondary:hover { background: #475569; }
+body.dark-theme .card {
+    background: #1e293b;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+body.dark-theme .card-avatar,
+body.dark-theme .profile-photo { border-color: #475569; background: #334155; }
+body.dark-theme .sidebar-header { border-bottom-color: #334155; }
+body.dark-theme .field input,
+body.dark-theme .field select,
+body.dark-theme .field textarea,
+body.dark-theme .modal-box input,
+body.dark-theme #searchInput {
+    background: #0f172a; color: #f8fafc; border-color: #334155;
+}
+body.dark-theme .field-readonly {
+    background: #0f172a; color: #e2e8f0; border-color: #334155;
+}
+body.dark-theme .search-item:hover { background: #334155; }
