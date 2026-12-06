@@ -107,5 +107,20 @@
     "photo": "",
     "x": 1225,
     "y": 300
+  },
+  {
+    "id": 1796540517630,
+    "name": "Ребёнок",
+    "gender": "male",
+    "birthDate": "",
+    "deathDate": "",
+    "dates": "",
+    "bio": "",
+    "fid": 1796540514308,
+    "mid": null,
+    "partner": null,
+    "photo": "",
+    "x": 1225,
+    "y": 485
   }
 ]
