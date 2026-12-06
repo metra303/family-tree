@@ -11,8 +11,8 @@
     "mid": null,
     "partner": 2,
     "photo": "",
-    "x": 753,
-    "y": 260
+    "x": 828,
+    "y": 500
   },
   {
     "id": 2,
@@ -26,8 +26,8 @@
     "mid": null,
     "partner": 1,
     "photo": "",
-    "x": 1235,
-    "y": 353,
+    "x": 1083,
+    "y": 500,
     "isAlive": false
   },
   {
@@ -42,8 +42,8 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 1009,
-    "y": 376,
+    "x": 820,
+    "y": 700,
     "isAlive": true
   },
   {
@@ -58,8 +58,8 @@
     "mid": 2,
     "partner": null,
     "photo": "",
-    "x": 359,
-    "y": 541,
+    "x": 1090,
+    "y": 700,
     "isAlive": true
   },
   {
@@ -74,8 +74,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 702,
-    "y": 541,
+    "x": 955,
+    "y": 300,
     "isAlive": false
   },
   {
@@ -90,8 +90,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 1091,
-    "y": 646
+    "x": 1090,
+    "y": 100
   },
   {
     "id": 1796540514308,
@@ -105,8 +105,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 548,
-    "y": 342
+    "x": 1225,
+    "y": 300
   },
   {
     "id": 1796540517630,
@@ -120,8 +120,8 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 1384,
-    "y": 246
+    "x": 1353,
+    "y": 500
   },
   {
     "id": 1796540520225,
@@ -135,7 +135,7 @@
     "mid": null,
     "partner": null,
     "photo": "",
-    "x": 462,
-    "y": 668
+    "x": 1360,
+    "y": 700
   }
 ]
