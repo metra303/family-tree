@@ -68,6 +68,10 @@
         <div class="field"><label>Отец</label><select id="inpFather"></select></div>
         <div class="field"><label>Мать</label><select id="inpMother"></select></div>
         <div class="field"><label>Супруг / Супруга</label><select id="inpPartner"></select></div>
+        <div class="field" id="personTreesField">
+            <label>Принадлежность к родословным</label>
+            <div id="inpPersonTrees" style="display:flex; flex-direction:column; gap:6px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; max-height:140px; overflow-y:auto;"></div>
+        </div>
         <div class="field"><label>Информация / Биография</label><textarea id="inpBio" placeholder="Место рождения, профессия, заметки..."></textarea></div>
         <div class="sidebar-actions">
             <button onclick="savePerson()">Сохранить</button>
