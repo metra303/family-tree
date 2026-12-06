@@ -126,6 +126,22 @@
           "partner": null,
           "x": 1090,
           "y": 500
+        },
+        {
+          "id": 1796548382541,
+          "name": "Иванова Мария Сергеевна",
+          "gender": "female",
+          "birthDate": "24.08.1953",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "24.08.1953 — ?",
+          "bio": "Учительница.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1218,
+          "y": 300
         }
       ]
     }
