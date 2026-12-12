@@ -372,22 +372,23 @@ function autoLayout(skipSave) {
     }
     people.forEach(p => getLevelTop(p, new Set()));
 
+    // Подтягиваем родителей без предков (АБВ, Пётр+Настя) ровно на 1 уровень выше их детей,
+    // чтобы они не висели в самом верхнем ряду с прадедушками
     for (let pass = 0; pass < 4; pass++) {
         people.forEach(p => {
-            const s = p.partner && people.find(x => x.id === p.partner);
-            if (s) {
-                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
-                levels.set(p.id, maxL);
-                levels.set(s.id, maxL);
+            if (!p.fid && !p.mid) {
+                const s = p.partner && people.find(x => x.id === p.partner);
+                if (!s || (!s.fid && !s.mid)) {
+                    const kids = people.filter(c => c.fid === p.id || c.mid === p.id || (s && (c.fid === s.id || c.mid === s.id)));
+                    if (kids.length > 0) {
+                        const targetParentLvl = Math.min(...kids.map(k => levels.get(k.id) || 0)) - 1;
+                        if (targetParentLvl > (levels.get(p.id) || 0)) {
+                            levels.set(p.id, targetParentLvl);
+                            if (s) levels.set(s.id, targetParentLvl);
+                        }
+                    }
+                }
             }
-        });
-        people.forEach(p => {
-            const f = p.fid && people.find(x => x.id === p.fid);
-            const m = p.mid && people.find(x => x.id === p.mid);
-            let minL = levels.get(p.id) || 0;
-            if (f) minL = Math.max(minL, (levels.get(f.id) || 0) + 1);
-            if (m) minL = Math.max(minL, (levels.get(m.id) || 0) + 1);
-            levels.set(p.id, minL);
         });
     }
 
@@ -782,6 +783,7 @@ function savePerson() {
     p.partner = newPartnerId;
     p.bio = document.getElementById('inpBio').value;
     p.photo = tempPhotoData;
+
     if (oldPartnerId && oldPartnerId !== newPartnerId) {
         const oldSpouse = people.find(s => s.id === oldPartnerId);
         if (oldSpouse && oldSpouse.partner === p.id) oldSpouse.partner = null;
@@ -789,6 +791,10 @@ function savePerson() {
     if (newPartnerId) {
         const spouse = people.find(s => s.id === newPartnerId);
         if (spouse) spouse.partner = p.id;
+    }
+    if (activeTreeIds.length === 1) {
+        const curTree = allTrees.find(t => t.id === activeTreeIds.at(0));
+        if (curTree) curTree.people = people;
     }
     syncPersonAcrossTrees(p);
     document.getElementById('sideTitle').textContent = p.name;
