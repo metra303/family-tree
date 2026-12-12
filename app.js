@@ -502,28 +502,33 @@ function autoLayout(skipSave) {
     for (let i = 1; i < sortedLevels.length; i++) {
         const row = rows.get(sortedLevels.at(i));
         row.sort((a, b) => a.x - b.x);
+        const handled = new Set();
+
         for (let j = 0; j < row.length; j++) {
             const p = row.at(j);
-            if (!p.partner || p.id > p.partner) continue;
+            if (!p.partner || handled.has(p.id)) continue;
             const s = row.find(x => x.id === p.partner);
             if (!s) continue;
+            handled.add(p.id);
+            handled.add(s.id);
+
             if ((p.fid || p.mid) && (s.fid || s.mid)) {
                 const leftSpouse = p.x <= s.x ? p : s;
                 const rightSpouse = leftSpouse === p ? s : p;
                 const targetRightX = Math.round(getParentX(rightSpouse));
-                const shift = targetRightX - rightSpouse.x;
-                if (shift > 0) {
-                    const startIdx = row.indexOf(rightSpouse);
-                    for (let k = startIdx; k < row.length; k++) {
-                        row.at(k).x += shift;
-                    }
-                    for (let k = 1; k < row.length; k++) {
-                        const prev = row.at(k - 1), curr = row.at(k);
-                        if (curr.x < prev.x + cardW + gapX) {
-                            curr.x = prev.x + cardW + gapX;
-                        }
-                    }
+                if (targetRightX > rightSpouse.x) {
+                    rightSpouse.x = targetRightX;
                 }
+            }
+        }
+
+        // Жёстко раздвигаем все карточки в ряду слева направо, чтобы не было наездов
+        row.sort((a, b) => a.x - b.x);
+        for (let k = 1; k < row.length; k++) {
+            const prev = row.at(k - 1), curr = row.at(k);
+            const minGap = prev.partner === curr.id ? spouseGap : gapX;
+            if (curr.x < prev.x + cardW + minGap) {
+                curr.x = prev.x + cardW + minGap;
             }
         }
     }
