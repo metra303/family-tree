@@ -207,7 +207,24 @@
     {
       "id": "tree_1797078392480",
       "name": "Новые родственики",
-      "people": []
+      "people": [
+        {
+          "id": 1797078486375,
+          "name": "Новый родственник 2",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1488,
+          "y": 300
+        }
+      ]
     }
   ]
 }
