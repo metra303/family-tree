@@ -339,7 +339,6 @@ function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
 
-    // 1. Считаем уровень сверху вниз от самых старших предков (ребёнок строго на 1 уровень ниже родителей)
     const levels = new Map();
     function getLevelTop(p, visited) {
         if (levels.has(p.id)) return levels.get(p.id);
@@ -355,8 +354,7 @@ function autoLayout(skipSave) {
     }
     people.forEach(p => getLevelTop(p, new Set()));
 
-    // Выравниваем супругов по максимальному уровню и подтягиваем "висящих" предков ближе к их детям
-    for (let pass = 0; pass < 6; pass++) {
+    for (let pass = 0; pass < 4; pass++) {
         people.forEach(p => {
             const s = p.partner && people.find(x => x.id === p.partner);
             if (s) {
@@ -366,22 +364,20 @@ function autoLayout(skipSave) {
             }
         });
         people.forEach(p => {
-            if (!p.fid && !p.mid) {
-                const s = p.partner && people.find(x => x.id === p.partner);
-                const sHasParents = s && (s.fid || s.mid);
-                if (!sHasParents) {
-                    const kids = people.filter(c => c.fid === p.id || c.mid === p.id);
-                    if (kids.length > 0) {
-                        const minKidLvl = Math.min(...kids.map(k => levels.get(k.id) || 0));
-                        if (minKidLvl > (levels.get(p.id) || 0) + 1) {
-                            levels.set(p.id, minKidLvl - 1);
-                            if (s) levels.set(s.id, minKidLvl - 1);
-                        }
-                    }
-                }
-            }
+            const f = p.fid && people.find(x => x.id === p.fid);
+            const m = p.mid && people.find(x => x.id === p.mid);
+            let minL = levels.get(p.id) || 0;
+            if (f) minL = Math.max(minL, (levels.get(f.id) || 0) + 1);
+            if (m) minL = Math.max(minL, (levels.get(m.id) || 0) + 1);
+            levels.set(p.id, minL);
         });
     }
+
+    // Нормализуем уровни, чтобы не было пустых пропусков (0, 1, 2, 3...)
+    const uniqueLvls = Array.from(new Set(levels.values())).sort((a, b) => a - b);
+    const lvlMap = new Map();
+    uniqueLvls.forEach((val, idx) => lvlMap.set(val, idx));
+    people.forEach(p => levels.set(p.id, lvlMap.get(levels.get(p.id)) || 0));
 
     // 2. Первичная расстановка рядов сверху вниз с привязкой к координатам родителей
     sortedLevels.forEach(lvl => {
