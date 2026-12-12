@@ -498,6 +498,30 @@ function autoLayout(skipSave) {
         }
     });
 
+    // 5. Выравнивание в объединённом дереве: если у обоих супругов есть свои родители,
+    // ставим каждого строго под своими родителями, удлиняя пунктирную линию между ними
+    for (let i = 1; i < sortedLevels.length; i++) {
+        const row = rows.get(sortedLevels.at(i));
+        row.forEach(p => {
+            if (!p.partner || p.id > p.partner) return;
+            const s = row.find(x => x.id === p.partner);
+            if (!s) return;
+            const pHasParents = Boolean(p.fid || p.mid);
+            const sHasParents = Boolean(s.fid || s.mid);
+            if (pHasParents && sHasParents) {
+                const leftSpouse = p.x <= s.x ? p : s;
+                const rightSpouse = leftSpouse === p ? s : p;
+                const targetRightX = Math.round(getParentX(rightSpouse));
+                const shift = targetRightX - rightSpouse.x;
+                if (shift > 0) {
+                    row.forEach(person => {
+                        if (person.x >= rightSpouse.x) person.x += shift;
+                    });
+                }
+            }
+        });
+    }
+
     people.forEach(p => {
         p.x = Math.round(Number(p.x) || 0);
         p.y = Math.round(Number(p.y) || 0);
