@@ -402,22 +402,14 @@ function autoLayout(skipSave) {
             }
         });
 
-        // Центр из одиночек, а пары равномерно распределяем по левому и правому краям
         const orderedBlocks = new Array(...singleBlocks);
         coupledBlocks.forEach((b, idx) => {
+            const m0 = b.members.at(0), m1 = b.members.at(1);
             if (idx % 2 === 0) {
-                // Пара слева: кровный родственник ближе к центру, супруг снаружи
-                const m0 = b.members.at(0), m1 = b.members.at(1);
-                if ((m0.fid || m0.mid) && !(m1.fid || m1.mid)) {
-                    b.members = new Array(m1, m0);
-                }
+                if ((m0.fid || m0.mid) && !(m1.fid || m1.mid)) b.members = new Array(m1, m0);
                 orderedBlocks.unshift(b);
             } else {
-                // Пара справа: кровный родственник ближе к центру, супруг снаружи
-                const m0 = b.members.at(0), m1 = b.members.at(1);
-                if ((m1.fid || m1.mid) && !(m0.fid || m0.mid)) {
-                    b.members = new Array(m1, m0);
-                }
+                if ((m1.fid || m1.mid) && !(m0.fid || m0.mid)) b.members = new Array(m1, m0);
                 orderedBlocks.push(b);
             }
         });
@@ -440,6 +432,30 @@ function autoLayout(skipSave) {
         if (person.mid) shiftAncestors(people.find(x => x.id === person.mid), dx, seen);
     }
 
+    function getParentCenter(p) {
+        const f = people.find(x => x.id === p.fid);
+        const m = people.find(x => x.id === p.mid);
+        if (f && m) return ((f.x + cardW / 2) + (m.x + cardW / 2)) / 2;
+        if (f || m) return (f || m).x + cardW / 2;
+        return null;
+    }
+
+    // 1. В объединённом дереве меняем местами ветки предков, если их дети-супруги стоят крест-накрест
+    for (let i = 1; i < sortedLevels.length; i++) {
+        const row = rows.get(sortedLevels.at(i));
+        row.forEach(p => {
+            if (!p.partner || p.id > p.partner) return;
+            const s = row.find(x => x.id === p.partner);
+            if (!s) return;
+            const pc1 = getParentCenter(p);
+            const pc2 = getParentCenter(s);
+            if (pc1 !== null && pc2 !== null && (p.x - s.x) * (pc1 - pc2) < 0) {
+                const tmp = p.x; p.x = s.x; s.x = tmp;
+            }
+        });
+    }
+
+    // 2. Снизу вверх: центрируем родителей над их детьми (и подтягиваем предков)
     for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
         const placed = new Set(), blocks = new Array();
@@ -452,14 +468,14 @@ function autoLayout(skipSave) {
                 ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p))
                 : new Array(p);
             const ids = members.map(m => m.id);
-            const directKids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+            const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
 
-            const familyCluster = new Set();
-            directKids.forEach(k => {
-                familyCluster.add(k);
+            const cluster = new Set();
+            kids.forEach(k => {
+                cluster.add(k);
                 if (k.partner) {
                     const ks = people.find(x => x.id === k.partner);
-                    if (ks) familyCluster.add(ks);
+                    if (ks && (!ks.fid && !ks.mid)) cluster.add(ks);
                 }
             });
 
@@ -468,11 +484,9 @@ function autoLayout(skipSave) {
             const curWidth = curRight - curLeft;
             let targetCenter = (curLeft + curRight) / 2;
 
-            if (familyCluster.size > 0) {
-                const clusterArr = Array.from(familyCluster);
-                const minX = Math.min(...clusterArr.map(k => k.x));
-                const maxX = Math.max(...clusterArr.map(k => k.x + cardW));
-                targetCenter = (minX + maxX) / 2;
+            if (cluster.size > 0) {
+                const arr = Array.from(cluster);
+                targetCenter = (Math.min(...arr.map(k => k.x)) + Math.max(...arr.map(k => k.x + cardW))) / 2;
             }
             blocks.push({ members: members, width: curWidth, curLeft: curLeft, targetCenter: targetCenter });
         });
@@ -494,6 +508,19 @@ function autoLayout(skipSave) {
             minAllowedX = leftX + b.width + gapX;
         });
     }
+
+    // 3. Финальная защита от любых наложений в каждом ряду
+    sortedLevels.forEach(lvl => {
+        const row = rows.get(lvl);
+        row.sort((a, b) => a.x - b.x);
+        for (let i = 1; i < row.length; i++) {
+            const prev = row.at(i - 1), curr = row.at(i);
+            const minGap = prev.partner === curr.id ? spouseGap : gapX;
+            if (curr.x < prev.x + cardW + minGap) {
+                curr.x = prev.x + cardW + minGap;
+            }
+        }
+    });
 
     people.forEach(p => {
         p.x = Math.round(Number(p.x) || 0);
