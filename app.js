@@ -1437,6 +1437,17 @@ function syncPersonAcrossTrees(person) {
     });
 }
 
+['inpFather', 'inpMother', 'inpPartner', 'inpGender'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('change', () => {
+            if (isEditMode && selectedId) {
+                savePerson();
+            }
+        });
+    }
+});
+
 updateModeUI();
 updateTransform();
 loadData();
