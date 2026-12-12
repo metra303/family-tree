@@ -250,9 +250,9 @@
           "dates": "",
           "bio": "",
           "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
+          "fid": 1797078563246,
+          "mid": 1797078579372,
+          "partner": 1797078525017,
           "x": 1800,
           "y": 4
         },
@@ -268,7 +268,7 @@
           "photo": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1797078508516,
           "x": 2145,
           "y": 4
         },
