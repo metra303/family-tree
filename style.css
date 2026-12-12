@@ -323,3 +323,32 @@ body.dark-theme #inpPersonTrees {
     background: #0f172a;
     border-color: #334155;
 }
+#techBanner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    background: #f59e0b;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 0 12px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+#toolbar {
+    top: 32px !important;
+}
+#viewport {
+    top: 92px !important;
+    height: calc(100vh - 92px) !important;
+}
+#sidebar {
+    top: 92px !important;
+    height: calc(100vh - 92px) !important;
+}
