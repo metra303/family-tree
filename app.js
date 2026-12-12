@@ -565,24 +565,18 @@ function autoLayout(skipSave) {
     }
 
     people.forEach(p => {
+        p.x = Math.round(Number(p.x) || 0);
+        p.y = Math.round(Number(p.y) || 0);
         const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
         if (el) {
             el.style.transition = 'none';
             el.style.left = p.x + 'px';
             el.style.top = p.y + 'px';
+            el.style.transform = 'translateZ(0)';
         }
     });
-    cardsContainer.offsetHeight;
-    people.forEach(p => {
-        const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
-        if (el) el.style.transition = '';
-    });
-    people.forEach(p => {
-        p.x = Math.round(Number(p.x) || 0);
-        p.y = Math.round(Number(p.y) || 0);
-    });
-    
-    render();
+
+    drawLines();
     centerView();
     if (!skipSave) saveData();
 }
