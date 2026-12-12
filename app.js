@@ -560,9 +560,21 @@ function autoLayout(skipSave) {
         }
     }
 
+    people.forEach(p => {
+        const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
+        if (el) {
+            el.style.transition = 'none';
+            el.style.left = p.x + 'px';
+            el.style.top = p.y + 'px';
+        }
+    });
+    cardsContainer.offsetHeight;
+    people.forEach(p => {
+        const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
+        if (el) el.style.transition = '';
+    });
+
     render();
-    requestAnimationFrame(() => drawLines());
-    setTimeout(() => drawLines(), 370);
     centerView();
     if (!skipSave) saveData();
 }
