@@ -498,26 +498,44 @@ function autoLayout(skipSave) {
         }
     });
 
-    // 5. Выравнивание в объединённом дереве: если у обоих супругов есть свои родители,
-    // ставим каждого строго под своими родителями, удлиняя пунктирную линию между ними
+    // 5. Выравнивание в объединённом дереве без наезда карточек
     for (let i = 1; i < sortedLevels.length; i++) {
         const row = rows.get(sortedLevels.at(i));
-        row.forEach(p => {
-            if (!p.partner || p.id > p.partner) return;
+        row.sort((a, b) => a.x - b.x);
+        for (let j = 0; j < row.length; j++) {
+            const p = row.at(j);
+            if (!p.partner || p.id > p.partner) continue;
             const s = row.find(x => x.id === p.partner);
-            if (!s) return;
-            const pHasParents = Boolean(p.fid || p.mid);
-            const sHasParents = Boolean(s.fid || s.mid);
-            if (pHasParents && sHasParents) {
+            if (!s) continue;
+            if ((p.fid || p.mid) && (s.fid || s.mid)) {
                 const leftSpouse = p.x <= s.x ? p : s;
                 const rightSpouse = leftSpouse === p ? s : p;
                 const targetRightX = Math.round(getParentX(rightSpouse));
                 const shift = targetRightX - rightSpouse.x;
                 if (shift > 0) {
-                    row.forEach(person => {
-                        if (person.x >= rightSpouse.x) person.x += shift;
-                    });
+                    const startIdx = row.indexOf(rightSpouse);
+                    for (let k = startIdx; k < row.length; k++) {
+                        row.at(k).x += shift;
+                    }
+                    for (let k = 1; k < row.length; k++) {
+                        const prev = row.at(k - 1), curr = row.at(k);
+                        if (curr.x < prev.x + cardW + gapX) {
+                            curr.x = prev.x + cardW + gapX;
+                        }
+                    }
                 }
+            }
+        }
+    }
+
+    // 6. Повторно центрируем нижние поколения (внуков) под их раздвинутыми родителями
+    for (let i = 1; i < sortedLevels.length; i++) {
+        const row = rows.get(sortedLevels.at(i));
+        row.forEach(p => {
+            const f = people.find(x => x.id === p.fid);
+            const m = people.find(x => x.id === p.mid);
+            if (f && m && f.partner === m.id) {
+                p.x = Math.round(((f.x + cardW / 2) + (m.x + cardW / 2)) / 2 - cardW / 2);
             }
         });
     }
