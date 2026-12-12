@@ -357,13 +357,11 @@ function autoLayout(skipSave) {
 
     for (let pass = 0; pass < 4; pass++) {
         people.forEach(p => {
-            if (p.partner) {
-                const s = people.find(x => x.id === p.partner);
-                if (s) {
-                    const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
-                    levels.set(p.id, maxL);
-                    levels.set(s.id, maxL);
-                }
+            const s = p.partner && people.find(x => x.id === p.partner);
+            if (s) {
+                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
+                levels.set(p.id, maxL);
+                levels.set(s.id, maxL);
             }
         });
     }
@@ -381,39 +379,52 @@ function autoLayout(skipSave) {
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
-        const blocks = new Array();
+        const singleBlocks = new Array();
+        const coupledBlocks = new Array();
 
         row.forEach(p => {
             if (placed.has(p.id)) return;
             placed.add(p.id);
             const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
-            const members = new Array();
             if (spouse) {
                 placed.add(spouse.id);
                 const first = p.gender === 'female' ? spouse : p;
                 const second = first === p ? spouse : p;
-                members.push(first, second);
+                coupledBlocks.push({
+                    members: new Array(first, second),
+                    width: cardW * 2 + spouseGap
+                });
             } else {
-                members.push(p);
+                singleBlocks.push({
+                    members: new Array(p),
+                    width: cardW
+                });
             }
-            let sumX = 0, cnt = 0;
-            members.forEach(m => {
-                const f = people.find(x => x.id === m.fid);
-                const mo = people.find(x => x.id === m.mid);
-                if (f) { sumX += f.x + cardW / 2; cnt++; }
-                if (mo) { sumX += mo.x + cardW / 2; cnt++; }
-            });
-            blocks.push({
-                members: members,
-                width: members.length === 2 ? (cardW * 2 + spouseGap) : cardW,
-                desiredX: cnt > 0 ? (sumX / cnt) : centerX
-            });
         });
 
-        blocks.sort((a, b) => a.desiredX - b.desiredX);
-        const totalW = blocks.reduce((s, b) => s + b.width, 0) + Math.max(0, blocks.length - 1) * gapX;
+        // Центр из одиночек, а пары равномерно распределяем по левому и правому краям
+        const orderedBlocks = new Array(...singleBlocks);
+        coupledBlocks.forEach((b, idx) => {
+            if (idx % 2 === 0) {
+                // Пара слева: кровный родственник ближе к центру, супруг снаружи
+                const m0 = b.members.at(0), m1 = b.members.at(1);
+                if ((m0.fid || m0.mid) && !(m1.fid || m1.mid)) {
+                    b.members = new Array(m1, m0);
+                }
+                orderedBlocks.unshift(b);
+            } else {
+                // Пара справа: кровный родственник ближе к центру, супруг снаружи
+                const m0 = b.members.at(0), m1 = b.members.at(1);
+                if ((m1.fid || m1.mid) && !(m0.fid || m0.mid)) {
+                    b.members = new Array(m1, m0);
+                }
+                orderedBlocks.push(b);
+            }
+        });
+
+        const totalW = orderedBlocks.reduce((s, b) => s + b.width, 0) + Math.max(0, orderedBlocks.length - 1) * gapX;
         let curX = Math.round(centerX - totalW / 2);
-        blocks.forEach(b => {
+        orderedBlocks.forEach(b => {
             b.members.forEach((m, idx) => {
                 m.x = curX + idx * (cardW + spouseGap);
                 m.y = startY + lvl * gapY;
@@ -421,7 +432,6 @@ function autoLayout(skipSave) {
             curX += b.width + gapX;
         });
     });
-
     function shiftAncestors(person, dx, seen) {
         if (!person || seen.has(person.id)) return;
         seen.add(person.id);
@@ -430,71 +440,59 @@ function autoLayout(skipSave) {
         if (person.mid) shiftAncestors(people.find(x => x.id === person.mid), dx, seen);
     }
 
-    for (let iter = 0; iter < 3; iter++) {
-        sortedLevels.forEach(lvl => {
-            const row = rows.get(lvl);
-            row.forEach(p => {
-                const f = people.find(x => x.id === p.fid);
-                const m = people.find(x => x.id === p.mid);
-                if (f && m) p.x = Math.round(((f.x + cardW / 2) + (m.x + cardW / 2)) / 2 - cardW / 2);
-                else if (f || m) p.x = (f || m).x;
-            });
-            row.forEach(p => {
-                if (!p.fid && !p.mid && p.partner) {
-                    const s = row.find(x => x.id === p.partner);
-                    if (s && (s.fid || s.mid)) {
-                        p.x = p.gender === 'female' ? (s.x + cardW + spouseGap) : (s.x - cardW - spouseGap);
-                    }
+    for (let i = sortedLevels.length - 2; i >= 0; i--) {
+        const row = rows.get(sortedLevels.at(i));
+        const placed = new Set(), blocks = new Array();
+
+        row.forEach(p => {
+            if (placed.has(p.id)) return;
+            placed.add(p.id);
+            const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
+            const members = spouse
+                ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p))
+                : new Array(p);
+            const ids = members.map(m => m.id);
+            const directKids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+
+            const familyCluster = new Set();
+            directKids.forEach(k => {
+                familyCluster.add(k);
+                if (k.partner) {
+                    const ks = people.find(x => x.id === k.partner);
+                    if (ks) familyCluster.add(ks);
                 }
             });
-            row.sort((a, b) => a.x - b.x);
-            for (let i = 1; i < row.length; i++) {
-                const prev = row.at(i - 1), curr = row.at(i);
-                const minGap = prev.partner === curr.id ? spouseGap : gapX;
-                if (curr.x < prev.x + cardW + minGap) curr.x = prev.x + cardW + minGap;
+
+            const curLeft = members.at(0).x;
+            const curRight = members.at(-1).x + cardW;
+            const curWidth = curRight - curLeft;
+            let targetCenter = (curLeft + curRight) / 2;
+
+            if (familyCluster.size > 0) {
+                const clusterArr = Array.from(familyCluster);
+                const minX = Math.min(...clusterArr.map(k => k.x));
+                const maxX = Math.max(...clusterArr.map(k => k.x + cardW));
+                targetCenter = (minX + maxX) / 2;
             }
+            blocks.push({ members: members, width: curWidth, curLeft: curLeft, targetCenter: targetCenter });
         });
 
-        for (let i = sortedLevels.length - 2; i >= 0; i--) {
-            const row = rows.get(sortedLevels.at(i));
-            const placed = new Set(), blocks = new Array();
-
-            row.forEach(p => {
-                if (placed.has(p.id)) return;
-                placed.add(p.id);
-                const spouse = p.partner ? row.find(s => s.id === p.partner && !placed.has(s.id)) : null;
-                const members = spouse
-                    ? (placed.add(spouse.id), new Array(p.x <= spouse.x ? p : spouse, p.x <= spouse.x ? spouse : p))
-                    : new Array(p);
-                const ids = members.map(m => m.id);
-                const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
-                const curLeft = members.at(0).x;
-                const curRight = members.at(-1).x + cardW;
-                const curWidth = curRight - curLeft;
-                let targetCenter = (curLeft + curRight) / 2;
-                if (kids.length > 0) {
-                    targetCenter = (Math.min(...kids.map(k => k.x)) + Math.max(...kids.map(k => k.x + cardW))) / 2;
-                }
-                blocks.push({ members: members, width: curWidth, curLeft: curLeft, targetCenter: targetCenter });
-            });
-
-            blocks.sort((a, b) => a.targetCenter - b.targetCenter);
-            let minAllowedX = -Infinity;
-            blocks.forEach(b => {
-                let leftX = Math.round(b.targetCenter - b.width / 2);
-                if (leftX < minAllowedX) leftX = minAllowedX;
-                const dx = leftX - b.curLeft;
-                if (dx !== 0) {
-                    b.members.forEach(m => {
-                        m.x += dx;
-                        const seen = new Set(new Array(m.id));
-                        if (m.fid) shiftAncestors(people.find(x => x.id === m.fid), dx, seen);
-                        if (m.mid) shiftAncestors(people.find(x => x.id === m.mid), dx, seen);
-                    });
-                }
-                minAllowedX = leftX + b.width + gapX;
-            });
-        }
+        blocks.sort((a, b) => a.targetCenter - b.targetCenter);
+        let minAllowedX = -Infinity;
+        blocks.forEach(b => {
+            let leftX = Math.round(b.targetCenter - b.width / 2);
+            if (leftX < minAllowedX) leftX = minAllowedX;
+            const dx = leftX - b.curLeft;
+            if (dx !== 0) {
+                b.members.forEach(m => {
+                    m.x += dx;
+                    const seen = new Set(new Array(m.id));
+                    if (m.fid) shiftAncestors(people.find(x => x.id === m.fid), dx, seen);
+                    if (m.mid) shiftAncestors(people.find(x => x.id === m.mid), dx, seen);
+                });
+            }
+            minAllowedX = leftX + b.width + gapX;
+        });
     }
 
     people.forEach(p => {
@@ -540,6 +538,8 @@ function render() {
 
         cardsContainer.appendChild(el);
     });
+    canvas.style.opacity = '0.999';
+    requestAnimationFrame(() => { canvas.style.opacity = '1'; });
     drawLines();
 }
 
@@ -765,7 +765,8 @@ function deletePerson() {
         if (p.mid === selectedId) p.mid = null;
         if (p.partner === selectedId) p.partner = null;
     });
-    people = people.filter(p => p.id !== selectedId);
+    const idx = people.findIndex(p => p.id === selectedId);
+    if (idx !== -1) people.splice(idx, 1);
     closeSidebar();
     render();
     saveData();
