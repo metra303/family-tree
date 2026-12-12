@@ -531,15 +531,14 @@ function autoLayout(skipSave) {
                     : new Array(p);
                 const ids = members.map(m => m.id);
                 const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
-                let targetCenter = (members.at(0).x + members.at(-1).x + cardW) / 2;
+                const curLeft = members.at(0).x;
+                const curRight = members.at(-1).x + cardW;
+                const curWidth = curRight - curLeft;
+                let targetCenter = (curLeft + curRight) / 2;
                 if (kids.length > 0) {
                     targetCenter = (Math.min(...kids.map(k => k.x)) + Math.max(...kids.map(k => k.x + cardW))) / 2;
                 }
-                blocks.push({
-                    members: members,
-                    width: members.length === 2 ? (cardW * 2 + spouseGap) : cardW,
-                    targetCenter: targetCenter
-                });
+                blocks.push({ members: members, width: curWidth, curLeft: curLeft, targetCenter: targetCenter });
             });
 
             blocks.sort((a, b) => a.targetCenter - b.targetCenter);
@@ -547,16 +546,15 @@ function autoLayout(skipSave) {
             blocks.forEach(b => {
                 let leftX = Math.round(b.targetCenter - b.width / 2);
                 if (leftX < minAllowedX) leftX = minAllowedX;
-                b.members.forEach((m, idx) => {
-                    const targetX = leftX + idx * (cardW + spouseGap);
-                    const dx = targetX - m.x;
-                    m.x = targetX;
-                    if (dx !== 0) {
+                const dx = leftX - b.curLeft;
+                if (dx !== 0) {
+                    b.members.forEach(m => {
+                        m.x += dx;
                         const seen = new Set(new Array(m.id));
                         if (m.fid) shiftAncestors(people.find(x => x.id === m.fid), dx, seen);
                         if (m.mid) shiftAncestors(people.find(x => x.id === m.mid), dx, seen);
-                    }
-                });
+                    });
+                }
                 minAllowedX = leftX + b.width + gapX;
             });
         }
@@ -566,7 +564,7 @@ function autoLayout(skipSave) {
     centerView();
     if (!skipSave) saveData();
 }
-
+    
 function render() {
     cardsContainer.innerHTML = '';
     people.forEach(p => {
