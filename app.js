@@ -8,10 +8,7 @@ const ADMIN_PASSWORD = "123";
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
 const GH_API = "https://api." + "github.com" + "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + DATA_PATH;
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='" + SVG_NS + "' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 88 C20 65, 80 65, 80 88' fill='%23ffffff'/></svg>";
-const GH_API_URL = "https://api.github.com/repos/metra303/family-tree/contents/data.json";
-function toBase64Utf8(str) {
-    return btoa(unescape(encodeURIComponent(str)));
-}
+const GH_API_URL = "https://github.com";
 
 let people = new Array();
 let allTrees = new Array();
@@ -97,14 +94,6 @@ function toBase64Utf8(str) {
     return btoa(bin);
 }
 
-function fromBase64Utf8(b64) {
-    const clean = b64.replace(/\n/g, "");
-    const bin = atob(clean);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes.set(new Uint8Array(new Array(bin.charCodeAt(i))), i);
-    return new TextDecoder().decode(bytes);
-}
-
 function handleEditToggle() {
     if (isMobileDevice()) return;
     if (isEditMode) {
@@ -119,7 +108,6 @@ function handleEditToggle() {
 }
 
 function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
-
 function checkPassword() {
     if (document.getElementById('passwordInput').value === ADMIN_PASSWORD) {
         isEditMode = true;
@@ -189,26 +177,9 @@ async function loadData() {
     }
 }
 
-async function fetchFileSha() {
-    if (!GITHUB_TOKEN) return;
-    try {
-        const res = await fetch(GH_API, {
-            headers: {
-                'Accept': 'application/vnd.github.v3+json',
-                'Authorization': 'Bearer ' + GITHUB_TOKEN
-            }
-        });
-        if (res.ok) {
-            const json = await res.json();
-            fileSha = json.sha;
-        }
-    } catch (e) {}
-}
-
 async function saveData() {
     statusEl.textContent = "Сохранение...";
     try {
-        // 1. Всегда получаем актуальный SHA файла перед записью (исключает ошибку 422)
         let latestSha = currentFileSha || null;
         const checkRes = await fetch(GH_API_URL + "?t=" + Date.now(), {
             headers: {
@@ -227,7 +198,6 @@ async function saveData() {
         };
         if (latestSha) payload.sha = latestSha;
 
-        // 2. Записываем обновлённый файл
         const res = await fetch(GH_API_URL, {
             method: "PUT",
             headers: {
@@ -296,7 +266,6 @@ function handleSearchKey(e) {
         document.getElementById('searchResults').classList.add('hidden');
     }
 }
-
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.search-wrap')) {
         document.getElementById('searchResults').classList.add('hidden');
@@ -324,40 +293,6 @@ function focusOnPerson(id) {
     setTimeout(() => canvas.classList.remove('smooth-pan'), 480);
 
     openSidebar(p.id);
-}
-
-function fitTreeToScreen(smooth) {
-    if (people.length === 0) {
-        scale = 1; panX = 40; panY = 40;
-        updateTransform();
-        return;
-    }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    people.forEach(p => {
-        if (p.x < minX) minX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.x + 220 > maxX) maxX = p.x + 220;
-        if (p.y + 90 > maxY) maxY = p.y + 90;
-    });
-
-    const treeW = maxX - minX + 60;
-    const treeH = maxY - minY + 60;
-    const viewW = viewport.clientWidth;
-    const viewH = viewport.clientHeight;
-
-    scale = Math.min(viewW / treeW, viewH / treeH, 1);
-    scale = Math.max(0.35, scale);
-
-    panX = Math.round((viewW - (maxX - minX) * scale) / 2 - minX * scale);
-    panY = Math.round(Math.max(30, (viewH - (maxY - minY) * scale) / 2 - minY * scale));
-
-    if (smooth) {
-        canvas.classList.add('smooth-pan');
-        updateTransform();
-        setTimeout(() => canvas.classList.remove('smooth-pan'), 480);
-    } else {
-        updateTransform();
-    }
 }
 
 function applySnapAlignment(card) {
@@ -402,10 +337,7 @@ function drawGuideLine(x1, y1, x2, y2) {
 
 function autoLayout(skipSave) {
     if (!people.length) return;
-    people.forEach(p => {
-        p.x = Number(p.x) || 0;
-        p.y = Number(p.y) || 0;
-    });
+    people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
     const levels = new Map();
 
     function getLevel(p, visited) {
@@ -489,6 +421,7 @@ function autoLayout(skipSave) {
             curX += b.width + gapX;
         });
     });
+
     function shiftAncestors(person, dx, seen) {
         if (!person || seen.has(person.id)) return;
         seen.add(person.id);
@@ -572,7 +505,6 @@ function autoLayout(skipSave) {
             el.style.transition = 'none';
             el.style.left = p.x + 'px';
             el.style.top = p.y + 'px';
-            el.style.transform = 'translateZ(0)';
         }
     });
 
@@ -580,10 +512,8 @@ function autoLayout(skipSave) {
     centerView();
     if (!skipSave) saveData();
 }
-    
 function render() {
     cardsContainer.innerHTML = '';
-    const frag = document.createDocumentFragment();
     people.forEach(p => {
         const el = document.createElement('div');
         el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
@@ -612,9 +542,8 @@ function render() {
         el.addEventListener('mouseenter', () => highlightConnections(p.id));
         el.addEventListener('mouseleave', () => clearHighlightConnections());
 
-        frag.appendChild(el);
+        cardsContainer.appendChild(el);
     });
-    cardsContainer.appendChild(frag);
     drawLines();
 }
 
@@ -767,7 +696,6 @@ function fillSelect(selectId, currentVal, excludeId) {
         sel.appendChild(opt);
     });
 }
-
 function closeSidebar() {
     selectedId = null;
     sidebar.classList.remove('open');
@@ -980,451 +908,3 @@ viewport.addEventListener('touchend', (e) => {
 });
 
 window.addEventListener('resize', updateModeUI);
-
-updateModeUI();
-updateTransform();
-loadData();
-
-async function exportOfflineHtml() {
-    statusEl.textContent = "Сборка файла...";
-    try {
-        let cssText = "";
-        try {
-            const cssRes = await fetch("style.css");
-            cssText = await cssRes.text();
-        } catch (e) {
-            Array.from(document.styleSheets).forEach(sheet => {
-                try {
-                    Array.from(sheet.cssRules).forEach(r => { cssText += r.cssText + "\n"; });
-                } catch (err) {}
-            });
-        }
-
-        const safeDataJson = JSON.stringify(people).replace(/<\/script>/gi, "<\\/script>");
-        const scriptLines = new Array(
-            'const SVG_NS = "http://www." + "w3.org" + "/2000/svg";',
-            'const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns=\'" + SVG_NS + "\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23cbd5e1\'/><circle cx=\'50\' cy=\'38\' r=\'18\' fill=\'%23ffffff\'/><path d=\'M20 88 C20 65, 80 65, 80 88\' fill=\'%23ffffff\'/></svg>";',
-            'const people = ' + safeDataJson + ';',
-            'let selectedId = null, scale = 1, panX = 100, panY = 60;',
-            'let isPanning = false, startPanX = 0, startPanY = 0, initialPinchDist = 0, initialScale = 1;',
-            'const viewport = document.getElementById("viewport");',
-            'const canvas = document.getElementById("canvas");',
-            'const cardsContainer = document.getElementById("cards");',
-            'const linesSvg = document.getElementById("lines");',
-            'const sidebar = document.getElementById("sidebar");',
-            'function formatDateRu(s) { if (!s) return ""; const p = s.split("-"); return p.length === 3 ? p.at(2) + "." + p.at(1) + "." + p.at(0) : s; }',
-            'function getDisplayDates(p) { if (p.birthDate || p.deathDate || p.isAlive) { const b = formatDateRu(p.birthDate) || "?"; return p.isAlive ? b + " — н.в." : b + " — " + (p.deathDate ? formatDateRu(p.deathDate) : "?"); } return p.dates || ""; }',
-            'function render() {',
-            '  cardsContainer.innerHTML = "";',
-            '  people.forEach(p => {',
-            '    const el = document.createElement("div");',
-            '    el.className = "card" + (p.gender === "female" ? " female" : "") + (p.id === selectedId ? " selected" : "");',
-            '    el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.dataset.id = p.id;',
-            '    el.innerHTML = "<img class=\\"card-avatar\\" src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div class=\\"card-info\\"><div class=\\"card-name\\">" + (p.name || "Без имени") + "</div><div class=\\"card-dates\\">" + getDisplayDates(p) + "</div></div>";',
-            '    el.addEventListener("click", (e) => { e.stopPropagation(); openSidebar(p.id); });',
-            '    cardsContainer.appendChild(el);',
-            '  });',
-            '  drawLines();',
-            '}',
-            'function createPath(d, color, dashed) {',
-            '  const path = document.createElementNS(SVG_NS, "path");',
-            '  path.setAttribute("d", d); path.setAttribute("stroke", color); path.setAttribute("stroke-width", "2.5"); path.setAttribute("fill", "none");',
-            '  if (dashed) path.setAttribute("stroke-dasharray", "6,6");',
-            '  linesSvg.appendChild(path);',
-            '}',
-            'function drawLines() {',
-            '  linesSvg.innerHTML = ""; const cardW = 220;',
-            '  people.forEach(p => {',
-            '    const childEl = cardsContainer.querySelector(".card[data-id=\\"" + p.id + "\\"]");',
-            '    if (p.partner && p.id < p.partner) {',
-            '      const s = people.find(x => x.id === p.partner);',
-            '      if (s) {',
-            '        const el2 = cardsContainer.querySelector(".card[data-id=\\"" + s.id + "\\"]");',
-            '        const h1 = childEl ? childEl.offsetHeight : 78, h2 = el2 ? el2.offsetHeight : 78;',
-            '        const lP = p.x <= s.x ? p : s, rP = p.x <= s.x ? s : p;',
-            '        const lH = p.x <= s.x ? h1 : h2, rH = p.x <= s.x ? h2 : h1;',
-            '        createPath("M " + (lP.x + cardW) + " " + (lP.y + lH / 2) + " L " + rP.x + " " + (rP.y + rH / 2), "#94a3b8", true);',
-            '      }',
-            '    }',
-            '    const f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid);',
-            '    const cX = p.x + cardW / 2, cY = p.y;',
-            '    if (f && m) {',
-            '      const fEl = cardsContainer.querySelector(".card[data-id=\\"" + f.id + "\\"]"), mEl = cardsContainer.querySelector(".card[data-id=\\"" + m.id + "\\"]");',
-            '      let sX, sY;',
-            '      if (f.partner === m.id) {',
-            '        const lP = f.x <= m.x ? f : m, rP = f.x <= m.x ? m : f;',
-            '        const lH = (f.x <= m.x ? fEl : mEl)?.offsetHeight || 78, rH = (f.x <= m.x ? mEl : fEl)?.offsetHeight || 78;',
-            '        sX = (lP.x + cardW + rP.x) / 2; sY = (lP.y + lH / 2 + rP.y + rH / 2) / 2;',
-            '      } else {',
-            '        sX = ((f.x + cardW / 2) + (m.x + cardW / 2)) / 2;',
-            '        sY = Math.max(f.y + (fEl ? fEl.offsetHeight : 78), m.y + (mEl ? mEl.offsetHeight : 78));',
-            '      }',
-            '      const midY = (sY + cY) / 2;',
-            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
-            '    } else if (f || m) {',
-            '      const par = f || m, pEl = cardsContainer.querySelector(".card[data-id=\\"" + par.id + "\\"]");',
-            '      const sX = par.x + cardW / 2, sY = par.y + (pEl ? pEl.offsetHeight : 78), midY = (sY + cY) / 2;',
-            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
-            '    }',
-            '  });',
-            '}',
-            'function openSidebar(id) {',
-            '  selectedId = id; const p = people.find(x => x.id === id); if (!p) return;',
-            '  document.querySelectorAll(".card").forEach(c => c.classList.toggle("selected", Number(c.dataset.id) === id));',
-            '  document.getElementById("sideTitle").textContent = p.name || "Карточка";',
-            '  document.getElementById("previewPhoto").src = p.photo || DEFAULT_AVATAR;',
-            '  document.getElementById("viewName").textContent = p.name || "Не указано";',
-            '  document.getElementById("viewDates").textContent = getDisplayDates(p) || "Не указаны";',
-            '  document.getElementById("viewBio").textContent = p.bio || "Нет описания";',
-            '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner), kids = people.filter(x => x.fid === p.id || x.mid === p.id);',
-            '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name); if (kids.length) rels.push("Дети: " + kids.map(k => k.name).join(", "));',
-            '  document.getElementById("viewRelations").textContent = rels.length ? rels.join("\\n") : "Связи не указаны";',
-            '  sidebar.classList.add("open");',
-            '}',
-            'function closeSidebar() { selectedId = null; sidebar.classList.remove("open"); document.querySelectorAll(".card").forEach(c => c.classList.remove("selected")); }',
-            'function handleSearch() {',
-            '  const q = document.getElementById("searchInput").value.trim().toLowerCase(), box = document.getElementById("searchResults");',
-            '  if (!q) { box.classList.add("hidden"); return; }',
-            '  const list = people.filter(p => (p.name || "").toLowerCase().includes(q));',
-            '  box.innerHTML = !list.length ? "<div class=\\"search-empty\\">Никого не найдено</div>" : list.map(p => "<div class=\\"search-item\\" onclick=\\"focusOnPerson(" + p.id + ")\\"><img src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div><div class=\\"s-name\\">" + p.name + "</div><div class=\\"s-dates\\">" + getDisplayDates(p) + "</div></div></div>").join("");',
-            '  box.classList.remove("hidden");',
-            '}',
-            'function focusOnPerson(id) {',
-            '  const p = people.find(x => x.id === id); if (!p) return;',
-            '  document.getElementById("searchResults").classList.add("hidden");',
-            '  const r = viewport.getBoundingClientRect(); scale = 1;',
-            '  panX = Math.round(r.width / 2 - (p.x + 110)); panY = Math.round(r.height / 2 - (p.y + 40));',
-            '  canvas.style.transition = "transform 0.4s ease"; updateTransform();',
-            '  setTimeout(() => { canvas.style.transition = ""; }, 420); openSidebar(id);',
-            '}',
-            'function updateTransform() { canvas.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")"; }',
-            'function centerView(instant) {',
-            '  if (!people.length) { scale = 1; panX = 100; panY = 60; updateTransform(); return; }',
-            '  const r = viewport.getBoundingClientRect(); let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;',
-            '  people.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + 220); maxY = Math.max(maxY, p.y + 90); });',
-            '  scale = Math.min(Math.max(0.25, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
-            '  panX = Math.round((r.width - (maxX - minX) * scale) / 2 - minX * scale); panY = Math.round((r.height - (maxY - minY) * scale) / 2 - minY * scale);',
-            '  if (!instant) { canvas.style.transition = "transform 0.4s ease"; setTimeout(() => { canvas.style.transition = ""; }, 420); }',
-            '  updateTransform();',
-            '}',
-            'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
-            'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
-            'window.addEventListener("mouseup", () => { isPanning = false; });',
-            'viewport.addEventListener("wheel", e => { e.preventDefault(); const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, ns = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5); panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale); scale = ns; updateTransform(); }, { passive: false });',
-            'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
-            'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
-            'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
-            'function applyTheme(m) { const d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
-            'function changeTheme(m) { try { localStorage.setItem("familyTreeTheme", m); } catch(e) {} applyTheme(m); }',
-            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.remove("hidden"); }',
-            'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
-            'let initT = "system"; try { initT = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(initT);',
-            'render(); centerView(true);'
-        );
-
-        const openTag = "<" + "script>", closeTag = "<" + "/script>";
-        const htmlParts = new Array(
-            '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Семейное дерево (Оффлайн)</title><style>' + cssText + '</style></head><body>',
-            '<div id="toolbar"><div class="left-side"><h1>Семейное дерево</h1><span class="badge-mode">Оффлайн-архив</span></div><div class="search-wrap"><input type="text" id="searchInput" placeholder="🔍 Поиск по ФИО..." oninput="handleSearch()"><div id="searchResults" class="search-results hidden"></div></div><div class="btn-group"><button class="secondary" onclick="centerView()">🎯 По центру</button><button class="secondary" onclick="openSettings()" title="Настройки">⚙️</button></div></div>',
-            '<div id="viewport"><div id="canvas"><svg id="lines"></svg><div id="cards"></div></div></div>',
-            '<div id="sidebar"><div class="sidebar-header"><h2 id="sideTitle">Карточка</h2><button class="close-btn" onclick="closeSidebar()">×</button></div><div class="profile-photo-wrap"><img id="previewPhoto" class="profile-photo" src="" alt=""></div><div id="viewFields"><div class="field"><label>ФИО</label><div id="viewName" class="field-readonly"></div></div><div class="field"><label>Даты жизни</label><div id="viewDates" class="field-readonly"></div></div><div class="field"><label>Близкие связи</label><div id="viewRelations" class="field-readonly"></div></div><div class="field"><label>Информация / Биография</label><div id="viewBio" class="field-readonly"></div></div></div></div>',
-            '<div id="settingsOverlay" class="hidden" onclick="if(event.target===this) closeSettings()"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="margin:0;">Настройки</h3><button class="close-btn" onclick="closeSettings()">×</button></div><div class="field"><label>Тема оформления</label><select id="themeSelect" onchange="changeTheme(this.value)"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div><div style="display:flex;justify-content:flex-end;margin-top:16px;"><button onclick="closeSettings()">Готово</button></div></div></div>',
-            openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, '</body></html>'
-        );
-
-        const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Семейное_дерево_" + new Date().toISOString().slice(0, 10) + ".html";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        statusEl.textContent = "Оффлайн-файл скачан";
-    } catch (err) {
-        statusEl.textContent = "Ошибка экспорта";
-    }
-}
-
-function applyTheme(mode) {
-    let isDark = false;
-    if (mode === "dark") {
-        isDark = true;
-    } else if (mode === "system") {
-        isDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    }
-    document.body.classList.toggle("dark-theme", isDark);
-}
-
-function changeTheme(mode) {
-    localStorage.setItem("familyTreeTheme", mode);
-    applyTheme(mode);
-}
-
-function openSettings() {
-    const saved = localStorage.getItem("familyTreeTheme") || "system";
-    const sel = document.getElementById("themeSelect");
-    if (sel) sel.value = saved;
-    document.getElementById("settingsOverlay").classList.remove("hidden");
-}
-
-function closeSettings() {
-    document.getElementById("settingsOverlay").classList.add("hidden");
-}
-
-(function initTheme() {
-    const saved = localStorage.getItem("familyTreeTheme") || "system";
-    applyTheme(saved);
-    if (window.matchMedia) {
-        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-            if ((localStorage.getItem("familyTreeTheme") || "system") === "system") {
-                applyTheme("system");
-            }
-        });
-    }
-})();
-
-function openTreesModal() {
-    renderTreesList();
-    const addBox = document.getElementById('addTreeBox');
-    if (addBox) addBox.classList.toggle('hidden', !isEditMode);
-    document.getElementById('treesOverlay').classList.remove('hidden');
-}
-
-function closeTreesModal() {
-    document.getElementById('treesOverlay').classList.add('hidden');
-}
-
-function renderTreesList() {
-    const box = document.getElementById('treesList');
-    box.innerHTML = '';
-    allTrees.forEach(t => {
-        const checked = activeTreeIds.includes(t.id) ? 'checked' : '';
-        const delBtn = (isEditMode && allTrees.length > 1)
-            ? '<button class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteTree(\'' + t.id + '\')">✕</button>'
-            : '';
-        const row = document.createElement('div');
-        row.className = 'tree-item';
-        row.innerHTML = '<label><input type="checkbox" ' + checked + ' onchange="toggleTreeSelection(\'' + t.id + '\', this.checked)"> ' + t.name + ' <span style="color:#64748b;font-size:12px;">(' + t.people.length + ')</span></label>' + delBtn;
-        box.appendChild(row);
-    });
-}
-
-function toggleTreeSelection(id, isChecked) {
-    if (isChecked) {
-        if (!activeTreeIds.includes(id)) activeTreeIds.push(id);
-    } else {
-        if (activeTreeIds.length <= 1) { renderTreesList(); return; }
-        activeTreeIds = activeTreeIds.filter(x => x !== id);
-    }
-    applyActiveTrees();
-}
-
-function createNewTree() {
-    const inp = document.getElementById('newTreeName');
-    const name = inp.value.trim();
-    if (!name) return;
-    const newId = 'tree_' + Date.now();
-    allTrees.push({ id: newId, name: name, people: new Array() });
-    activeTreeIds = new Array(newId);
-    inp.value = '';
-    applyActiveTrees();
-    renderTreesList();
-    saveData();
-}
-
-function deleteTree(id) {
-    if (allTrees.length <= 1 || !confirm('Удалить эту родословную?')) return;
-    allTrees = allTrees.filter(t => t.id !== id);
-    activeTreeIds = activeTreeIds.filter(x => x !== id);
-    if (!activeTreeIds.length) activeTreeIds = new Array(allTrees.at(0).id);
-    applyActiveTrees();
-    renderTreesList();
-    saveData();
-}
-function extractBirthYear(p) {
-    const raw = (p.birthDate || p.dates || "").trim();
-    const match = raw.match(/\b(1[789]\d{2}|20\d{2})\b/);
-    return match ? match.at(0) : "";
-}
-
-function makePersonKey(p) {
-    const normName = (p.name || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
-    const year = extractBirthYear(p);
-    return normName && year ? (normName + "|" + year) : "";
-}
-
-function applyActiveTrees() {
-    try { localStorage.setItem("familyTreeActiveIds", JSON.stringify(activeTreeIds)); } catch (err) {}
-
-    const btnTrees = document.getElementById('btnTrees');
-    const selectedTrees = allTrees.filter(t => activeTreeIds.includes(t.id));
-    if (!selectedTrees.length) return;
-
-    if (selectedTrees.length === 1) {
-        const single = selectedTrees.at(0);
-        if (btnTrees) btnTrees.textContent = "🌳 " + single.name;
-        people = single.people;
-        closeSidebar();
-        render();
-        centerView();
-        return;
-    }
-
-    if (btnTrees) btnTrees.textContent = "🌳 Объединено (" + selectedTrees.length + ")";
-    if (isEditMode) {
-        isEditMode = false;
-        updateModeUI();
-    }
-
-    const mergedList = new Array();
-    const keyToMerged = new Map();
-    const oldIdToMergedId = new Map();
-    let nextId = 1;
-
-    selectedTrees.forEach((tree, tIdx) => {
-        tree.people.forEach(p => {
-            const uid = tree.id + "_" + p.id;
-            const key = makePersonKey(p);
-            if (key && keyToMerged.has(key)) {
-                const existing = keyToMerged.get(key);
-                oldIdToMergedId.set(uid, existing.id);
-                if (!existing.photo && p.photo) existing.photo = p.photo;
-                if (!existing.birthDate && p.birthDate) existing.birthDate = p.birthDate;
-                if (!existing.deathDate && p.deathDate) existing.deathDate = p.deathDate;
-                if (p.isAlive) existing.isAlive = true;
-                if (p.bio && (!existing.bio || !existing.bio.includes(p.bio))) {
-                    existing.bio = existing.bio ? (existing.bio + "\n\n[" + tree.name + "]: " + p.bio) : p.bio;
-                }
-            } else {
-                const copy = {
-                    id: nextId++,
-                    name: p.name, gender: p.gender,
-                    birthDate: p.birthDate, deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
-                    bio: p.bio || "", photo: p.photo || "",
-                    fid: null, mid: null, partner: null,
-                    x: p.x + tIdx * 650, y: p.y
-                };
-                mergedList.push(copy);
-                oldIdToMergedId.set(uid, copy.id);
-                if (key) keyToMerged.set(key, copy);
-            }
-        });
-    });
-
-    selectedTrees.forEach(tree => {
-        tree.people.forEach(p => {
-            const mId = oldIdToMergedId.get(tree.id + "_" + p.id);
-            const mPerson = mergedList.find(x => x.id === mId);
-            if (!mPerson) return;
-            if (p.fid && !mPerson.fid) mPerson.fid = oldIdToMergedId.get(tree.id + "_" + p.fid) || null;
-            if (p.mid && !mPerson.mid) mPerson.mid = oldIdToMergedId.get(tree.id + "_" + p.mid) || null;
-            if (p.partner && !mPerson.partner) mPerson.partner = oldIdToMergedId.get(tree.id + "_" + p.partner) || null;
-        });
-    });
-
-    people = normalizePeopleData(mergedList);
-    closeSidebar();
-    autoLayout(true);
-}
-
-function highlightConnections(personId) {
-    const p = people.find(x => x.id === personId);
-    if (!p) return;
-
-    const relatedSet = new Set();
-    relatedSet.add(p.id);
-    if (p.fid) relatedSet.add(p.fid);
-    if (p.mid) relatedSet.add(p.mid);
-    if (p.partner) relatedSet.add(p.partner);
-    people.forEach(child => {
-        if (child.fid === p.id || child.mid === p.id) relatedSet.add(child.id);
-    });
-
-    canvas.classList.add('has-hover');
-    cardsContainer.querySelectorAll('.card').forEach(card => {
-        const cid = Number(card.dataset.id);
-        card.classList.toggle('highlighted', relatedSet.has(cid));
-    });
-    linesSvg.querySelectorAll('path').forEach(path => {
-        const relAttr = path.dataset.related || "";
-        const ids = relAttr.split(",").map(Number);
-        path.classList.toggle('highlighted', ids.includes(p.id));
-    });
-}
-
-function clearHighlightConnections() {
-    canvas.classList.remove('has-hover');
-    cardsContainer.querySelectorAll('.card.highlighted').forEach(c => c.classList.remove('highlighted'));
-    linesSvg.querySelectorAll('path.highlighted').forEach(p => p.classList.remove('highlighted'));
-}
-
-function renderPersonTreesCheckboxes(person) {
-    const box = document.getElementById('inpPersonTrees');
-    if (!box) return;
-    box.innerHTML = '';
-    const pKey = makePersonKey(person);
-
-    allTrees.forEach(t => {
-        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
-        const existsInTree = isCurrentTree || t.people.some(item => {
-            if (pKey) return makePersonKey(item) === pKey;
-            return (item.name || "").trim().toLowerCase() === (person.name || "").trim().toLowerCase();
-        });
-
-        const lbl = document.createElement('label');
-        lbl.style.cssText = 'display:flex; align-items:center; gap:8px; margin:0; font-weight:400; cursor:pointer; font-size:13px;';
-        lbl.innerHTML = '<input type="checkbox" value="' + t.id + '" ' + (existsInTree ? 'checked' : '') + ' style="width:auto; margin:0;"> ' + t.name;
-        box.appendChild(lbl);
-    });
-}
-
-function syncPersonAcrossTrees(person) {
-    const box = document.getElementById('inpPersonTrees');
-    if (!box) return;
-    const checkedIds = Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-    const pKey = makePersonKey(person);
-    const normName = (person.name || "").trim().toLowerCase();
-
-    allTrees.forEach(t => {
-        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
-        const matchIdx = t.people.findIndex(item => {
-            if (isCurrentTree) return item.id === person.id;
-            if (pKey) return makePersonKey(item) === pKey;
-            return (item.name || "").trim().toLowerCase() === normName;
-        });
-
-        if (checkedIds.includes(t.id)) {
-            if (matchIdx === -1) {
-                t.people.push({
-                    id: Date.now() + Math.floor(Math.random() * 1000),
-                    name: person.name, gender: person.gender,
-                    birthDate: person.birthDate, deathDate: person.deathDate,
-                    isAlive: person.isAlive, dates: person.dates,
-                    bio: person.bio, photo: person.photo,
-                    fid: null, mid: null, partner: null,
-                    x: person.x, y: person.y
-                });
-            } else if (!isCurrentTree) {
-                const target = t.people.at(matchIdx);
-                target.name = person.name;
-                target.gender = person.gender;
-                target.birthDate = person.birthDate;
-                target.deathDate = person.deathDate;
-                target.isAlive = person.isAlive;
-                target.dates = person.dates;
-                target.bio = person.bio;
-                if (person.photo) target.photo = person.photo;
-            }
-        } else if (!isCurrentTree && matchIdx !== -1) {
-            const removedId = t.people.at(matchIdx).id;
-            t.people.forEach(m => {
-                if (m.fid === removedId) m.fid = null;
-                if (m.mid === removedId) m.mid = null;
-                if (m.partner === removedId) m.partner = null;
-            });
-            t.people.splice(matchIdx, 1);
-        }
-    });
-}
