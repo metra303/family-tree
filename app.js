@@ -373,13 +373,21 @@ function autoLayout(skipSave) {
         });
     }
 
-    // Нормализуем уровни, чтобы не было пустых пропусков (0, 1, 2, 3...)
     const uniqueLvls = Array.from(new Set(levels.values())).sort((a, b) => a - b);
     const lvlMap = new Map();
     uniqueLvls.forEach((val, idx) => lvlMap.set(val, idx));
     people.forEach(p => levels.set(p.id, lvlMap.get(levels.get(p.id)) || 0));
 
-    // 2. Первичная расстановка рядов сверху вниз с привязкой к координатам родителей
+    const rows = new Map();
+    people.forEach(p => {
+        const l = levels.get(p.id) || 0;
+        if (!rows.has(l)) rows.set(l, new Array());
+        rows.get(l).push(p);
+    });
+
+    const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
+    const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
+
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
@@ -406,8 +414,7 @@ function autoLayout(skipSave) {
             blocks.push({
                 mem: mem,
                 width: mem.length === 2 ? (cardW * 2 + spouseGap) : cardW,
-                desiredX: cnt > 0 ? (sumX / cnt) : centerX,
-                hasParents: cnt > 0
+                desiredX: cnt > 0 ? (sumX / cnt) : centerX
             });
         });
 
@@ -430,9 +437,7 @@ function autoLayout(skipSave) {
         return null;
     }
 
-    // 3. Несколько проходов выравнивания (сверху вниз и снизу вверх), чтобы ветки встали ровно
     for (let iter = 0; iter < 4; iter++) {
-        // Разворот супругов, если их родительские ветки сверху стоят в обратном порядке
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             row.forEach(p => {
@@ -442,13 +447,10 @@ function autoLayout(skipSave) {
                 const px1 = getParentCenterX(p), px2 = getParentCenterX(s);
                 if (px1 !== null && px2 !== null && (p.x - s.x) * (px1 - px2) < 0) {
                     const tmp = p.x; p.x = s.x; s.x = tmp;
-                } else if (px1 !== null && px2 === null && p.x < s.x) {
-                    // Если родители только у первого, а справа есть место — подстраиваем под поток
                 }
             });
         }
 
-        // Сверху вниз: сортируем блоки поколения по центру их родителей
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -459,7 +461,6 @@ function autoLayout(skipSave) {
                 const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
                 let mem = s ? (placed.add(s.id), new Array(p.x <= s.x ? p : s, p.x <= s.x ? s : p)) : new Array(p);
 
-                // Если у одного из супругов есть родители, разворачиваем его ближе к родителям
                 if (mem.length === 2) {
                     const c0 = getParentCenterX(mem.at(0)), c1 = getParentCenterX(mem.at(1));
                     const curCenter = (mem.at(0).x + mem.at(1).x + cardW) / 2;
@@ -489,7 +490,6 @@ function autoLayout(skipSave) {
             });
         }
 
-        // Снизу вверх: центрируем родителей над их детьми
         for (let i = sortedLevels.length - 2; i >= 0; i--) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -533,7 +533,6 @@ function autoLayout(skipSave) {
         }
     }
 
-    // 4. Финальная защита от наложения карточек в каждом ряду
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         row.sort((a, b) => a.x - b.x);
@@ -554,44 +553,6 @@ function autoLayout(skipSave) {
     render();
     centerView();
     if (!skipSave) saveData();
-}
-    
-function render() {
-    cardsContainer.innerHTML = '';
-    people.forEach(p => {
-        const el = document.createElement('div');
-        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
-        el.style.transition = 'none';
-        el.style.left = Math.round(p.x) + 'px';
-        el.style.top = Math.round(p.y) + 'px';
-        el.dataset.id = p.id;
-        el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
-        
-        el.addEventListener('mousedown', (e) => {
-            e.stopPropagation();
-            openSidebar(p.id);
-            if (!isEditMode || isMobileDevice()) return;
-            draggedCard = p;
-            el.classList.add('dragging');
-            dragOffsetX = (e.clientX - panX) / scale - p.x;
-            dragOffsetY = (e.clientY - panY) / scale - p.y;
-        });
-
-        el.addEventListener('touchend', (e) => {
-            if (touchMode === 'tap') {
-                e.stopPropagation();
-                openSidebar(p.id);
-            }
-        });
-
-        el.addEventListener('mouseenter', () => highlightConnections(p.id));
-        el.addEventListener('mouseleave', () => clearHighlightConnections());
-
-        cardsContainer.appendChild(el);
-    });
-    canvas.style.opacity = '0.999';
-    requestAnimationFrame(() => { canvas.style.opacity = '1'; });
-    drawLines();
 }
 
 function drawLines() {
