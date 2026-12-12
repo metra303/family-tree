@@ -239,6 +239,22 @@
           "partner": null,
           "x": 1936,
           "y": 114
+        },
+        {
+          "id": 1797078508516,
+          "name": "Новый родственник 4",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1800,
+          "y": 4
         }
       ]
     }
