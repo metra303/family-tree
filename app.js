@@ -440,7 +440,7 @@ function autoLayout(skipSave) {
         });
     }
 
-    // 3. Снизу вверх центрируем родителей над их детьми, а детей без предков подтягиваем под родителей
+    // 3. Снизу вверх центрируем родителей над их детьми (включая супругов без собственных родителей)
     for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
         const placed = new Set(), blocks = new Array();
@@ -453,10 +453,20 @@ function autoLayout(skipSave) {
             const ids = mem.map(m => m.id);
             const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
 
+            const cluster = new Set();
+            kids.forEach(k => {
+                cluster.add(k);
+                if (k.partner) {
+                    const ks = people.find(x => x.id === k.partner);
+                    if (ks && !ks.fid && !ks.mid) cluster.add(ks);
+                }
+            });
+
             let targetCenter = (mem.at(0).x + mem.at(-1).x + cardW) / 2;
-            if (kids.length > 0) {
-                const minK = Math.min(...kids.map(k => k.x));
-                const maxK = Math.max(...kids.map(k => k.x + cardW));
+            if (cluster.size > 0) {
+                const arr = Array.from(cluster);
+                const minK = Math.min(...arr.map(k => k.x));
+                const maxK = Math.max(...arr.map(k => k.x + cardW));
                 targetCenter = (minK + maxK) / 2;
             }
             const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
