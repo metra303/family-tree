@@ -402,6 +402,10 @@ function drawGuideLine(x1, y1, x2, y2) {
 
 function autoLayout(skipSave) {
     if (!people.length) return;
+    people.forEach(p => {
+        p.x = Number(p.x) || 0;
+        p.y = Number(p.y) || 0;
+    });
     const levels = new Map();
 
     function getLevel(p, visited) {
@@ -573,7 +577,11 @@ function autoLayout(skipSave) {
         const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
         if (el) el.style.transition = '';
     });
-
+    people.forEach(p => {
+        p.x = Math.round(Number(p.x) || 0);
+        p.y = Math.round(Number(p.y) || 0);
+    });
+    
     render();
     centerView();
     if (!skipSave) saveData();
