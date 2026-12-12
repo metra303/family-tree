@@ -573,6 +573,44 @@ function autoLayout(skipSave) {
     if (!skipSave) saveData();
 }
 
+function render() {
+    cardsContainer.innerHTML = '';
+    people.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
+        el.style.transition = 'none';
+        el.style.left = Math.round(p.x) + 'px';
+        el.style.top = Math.round(p.y) + 'px';
+        el.dataset.id = p.id;
+        el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
+
+        el.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            openSidebar(p.id);
+            if (!isEditMode || isMobileDevice()) return;
+            draggedCard = p;
+            el.classList.add('dragging');
+            dragOffsetX = (e.clientX - panX) / scale - p.x;
+            dragOffsetY = (e.clientY - panY) / scale - p.y;
+        });
+
+        el.addEventListener('touchend', (e) => {
+            if (touchMode === 'tap') {
+                e.stopPropagation();
+                openSidebar(p.id);
+            }
+        });
+
+        el.addEventListener('mouseenter', () => highlightConnections(p.id));
+        el.addEventListener('mouseleave', () => clearHighlightConnections());
+
+        cardsContainer.appendChild(el);
+    });
+    canvas.style.opacity = '0.999';
+    requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+    drawLines();
+}
+
 function drawLines() {
     linesSvg.innerHTML = '';
     const cardW = 220;
