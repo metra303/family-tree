@@ -500,28 +500,24 @@ function autoLayout(skipSave) {
     people.forEach(p => {
         p.x = Math.round(Number(p.x) || 0);
         p.y = Math.round(Number(p.y) || 0);
-        const el = cardsContainer.querySelector('.card[data-id="' + p.id + '"]');
-        if (el) {
-            el.style.transition = 'none';
-            el.style.left = p.x + 'px';
-            el.style.top = p.y + 'px';
-        }
     });
 
-    drawLines();
+    render();
     centerView();
     if (!skipSave) saveData();
 }
+
 function render() {
     cardsContainer.innerHTML = '';
     people.forEach(p => {
         const el = document.createElement('div');
         el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
+        el.style.transition = 'none';
         el.style.left = Math.round(p.x) + 'px';
         el.style.top = Math.round(p.y) + 'px';
         el.dataset.id = p.id;
         el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
-
+        
         el.addEventListener('mousedown', (e) => {
             e.stopPropagation();
             openSidebar(p.id);
