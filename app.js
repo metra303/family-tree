@@ -339,54 +339,49 @@ function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
 
-    // 1. Считаем глубину потомков снизу вверх, чтобы поколения выравнивались по младшим веткам
-    const depthFromBottom = new Map();
-    function getDepthBottom(p, visited) {
-        if (depthFromBottom.has(p.id)) return depthFromBottom.get(p.id);
+    // 1. Считаем уровень сверху вниз от самых старших предков (ребёнок строго на 1 уровень ниже родителей)
+    const levels = new Map();
+    function getLevelTop(p, visited) {
+        if (levels.has(p.id)) return levels.get(p.id);
         if (visited.has(p.id)) return 0;
         visited.add(p.id);
-        const kids = people.filter(c => c.fid === p.id || c.mid === p.id);
-        let d = 0;
-        kids.forEach(k => {
-            d = Math.max(d, getDepthBottom(k, visited) + 1);
-        });
-        depthFromBottom.set(p.id, d);
-        return d;
+        let lvl = 0;
+        const f = people.find(x => x.id === p.fid);
+        const m = people.find(x => x.id === p.mid);
+        if (f) lvl = Math.max(lvl, getLevelTop(f, visited) + 1);
+        if (m) lvl = Math.max(lvl, getLevelTop(m, visited) + 1);
+        levels.set(p.id, lvl);
+        return lvl;
     }
-    people.forEach(p => getDepthBottom(p, new Set()));
+    people.forEach(p => getLevelTop(p, new Set()));
 
-    // Выравниваем глубину у супругов и их родителей
+    // Выравниваем супругов по максимальному уровню и подтягиваем "висящих" предков ближе к их детям
     for (let pass = 0; pass < 6; pass++) {
         people.forEach(p => {
             const s = p.partner && people.find(x => x.id === p.partner);
             if (s) {
-                const maxD = Math.max(depthFromBottom.get(p.id) || 0, depthFromBottom.get(s.id) || 0);
-                depthFromBottom.set(p.id, maxD);
-                depthFromBottom.set(s.id, maxD);
+                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
+                levels.set(p.id, maxL);
+                levels.set(s.id, maxL);
             }
-            const f = p.fid && people.find(x => x.id === p.fid);
-            const m = p.mid && people.find(x => x.id === p.mid);
-            const childD = depthFromBottom.get(p.id) || 0;
-            if (f && (depthFromBottom.get(f.id) || 0) <= childD) depthFromBottom.set(f.id, childD + 1);
-            if (m && (depthFromBottom.get(m.id) || 0) <= childD) depthFromBottom.set(m.id, childD + 1);
+        });
+        people.forEach(p => {
+            if (!p.fid && !p.mid) {
+                const s = p.partner && people.find(x => x.id === p.partner);
+                const sHasParents = s && (s.fid || s.mid);
+                if (!sHasParents) {
+                    const kids = people.filter(c => c.fid === p.id || c.mid === p.id);
+                    if (kids.length > 0) {
+                        const minKidLvl = Math.min(...kids.map(k => levels.get(k.id) || 0));
+                        if (minKidLvl > (levels.get(p.id) || 0) + 1) {
+                            levels.set(p.id, minKidLvl - 1);
+                            if (s) levels.set(s.id, minKidLvl - 1);
+                        }
+                    }
+                }
+            }
         });
     }
-
-    const maxD = Math.max(...Array.from(depthFromBottom.values()));
-    const levels = new Map();
-    people.forEach(p => {
-        levels.set(p.id, maxD - (depthFromBottom.get(p.id) || 0));
-    });
-
-    const rows = new Map();
-    people.forEach(p => {
-        const l = levels.get(p.id) || 0;
-        if (!rows.has(l)) rows.set(l, new Array());
-        rows.get(l).push(p);
-    });
-
-    const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
-    const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
     // 2. Первичная расстановка рядов сверху вниз с привязкой к координатам родителей
     sortedLevels.forEach(lvl => {
