@@ -145,9 +145,27 @@ function updateModeUI() {
 async function loadData() {
     statusEl.textContent = "Загрузка...";
     try {
-        const res = await fetch("data.json?t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const parsed = await res.json();
+        let parsed = null;
+        try {
+            const res = await fetch("data.json?t=" + Date.now());
+            if (res.ok) parsed = await res.json();
+        } catch (e) {}
+
+        if (!parsed) {
+            const apiRes = await fetch(GH_API + "?t=" + Date.now(), {
+                headers: {
+                    "Authorization": "Bearer " + GITHUB_TOKEN,
+                    "Accept": "application/vnd.github+json"
+                }
+            });
+            if (!apiRes.ok) throw new Error("API " + apiRes.status);
+            const apiJson = await apiRes.json();
+            currentFileSha = apiJson.sha || null;
+            const bin = atob((apiJson.content || "").replace(/\s/g, ""));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            parsed = JSON.parse(new TextDecoder().decode(bytes));
+        }
 
         if (parsed && Array.isArray(parsed.trees) && parsed.trees.length > 0) {
             allTrees = parsed.trees;
@@ -170,7 +188,7 @@ async function loadData() {
         statusEl.textContent = "Синхронизировано";
     } catch (e) {
         console.error("Ошибка в loadData:", e);
-        statusEl.textContent = "Ошибка сети";
+        statusEl.textContent = "Ошибка: " + (e.message || "сети");
         allTrees = new Array({ id: "tree_main", name: "Основная родословная", people: normalizePeopleData(defaultData) });
         activeTreeIds = new Array("tree_main");
         applyActiveTrees();
