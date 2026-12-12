@@ -372,8 +372,30 @@ function autoLayout(skipSave) {
     }
     people.forEach(p => getLevelTop(p, new Set()));
 
+    // Многократный проход:
+    // 1) супруги всегда на одном уровне (максимальном из двоих)
+    // 2) дети всегда минимум на 1 уровень ниже своих родителей
+    for (let pass = 0; pass < 10; pass++) {
+        people.forEach(p => {
+            const s = p.partner && people.find(x => x.id === p.partner);
+            if (s) {
+                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
+                levels.set(p.id, maxL);
+                levels.set(s.id, maxL);
+            }
+        });
+        people.forEach(p => {
+            const f = p.fid && people.find(x => x.id === p.fid);
+            const m = p.mid && people.find(x => x.id === p.mid);
+            let minL = levels.get(p.id) || 0;
+            if (f) minL = Math.max(minL, (levels.get(f.id) || 0) + 1);
+            if (m) minL = Math.max(minL, (levels.get(m.id) || 0) + 1);
+            levels.set(p.id, minL);
+        });
+    }
+
     // Подтягиваем родителей без предков (АБВ, Пётр+Настя) ровно на 1 уровень выше их детей,
-    // чтобы они не висели в самом верхнем ряду с прадедушками
+    // но не ниже 0-го уровня, чтобы они встали на 2-ю строчку рядом с Новым родственником 4 и 5
     for (let pass = 0; pass < 4; pass++) {
         people.forEach(p => {
             if (!p.fid && !p.mid) {
