@@ -155,21 +155,6 @@
           "isAlive": false
         },
         {
-          "id": 1796548478489,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
-          "bio": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "photo": "",
-          "x": 633,
-          "y": 319
-        },
-        {
           "id": 1796549156106,
           "name": "Иванова Настя Петровна",
           "gender": "female",
