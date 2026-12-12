@@ -223,6 +223,22 @@
           "partner": null,
           "x": 1488,
           "y": 300
+        },
+        {
+          "id": 1797078500327,
+          "name": "Новый родственник 3",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1936,
+          "y": 114
         }
       ]
     }
