@@ -376,7 +376,7 @@ function autoLayout(skipSave) {
     const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
-    // 1. Первичная расстановка: одиночки в центре, пары равномерно по краям
+    // 1. Расставляем каждое поколение: одиночки в центре, семейные пары равномерно по краям
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
@@ -418,12 +418,12 @@ function autoLayout(skipSave) {
             curX += (b.length === 2 ? cardW * 2 + spouseGap : cardW) + gapX;
         });
     });
-    // 2. Разворачиваем супругов, если их родители сверху стоят в обратном порядке
-    function getParentX(p) {
+    // 2. Разворачиваем супругов в паре, если их родительские ветки сверху стоят в обратном порядке
+    function getParentCenterX(p) {
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
-        if (f && m) return (f.x + m.x) / 2;
-        if (f || m) return (f || m).x;
+        if (f && m) return (f.x + m.x + cardW) / 2;
+        if (f || m) return (f || m).x + cardW / 2;
         return null;
     }
 
@@ -433,14 +433,14 @@ function autoLayout(skipSave) {
             if (!p.partner || p.id > p.partner) return;
             const s = row.find(x => x.id === p.partner);
             if (!s) return;
-            const px1 = getParentX(p), px2 = getParentX(s);
+            const px1 = getParentCenterX(p), px2 = getParentCenterX(s);
             if (px1 !== null && px2 !== null && (p.x - s.x) * (px1 - px2) < 0) {
                 const tmp = p.x; p.x = s.x; s.x = tmp;
             }
         });
     }
 
-    // 3. Снизу вверх центрируем родителей над их детьми (включая супругов без собственных родителей)
+    // 3. Снизу вверх: центрируем каждую родительскую пару над её детьми (включая их супругов)
     for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
         const placed = new Set(), blocks = new Array();
@@ -465,9 +465,7 @@ function autoLayout(skipSave) {
             let targetCenter = (mem.at(0).x + mem.at(-1).x + cardW) / 2;
             if (cluster.size > 0) {
                 const arr = Array.from(cluster);
-                const minK = Math.min(...arr.map(k => k.x));
-                const maxK = Math.max(...arr.map(k => k.x + cardW));
-                targetCenter = (minK + maxK) / 2;
+                targetCenter = (Math.min(...arr.map(k => k.x)) + Math.max(...arr.map(k => k.x + cardW))) / 2;
             }
             const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
             blocks.push({ mem: mem, width: width, targetCenter: targetCenter });
@@ -485,7 +483,7 @@ function autoLayout(skipSave) {
         });
     }
 
-    // 4. Финальное выравнивание каждого ряда без единого наезда
+    // 4. Финальная защита от наложения карточек в каждом ряду
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         row.sort((a, b) => a.x - b.x);
@@ -497,53 +495,6 @@ function autoLayout(skipSave) {
             }
         }
     });
-
-    // 5. Выравнивание в объединённом дереве без наезда карточек
-    for (let i = 1; i < sortedLevels.length; i++) {
-        const row = rows.get(sortedLevels.at(i));
-        row.sort((a, b) => a.x - b.x);
-        const handled = new Set();
-
-        for (let j = 0; j < row.length; j++) {
-            const p = row.at(j);
-            if (!p.partner || handled.has(p.id)) continue;
-            const s = row.find(x => x.id === p.partner);
-            if (!s) continue;
-            handled.add(p.id);
-            handled.add(s.id);
-
-            if ((p.fid || p.mid) && (s.fid || s.mid)) {
-                const leftSpouse = p.x <= s.x ? p : s;
-                const rightSpouse = leftSpouse === p ? s : p;
-                const targetRightX = Math.round(getParentX(rightSpouse));
-                if (targetRightX > rightSpouse.x) {
-                    rightSpouse.x = targetRightX;
-                }
-            }
-        }
-
-        // Жёстко раздвигаем все карточки в ряду слева направо, чтобы не было наездов
-        row.sort((a, b) => a.x - b.x);
-        for (let k = 1; k < row.length; k++) {
-            const prev = row.at(k - 1), curr = row.at(k);
-            const minGap = prev.partner === curr.id ? spouseGap : gapX;
-            if (curr.x < prev.x + cardW + minGap) {
-                curr.x = prev.x + cardW + minGap;
-            }
-        }
-    }
-
-    // 6. Повторно центрируем нижние поколения (внуков) под их раздвинутыми родителями
-    for (let i = 1; i < sortedLevels.length; i++) {
-        const row = rows.get(sortedLevels.at(i));
-        row.forEach(p => {
-            const f = people.find(x => x.id === p.fid);
-            const m = people.find(x => x.id === p.mid);
-            if (f && m && f.partner === m.id) {
-                p.x = Math.round(((f.x + cardW / 2) + (m.x + cardW / 2)) / 2 - cardW / 2);
-            }
-        });
-    }
 
     people.forEach(p => {
         p.x = Math.round(Number(p.x) || 0);
