@@ -255,6 +255,22 @@
           "partner": null,
           "x": 1800,
           "y": 4
+        },
+        {
+          "id": 1797078525017,
+          "name": "Новый родственник 5",
+          "gender": "female",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2145,
+          "y": 4
         }
       ]
     }
