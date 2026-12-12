@@ -287,6 +287,22 @@
           "partner": null,
           "x": 1782,
           "y": -88
+        },
+        {
+          "id": 1797078579372,
+          "name": "Новый родственник 7",
+          "gender": "female",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2138,
+          "y": -142
         }
       ]
     }
