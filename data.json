@@ -185,22 +185,6 @@
           "partner": null,
           "x": 1488,
           "y": 300
-        },
-        {
-          "id": 1797078483370,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1753,
-          "y": 265
         }
       ]
     },
@@ -335,6 +319,22 @@
           "partner": null,
           "x": 2788,
           "y": -120
+        },
+        {
+          "id": 1797079071864,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -260,
+          "y": 500
         }
       ]
     }
