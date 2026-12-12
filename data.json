@@ -303,6 +303,22 @@
           "partner": null,
           "x": 2138,
           "y": -142
+        },
+        {
+          "id": 1797078592966,
+          "name": "Новый родственник 8",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2523,
+          "y": -120
         }
       ]
     }
