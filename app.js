@@ -338,33 +338,45 @@ function drawGuideLine(x1, y1, x2, y2) {
 function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
-    const levels = new Map();
 
-    function getLevel(p, visited) {
-        if (levels.has(p.id)) return levels.get(p.id);
+    // 1. Считаем глубину потомков снизу вверх, чтобы поколения выравнивались по младшим веткам
+    const depthFromBottom = new Map();
+    function getDepthBottom(p, visited) {
+        if (depthFromBottom.has(p.id)) return depthFromBottom.get(p.id);
         if (visited.has(p.id)) return 0;
         visited.add(p.id);
-        let lvl = 0;
-        const f = people.find(x => x.id === p.fid);
-        const m = people.find(x => x.id === p.mid);
-        if (f) lvl = Math.max(lvl, getLevel(f, visited) + 1);
-        if (m) lvl = Math.max(lvl, getLevel(m, visited) + 1);
-        levels.set(p.id, lvl);
-        return lvl;
+        const kids = people.filter(c => c.fid === p.id || c.mid === p.id);
+        let d = 0;
+        kids.forEach(k => {
+            d = Math.max(d, getDepthBottom(k, visited) + 1);
+        });
+        depthFromBottom.set(p.id, d);
+        return d;
     }
+    people.forEach(p => getDepthBottom(p, new Set()));
 
-    people.forEach(p => getLevel(p, new Set()));
-
-    for (let pass = 0; pass < 4; pass++) {
+    // Выравниваем глубину у супругов и их родителей
+    for (let pass = 0; pass < 6; pass++) {
         people.forEach(p => {
             const s = p.partner && people.find(x => x.id === p.partner);
             if (s) {
-                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
-                levels.set(p.id, maxL);
-                levels.set(s.id, maxL);
+                const maxD = Math.max(depthFromBottom.get(p.id) || 0, depthFromBottom.get(s.id) || 0);
+                depthFromBottom.set(p.id, maxD);
+                depthFromBottom.set(s.id, maxD);
             }
+            const f = p.fid && people.find(x => x.id === p.fid);
+            const m = p.mid && people.find(x => x.id === p.mid);
+            const childD = depthFromBottom.get(p.id) || 0;
+            if (f && (depthFromBottom.get(f.id) || 0) <= childD) depthFromBottom.set(f.id, childD + 1);
+            if (m && (depthFromBottom.get(m.id) || 0) <= childD) depthFromBottom.set(m.id, childD + 1);
         });
     }
+
+    const maxD = Math.max(...Array.from(depthFromBottom.values()));
+    const levels = new Map();
+    people.forEach(p => {
+        levels.set(p.id, maxD - (depthFromBottom.get(p.id) || 0));
+    });
 
     const rows = new Map();
     people.forEach(p => {
@@ -376,49 +388,49 @@ function autoLayout(skipSave) {
     const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
-    // 1. Расставляем каждое поколение: одиночки в центре, семейные пары равномерно по краям
+    // 2. Первичная расстановка рядов сверху вниз с привязкой к координатам родителей
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
-        const singles = new Array(), couples = new Array();
+        const blocks = new Array();
 
         row.forEach(p => {
             if (placed.has(p.id)) return;
             placed.add(p.id);
             const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
+            let mem = new Array(p);
             if (s) {
                 placed.add(s.id);
                 const first = p.gender === 'female' ? s : p;
                 const second = first === p ? s : p;
-                couples.push(new Array(first, second));
-            } else {
-                singles.push(new Array(p));
+                mem = new Array(first, second);
             }
+            let sumX = 0, cnt = 0;
+            mem.forEach(m => {
+                const f = people.find(x => x.id === m.fid);
+                const mo = people.find(x => x.id === m.mid);
+                if (f) { sumX += f.x + cardW / 2; cnt++; }
+                if (mo) { sumX += mo.x + cardW / 2; cnt++; }
+            });
+            blocks.push({
+                mem: mem,
+                width: mem.length === 2 ? (cardW * 2 + spouseGap) : cardW,
+                desiredX: cnt > 0 ? (sumX / cnt) : centerX,
+                hasParents: cnt > 0
+            });
         });
 
-        const blocks = new Array(...singles);
-        couples.forEach((pair, idx) => {
-            const m0 = pair.at(0), m1 = pair.at(1);
-            if (idx % 2 === 0) {
-                if ((m0.fid || m0.mid) && !(m1.fid || m1.mid)) pair = new Array(m1, m0);
-                blocks.unshift(pair);
-            } else {
-                if ((m1.fid || m1.mid) && !(m0.fid || m0.mid)) pair = new Array(m1, m0);
-                blocks.push(pair);
-            }
-        });
-
-        const totalW = blocks.reduce((sum, b) => sum + (b.length === 2 ? cardW * 2 + spouseGap : cardW), 0) + Math.max(0, blocks.length - 1) * gapX;
+        blocks.sort((a, b) => a.desiredX - b.desiredX);
+        const totalW = blocks.reduce((sum, b) => sum + b.width, 0) + Math.max(0, blocks.length - 1) * gapX;
         let curX = Math.round(centerX - totalW / 2);
         blocks.forEach(b => {
-            b.forEach((m, i) => {
+            b.mem.forEach((m, i) => {
                 m.x = curX + i * (cardW + spouseGap);
                 m.y = startY + lvl * gapY;
             });
-            curX += (b.length === 2 ? cardW * 2 + spouseGap : cardW) + gapX;
+            curX += b.width + gapX;
         });
     });
-    // 2. Разворачиваем супругов в паре, если их родительские ветки сверху стоят в обратном порядке
     function getParentCenterX(p) {
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
@@ -427,60 +439,107 @@ function autoLayout(skipSave) {
         return null;
     }
 
-    for (let i = 1; i < sortedLevels.length; i++) {
-        const row = rows.get(sortedLevels.at(i));
-        row.forEach(p => {
-            if (!p.partner || p.id > p.partner) return;
-            const s = row.find(x => x.id === p.partner);
-            if (!s) return;
-            const px1 = getParentCenterX(p), px2 = getParentCenterX(s);
-            if (px1 !== null && px2 !== null && (p.x - s.x) * (px1 - px2) < 0) {
-                const tmp = p.x; p.x = s.x; s.x = tmp;
-            }
-        });
-    }
-
-    // 3. Снизу вверх: центрируем каждую родительскую пару над её детьми (включая их супругов)
-    for (let i = sortedLevels.length - 2; i >= 0; i--) {
-        const row = rows.get(sortedLevels.at(i));
-        const placed = new Set(), blocks = new Array();
-
-        row.forEach(p => {
-            if (placed.has(p.id)) return;
-            placed.add(p.id);
-            const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
-            const mem = s ? (placed.add(s.id), new Array(p.x <= s.x ? p : s, p.x <= s.x ? s : p)) : new Array(p);
-            const ids = mem.map(m => m.id);
-            const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
-
-            const cluster = new Set();
-            kids.forEach(k => {
-                cluster.add(k);
-                if (k.partner) {
-                    const ks = people.find(x => x.id === k.partner);
-                    if (ks && !ks.fid && !ks.mid) cluster.add(ks);
+    // 3. Несколько проходов выравнивания (сверху вниз и снизу вверх), чтобы ветки встали ровно
+    for (let iter = 0; iter < 4; iter++) {
+        // Разворот супругов, если их родительские ветки сверху стоят в обратном порядке
+        for (let i = 1; i < sortedLevels.length; i++) {
+            const row = rows.get(sortedLevels.at(i));
+            row.forEach(p => {
+                if (!p.partner || p.id > p.partner) return;
+                const s = row.find(x => x.id === p.partner);
+                if (!s) return;
+                const px1 = getParentCenterX(p), px2 = getParentCenterX(s);
+                if (px1 !== null && px2 !== null && (p.x - s.x) * (px1 - px2) < 0) {
+                    const tmp = p.x; p.x = s.x; s.x = tmp;
+                } else if (px1 !== null && px2 === null && p.x < s.x) {
+                    // Если родители только у первого, а справа есть место — подстраиваем под поток
                 }
             });
+        }
 
-            let targetCenter = (mem.at(0).x + mem.at(-1).x + cardW) / 2;
-            if (cluster.size > 0) {
-                const arr = Array.from(cluster);
-                targetCenter = (Math.min(...arr.map(k => k.x)) + Math.max(...arr.map(k => k.x + cardW))) / 2;
-            }
-            const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
-            blocks.push({ mem: mem, width: width, targetCenter: targetCenter });
-        });
+        // Сверху вниз: сортируем блоки поколения по центру их родителей
+        for (let i = 1; i < sortedLevels.length; i++) {
+            const row = rows.get(sortedLevels.at(i));
+            const placed = new Set(), blocks = new Array();
 
-        blocks.sort((a, b) => a.targetCenter - b.targetCenter);
-        let minAllowedX = -Infinity;
-        blocks.forEach(b => {
-            let leftX = Math.round(b.targetCenter - b.width / 2);
-            if (leftX < minAllowedX) leftX = minAllowedX;
-            b.mem.forEach((m, idx) => {
-                m.x = leftX + idx * (cardW + spouseGap);
+            row.forEach(p => {
+                if (placed.has(p.id)) return;
+                placed.add(p.id);
+                const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
+                let mem = s ? (placed.add(s.id), new Array(p.x <= s.x ? p : s, p.x <= s.x ? s : p)) : new Array(p);
+
+                // Если у одного из супругов есть родители, разворачиваем его ближе к родителям
+                if (mem.length === 2) {
+                    const c0 = getParentCenterX(mem.at(0)), c1 = getParentCenterX(mem.at(1));
+                    const curCenter = (mem.at(0).x + mem.at(1).x + cardW) / 2;
+                    if (c0 !== null && c1 === null && c0 > curCenter) mem = new Array(mem.at(1), mem.at(0));
+                    if (c1 !== null && c0 === null && c1 < curCenter) mem = new Array(mem.at(1), mem.at(0));
+                }
+
+                let sumX = 0, cnt = 0;
+                mem.forEach(m => {
+                    const pc = getParentCenterX(m);
+                    if (pc !== null) { sumX += pc; cnt++; }
+                });
+                const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+                const fallbackCenter = (mem.at(0).x + mem.at(-1).x + cardW) / 2;
+                blocks.push({ mem: mem, width: width, targetCenter: cnt > 0 ? (sumX / cnt) : fallbackCenter });
             });
-            minAllowedX = leftX + b.width + gapX;
-        });
+
+            blocks.sort((a, b) => a.targetCenter - b.targetCenter);
+            let minAllowedX = -Infinity;
+            blocks.forEach(b => {
+                let leftX = Math.round(b.targetCenter - b.width / 2);
+                if (leftX < minAllowedX) leftX = minAllowedX;
+                b.mem.forEach((m, idx) => {
+                    m.x = leftX + idx * (cardW + spouseGap);
+                });
+                minAllowedX = leftX + b.width + gapX;
+            });
+        }
+
+        // Снизу вверх: центрируем родителей над их детьми
+        for (let i = sortedLevels.length - 2; i >= 0; i--) {
+            const row = rows.get(sortedLevels.at(i));
+            const placed = new Set(), blocks = new Array();
+
+            row.forEach(p => {
+                if (placed.has(p.id)) return;
+                placed.add(p.id);
+                const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
+                const mem = s ? (placed.add(s.id), new Array(p.x <= s.x ? p : s, p.x <= s.x ? s : p)) : new Array(p);
+                const ids = mem.map(m => m.id);
+                const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+
+                const cluster = new Set();
+                kids.forEach(k => {
+                    cluster.add(k);
+                    if (k.partner) {
+                        const ks = people.find(x => x.id === k.partner);
+                        if (ks && !ks.fid && !ks.mid) cluster.add(ks);
+                    }
+                });
+
+                let targetCenter = (mem.at(0).x + mem.at(-1).x + cardW) / 2;
+                if (cluster.size > 0) {
+                    const arr = Array.from(cluster);
+                    targetCenter = (Math.min(...arr.map(k => k.x)) + Math.max(...arr.map(k => k.x + cardW))) / 2;
+                }
+                const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+                blocks.push({ mem: mem, width: width, targetCenter: targetCenter });
+            });
+
+            blocks.sort((a, b) => a.targetCenter - b.targetCenter);
+            let minAllowedX = -Infinity;
+            blocks.forEach(b => {
+                let leftX = Math.round(b.targetCenter - b.width / 2);
+                if (leftX < minAllowedX) leftX = minAllowedX;
+                b.mem.forEach((m, idx) => {
+                    m.x = leftX + idx * (cardW + spouseGap);
+                });
+                minAllowedX = leftX + b.width + gapX;
+            });
+        }
     }
 
     // 4. Финальная защита от наложения карточек в каждом ряду
