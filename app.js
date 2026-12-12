@@ -561,6 +561,8 @@ function autoLayout(skipSave) {
     }
 
     render();
+    requestAnimationFrame(() => drawLines());
+    setTimeout(() => drawLines(), 370);
     centerView();
     if (!skipSave) saveData();
 }
