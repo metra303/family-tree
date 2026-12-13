@@ -879,6 +879,12 @@ function resolvePersonIdFromInput(inputId, excludeId) {
     return partial ? partial.id : null;
 }
 
+function closeSidebar() {
+    selectedId = null;
+    sidebar.classList.remove('open');
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+}
+
 function savePerson() {
     const p = people.find(item => item.id === selectedId);
     if (!p) return;
