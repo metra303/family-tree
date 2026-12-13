@@ -567,6 +567,18 @@ function autoLayout(skipSave) {
         }
     }
 
+    // Финальный проход сверху вниз: ставим каждого одиночного ребёнка строго по центру под его родителями
+    for (let i = 1; i < sortedLevels.length; i++) {
+        const row = rows.get(sortedLevels.at(i));
+        row.forEach(p => {
+            if (p.partner) return;
+            const pc = getParentCenterX(p);
+            if (pc !== null) {
+                p.x = Math.round(pc - cardW / 2);
+            }
+        });
+    }
+
     // Финальная защита от наложения карточек в каждом ряду
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
