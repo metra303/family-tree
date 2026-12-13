@@ -1312,8 +1312,9 @@ function extractBirthYear(p) {
 
 function makePersonKey(p) {
     const normName = (p.name || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+    if (!normName) return "";
     const year = extractBirthYear(p);
-    return normName && year ? (normName + "|" + year) : "";
+    return year ? (normName + "|" + year) : normName;
 }
 
 function applyActiveTrees() {
