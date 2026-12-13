@@ -679,3 +679,38 @@ body.tech-mode #sidebar {
         max-width: 110px;
     }
 }
+
+/* Адаптация шапки для планшетов и узких окон (769px – 1220px) */
+@media (min-width: 769px) and (max-width: 1220px) {
+    #toolbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        gap: 8px 12px;
+    }
+    #toolbar .left-side {
+        order: 1;
+    }
+    #toolbar .btn-group {
+        order: 2;
+        margin-left: auto;
+    }
+    .search-wrap {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+    #viewport,
+    #sidebar {
+        top: 104px;
+        height: calc(100vh - 104px);
+    }
+    body.tech-mode #toolbar {
+        top: 32px;
+    }
+    body.tech-mode #viewport,
+    body.tech-mode #sidebar {
+        top: 136px;
+        height: calc(100vh - 136px);
+    }
+}
