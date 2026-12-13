@@ -567,15 +567,25 @@ function autoLayout(skipSave) {
         }
     }
 
-    // Финальный проход: центрируем одиночных детей (если он единственный ребёнок у родителей)
-    for (let i = 1; i < sortedLevels.length; i++) {
+    // Центрируем единственных детей и подтягиваем верхние пары предков (НР4+5, НР6..9) строго по центру над потомками
+    for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
+        const placed = new Set();
         row.forEach(p => {
-            if (p.partner || (!p.fid && !p.mid)) return;
-            const siblings = people.filter(c => (p.fid && c.fid === p.fid) || (p.mid && c.mid === p.mid));
-            if (siblings.length === 1) {
-                const pc = getParentCenterX(p);
-                if (pc !== null) p.x = Math.round(pc - cardW / 2);
+            if (placed.has(p.id)) return;
+            placed.add(p.id);
+            const s = p.partner ? row.find(x => x.id === p.partner && !placed.has(x.id)) : null;
+            if (s) placed.add(s.id);
+            const mem = s ? (p.x <= s.x ? [p, s] : [s, p]) : [p];
+            const ids = mem.map(m => m.id);
+            const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+
+            // Если у пары ровно 1 ребёнок и у родителей нет своих предков — ставим родителей строго над этим ребёнком
+            if (kids.length === 1 && !mem.some(m => m.fid || m.mid)) {
+                const kidCenter = kids[0].x + cardW / 2;
+                const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
+                const leftX = Math.round(kidCenter - width / 2);
+                mem.forEach((m, idx) => { m.x = leftX + idx * (cardW + spouseGap); });
             }
         });
     }
