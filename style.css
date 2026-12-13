@@ -644,73 +644,153 @@ body.tech-mode #sidebar {
     }
 }
 
-/* Универсальное переключение подписи на кнопке «Скачать» */
-#btnExportOffline span:nth-of-type(2) {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    #btnExportOffline span:nth-of-type(1) {
-        display: none;
-    }
-    #btnExportOffline span:nth-of-type(2) {
-        display: inline;
-    }
-    #syncStatus {
-        width: auto;
-        max-width: 110px;
-    }
-}
-
-/* Универсальное переключение подписи на кнопке «Скачать» */
+/* Переключение короткой и полной подписи на кнопке «Скачать» */
 #btnExportOffline span:nth-of-type(2) {
     display: none !important;
 }
 
-@media (max-width: 768px) {
-    #btnExportOffline span:nth-of-type(1) {
-        display: none !important;
-    }
-    #btnExportOffline span:nth-of-type(2) {
-        display: inline !important;
-    }
-    #syncStatus {
-        width: auto;
-        max-width: 110px;
-    }
-}
-
-/* Адаптация шапки для планшетов и узких окон (769px – 1220px) */
-@media (min-width: 769px) and (max-width: 1220px) {
+/* 1. Планшеты и небольшие экраны (961px – 1360px): 2 ровные строки */
+@media (min-width: 961px) and (max-width: 1360px) {
     #toolbar {
         height: auto;
         flex-wrap: wrap;
         padding: 10px 16px;
         gap: 8px 12px;
     }
-    #toolbar .left-side {
-        order: 1;
-    }
-    #toolbar .btn-group {
-        order: 2;
-        margin-left: auto;
-    }
+    #toolbar .left-side { order: 1; }
+    #toolbar .btn-group { order: 2; margin-left: auto; }
     .search-wrap {
         order: 3;
         flex-basis: 100%;
         max-width: none;
     }
-    #viewport,
-    #sidebar {
+    #viewport, #sidebar {
         top: 104px;
         height: calc(100vh - 104px);
     }
-    body.tech-mode #toolbar {
-        top: 32px;
-    }
-    body.tech-mode #viewport,
-    body.tech-mode #sidebar {
+    body.tech-mode #toolbar { top: 32px; }
+    body.tech-mode #viewport, body.tech-mode #sidebar {
         top: 136px;
         height: calc(100vh - 136px);
+    }
+}
+
+/* 2. Узкие окна ПК и портретные планшеты (769px – 960px): без ступенек */
+@media (min-width: 769px) and (max-width: 960px) {
+    #btnExportOffline span:nth-of-type(1) { display: none !important; }
+    #btnExportOffline span:nth-of-type(2) { display: inline !important; }
+    #toolbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+    }
+    #toolbar .left-side { order: 1; gap: 8px; }
+    #toolbar .btn-group { order: 2; margin-left: auto; gap: 6px; }
+    #toolbar .btn-group button { padding: 6px 10px; font-size: 12px; }
+    .search-wrap {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+    #viewport, #sidebar {
+        top: 100px;
+        height: calc(100vh - 100px);
+    }
+    body.tech-mode #toolbar { top: 32px; }
+    body.tech-mode #viewport, body.tech-mode #sidebar {
+        top: 132px;
+        height: calc(100vh - 132px);
+    }
+}
+
+/* 3. Телефоны (до 768px): 3 компактные ровные строки */
+@media (max-width: 768px) {
+    #btnExportOffline span:nth-of-type(1) { display: none !important; }
+    #btnExportOffline span:nth-of-type(2) { display: inline !important; }
+    #toolbar {
+        height: auto;
+        padding: 10px 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    #toolbar .left-side { display: contents; }
+    #toolbar h1 {
+        order: 1;
+        font-size: 17px;
+        margin: 0;
+        white-space: nowrap;
+    }
+    #btnTrees {
+        order: 2;
+        margin-left: auto;
+        max-width: 52%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #modeBadge, #btnAddPerson, #btnAutoLayout, #btnToggleEdit {
+        display: none !important;
+    }
+    #syncStatus {
+        order: 3;
+        width: auto;
+        max-width: 115px;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #toolbar .btn-group {
+        order: 4;
+        width: auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        margin-left: auto;
+    }
+    #toolbar .btn-group button {
+        padding: 6px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    .search-wrap {
+        order: 5;
+        width: 100%;
+        max-width: none;
+        flex-basis: 100%;
+    }
+    #viewport {
+        top: 124px;
+        height: calc(100vh - 124px);
+    }
+    body.tech-mode #toolbar { top: 32px; }
+    body.tech-mode #viewport {
+        top: 156px;
+        height: calc(100vh - 156px);
+    }
+    #sidebar {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 62vh;
+        max-height: 62vh;
+        border-left: none;
+        border-top: 1px solid #cbd5e1;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+    }
+    #sidebar.open { transform: translateY(0); }
+    body.dark-theme #sidebar { border-top-color: #334155; }
+    .modal-box {
+        width: 92%;
+        max-width: 360px;
+        padding: 18px;
     }
 }
