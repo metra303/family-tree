@@ -357,67 +357,56 @@ function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
 
+    // 1. Считаем количество связей у каждого человека и выбираем опорный узел
+    function getDegree(p) {
+        let deg = 0;
+        if (p.fid) deg++;
+        if (p.mid) deg++;
+        if (p.partner) deg++;
+        deg += people.filter(c => c.fid === p.id || c.mid === p.id).length;
+        return deg;
+    }
+
     const levels = new Map();
-    function getLevelTop(p, visited) {
-        if (levels.has(p.id)) return levels.get(p.id);
-        if (visited.has(p.id)) return 0;
-        visited.add(p.id);
-        let lvl = 0;
-        const f = people.find(x => x.id === p.fid);
-        const m = people.find(x => x.id === p.mid);
-        if (f) lvl = Math.max(lvl, getLevelTop(f, visited) + 1);
-        if (m) lvl = Math.max(lvl, getLevelTop(m, visited) + 1);
-        levels.set(p.id, lvl);
-        return lvl;
-    }
-    people.forEach(p => getLevelTop(p, new Set()));
+    const sortedByDegree = [...people].sort((a, b) => getDegree(b) - getDegree(a));
 
-    // Многократный проход:
-    // 1) супруги всегда на одном уровне (максимальном из двоих)
-    // 2) дети всегда минимум на 1 уровень ниже своих родителей
-    for (let pass = 0; pass < 10; pass++) {
-        people.forEach(p => {
-            const s = p.partner && people.find(x => x.id === p.partner);
-            if (s) {
-                const maxL = Math.max(levels.get(p.id) || 0, levels.get(s.id) || 0);
-                levels.set(p.id, maxL);
-                levels.set(s.id, maxL);
-            }
-        });
-        people.forEach(p => {
-            const f = p.fid && people.find(x => x.id === p.fid);
-            const m = p.mid && people.find(x => x.id === p.mid);
-            let minL = levels.get(p.id) || 0;
-            if (f) minL = Math.max(minL, (levels.get(f.id) || 0) + 1);
-            if (m) minL = Math.max(minL, (levels.get(m.id) || 0) + 1);
-            levels.set(p.id, minL);
-        });
-    }
+    // Обход в ширину (BFS) от самого связанного человека:
+    // родитель = уровень - 1, ребёнок = уровень + 1, супруг = тот же уровень
+    sortedByDegree.forEach(startNode => {
+        if (levels.has(startNode.id)) return;
+        levels.set(startNode.id, 0);
+        const queue = [startNode];
 
-    // Подтягиваем родителей без предков (АБВ, Пётр+Настя) ровно на 1 уровень выше их детей,
-    // но не ниже 0-го уровня, чтобы они встали на 2-ю строчку рядом с Новым родственником 4 и 5
-    for (let pass = 0; pass < 4; pass++) {
-        people.forEach(p => {
-            if (!p.fid && !p.mid) {
-                const s = p.partner && people.find(x => x.id === p.partner);
-                if (!s || (!s.fid && !s.mid)) {
-                    const kids = people.filter(c => c.fid === p.id || c.mid === p.id || (s && (c.fid === s.id || c.mid === s.id)));
-                    if (kids.length > 0) {
-                        const targetParentLvl = Math.min(...kids.map(k => levels.get(k.id) || 0)) - 1;
-                        if (targetParentLvl > (levels.get(p.id) || 0)) {
-                            levels.set(p.id, targetParentLvl);
-                            if (s) levels.set(s.id, targetParentLvl);
-                        }
-                    }
+        while (queue.length > 0) {
+            const curr = queue.shift();
+            const curLvl = levels.get(curr.id);
+
+            const neighbors = [
+                { id: curr.fid, delta: -1 },
+                { id: curr.mid, delta: -1 },
+                { id: curr.partner, delta: 0 }
+            ];
+
+            people.forEach(c => {
+                if (c.fid === curr.id || c.mid === curr.id) {
+                    neighbors.push({ id: c.id, delta: 1 });
                 }
-            }
-        });
-    }
+            });
 
-    const uniqueLvls = Array.from(new Set(levels.values())).sort((a, b) => a - b);
-    const lvlMap = new Map();
-    uniqueLvls.forEach((val, idx) => lvlMap.set(val, idx));
-    people.forEach(p => levels.set(p.id, lvlMap.get(levels.get(p.id)) || 0));
+            neighbors.forEach(n => {
+                if (!n.id) return;
+                const target = people.find(x => x.id === n.id);
+                if (target && !levels.has(target.id)) {
+                    levels.set(target.id, curLvl + n.delta);
+                    queue.push(target);
+                }
+            });
+        }
+    });
+
+    // Нормализуем уровни, чтобы самый верхний ряд начинался с 0
+    const minLvl = Math.min(...Array.from(levels.values()));
+    people.forEach(p => levels.set(p.id, (levels.get(p.id) || 0) - minLvl));
 
     const rows = new Map();
     people.forEach(p => {
@@ -429,6 +418,7 @@ function autoLayout(skipSave) {
     const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
+    // 2. Первичная расстановка рядов сверху вниз
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
@@ -479,6 +469,7 @@ function autoLayout(skipSave) {
     }
 
     for (let iter = 0; iter < 4; iter++) {
+        // Разворот супругов, если их родительские ветки сверху стоят в обратном порядке
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             row.forEach(p => {
@@ -492,6 +483,7 @@ function autoLayout(skipSave) {
             });
         }
 
+        // Сверху вниз: сортируем блоки по центру их родителей
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -531,6 +523,7 @@ function autoLayout(skipSave) {
             });
         }
 
+        // Снизу вверх: центрируем родителей над их детьми
         for (let i = sortedLevels.length - 2; i >= 0; i--) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -574,6 +567,7 @@ function autoLayout(skipSave) {
         }
     }
 
+    // Финальная защита от наложения карточек в каждом ряду
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         row.sort((a, b) => a.x - b.x);
