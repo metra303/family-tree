@@ -83,6 +83,22 @@
           "partner": 1796547896798,
           "x": 963,
           "y": 300
+        },
+        {
+          "id": 1797141515436,
+          "name": "АБВ ГДЕ Сергеевич",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1156,
+          "y": 539
         }
       ]
     },
@@ -217,22 +233,6 @@
           "partner": 1797140282931,
           "x": 3211,
           "y": 300
-        },
-        {
-          "id": 1797141510118,
-          "name": "АБВ ГДЕ Сергеевич",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1156,
-          "y": 539
         }
       ]
     },
