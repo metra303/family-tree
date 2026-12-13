@@ -931,3 +931,8 @@ body.dark-theme .color-row {
     border-color: #334155;
     color: #f1f5f9;
 }
+
+/* Приоритет окна выбора цветов поверх окна настроек */
+#treeColorsOverlay {
+    z-index: 350 !important;
+}
