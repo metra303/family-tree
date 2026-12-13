@@ -644,19 +644,16 @@ body.tech-mode #sidebar {
     }
 }
 
-/* Переключение короткой и полной подписи на кнопке «Скачать» */
-.btn-mobile {
+/* Универсальное переключение подписи на кнопке «Скачать» */
+#btnExportOffline span:nth-of-type(2) {
     display: none;
-}
-.btn-desktop {
-    display: inline;
 }
 
 @media (max-width: 768px) {
-    .btn-desktop {
+    #btnExportOffline span:nth-of-type(1) {
         display: none;
     }
-    .btn-mobile {
+    #btnExportOffline span:nth-of-type(2) {
         display: inline;
     }
     #syncStatus {
