@@ -1464,7 +1464,6 @@ function saveTreeColorsConfig(cfg) {
 }
 
 function openTreeColorsModal() {
-    closeSettings();
     renderTreeColorsList();
     document.getElementById("treeColorsOverlay").classList.remove("hidden");
 }
