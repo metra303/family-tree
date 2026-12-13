@@ -67,9 +67,21 @@
             </label>
         </div>
         <div class="field"><label>Пол</label><select id="inpGender"><option value="male">Мужской</option><option value="female">Женский</option></select></div>
-        <div class="field"><label>Отец</label><select id="inpFather"></select></div>
-        <div class="field"><label>Мать</label><select id="inpMother"></select></div>
-        <div class="field"><label>Супруг / Супруга</label><select id="inpPartner"></select></div>
+        <div class="field">
+            <label>Отец</label>
+            <input type="text" id="inpFather" list="listFather" placeholder="— Не указано (начните вводить ФИО) —" autocomplete="off">
+            <datalist id="listFather"></datalist>
+        </div>
+        <div class="field">
+            <label>Мать</label>
+            <input type="text" id="inpMother" list="listMother" placeholder="— Не указано (начните вводить ФИО) —" autocomplete="off">
+            <datalist id="listMother"></datalist>
+        </div>
+        <div class="field">
+            <label>Супруг(а)</label>
+            <input type="text" id="inpPartner" list="listPartner" placeholder="— Не указано (начните вводить ФИО) —" autocomplete="off">
+            <datalist id="listPartner"></datalist>
+        </div>
         <div class="field" id="personTreesField">
             <label>Принадлежность к родословным</label>
             <div id="inpPersonTrees" style="display:flex; flex-direction:column; gap:6px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; max-height:140px; overflow-y:auto;"></div>
