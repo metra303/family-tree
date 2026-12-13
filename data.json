@@ -196,10 +196,26 @@
           "dates": "",
           "bio": "",
           "photo": "",
+          "fid": 1796548442676,
+          "mid": null,
+          "partner": 1797140691245,
+          "x": 1244,
+          "y": 500
+        },
+        {
+          "id": 1797140691245,
+          "name": "Новый родственник 3",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
           "fid": null,
           "mid": null,
-          "partner": null,
-          "x": 1244,
+          "partner": 1797140282931,
+          "x": 1897,
           "y": 500
         }
       ]
@@ -218,7 +234,7 @@
           "dates": "",
           "bio": "",
           "photo": "",
-          "fid": null,
+          "fid": 1797140688509,
           "mid": null,
           "partner": 1797078500327,
           "x": 1236,
@@ -334,6 +350,22 @@
           "mid": null,
           "partner": 1797078592966,
           "x": 1889,
+          "y": 100
+        },
+        {
+          "id": 1797140688509,
+          "name": "Иванов Пётр Андреевич",
+          "gender": "male",
+          "birthDate": "1928",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1928 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 982,
           "y": 100
         }
       ]
