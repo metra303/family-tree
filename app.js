@@ -844,28 +844,33 @@ function savePerson() {
             return found;
         };
 
+        const findOnly = (tree, mergedPerson) => {
+            if (!mergedPerson) return null;
+            const k = makePersonKey(mergedPerson);
+            return tree.people.find(x => (k && makePersonKey(x) === k) || x.name === mergedPerson.name) || null;
+        };
+
         const fObj = newFid ? people.find(x => x.id === newFid) : null;
         const mObj = newMid ? people.find(x => x.id === newMid) : null;
         const sObj = newPartnerId ? people.find(x => x.id === newPartnerId) : null;
 
         allTrees.forEach(t => {
             if (!activeTreeIds.includes(t.id)) return;
-            const k = makePersonKey(p);
-            const hasP = t.people.some(x => (k && makePersonKey(x) === k) || x.name === p.name);
-            if (!hasP) return;
+            const origP = findOnly(t, p);
+            if (!origP) return;
 
-            const origP = findOrClone(t, p);
             Object.assign(origP, {
                 name: p.name, gender: p.gender, birthDate: p.birthDate,
                 deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
                 bio: p.bio, photo: p.photo
             });
-            const origF = fObj ? findOrClone(t, fObj) : null;
-            const origM = mObj ? findOrClone(t, mObj) : null;
+
+            const origF = findOnly(t, fObj);
+            const origM = findOnly(t, mObj);
             const origS = sObj ? findOrClone(t, sObj) : null;
 
-            origP.fid = origF ? origF.id : null;
-            origP.mid = origM ? origM.id : null;
+            if (origF) origP.fid = origF.id;
+            if (origM) origP.mid = origM.id;
             origP.partner = origS ? origS.id : null;
             if (origS) origS.partner = origP.id;
         });
