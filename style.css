@@ -643,3 +643,24 @@ body.tech-mode #sidebar {
         padding: 18px;
     }
 }
+
+/* Переключение короткой и полной подписи на кнопке «Скачать» */
+.btn-mobile {
+    display: none;
+}
+.btn-desktop {
+    display: inline;
+}
+
+@media (max-width: 768px) {
+    .btn-desktop {
+        display: none;
+    }
+    .btn-mobile {
+        display: inline;
+    }
+    #syncStatus {
+        width: auto;
+        max-width: 110px;
+    }
+}
