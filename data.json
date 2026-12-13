@@ -234,7 +234,7 @@
           "dates": "",
           "bio": "",
           "photo": "",
-          "fid": 1797140688509,
+          "fid": null,
           "mid": 1797140692489,
           "partner": 1797078500327,
           "x": 2309,
@@ -353,22 +353,6 @@
           "y": 100
         },
         {
-          "id": 1797140688509,
-          "name": "Иванов Пётр Андреевич",
-          "gender": "male",
-          "birthDate": "1928",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1928 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": 1797140692489,
-          "x": 2452,
-          "y": 300
-        },
-        {
           "id": 1797140692489,
           "name": "Иванова Настя Петровна",
           "gender": "female",
@@ -380,7 +364,7 @@
           "photo": "",
           "fid": null,
           "mid": null,
-          "partner": 1797140688509,
+          "partner": null,
           "x": 2722,
           "y": 300
         }
