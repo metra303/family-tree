@@ -567,14 +567,15 @@ function autoLayout(skipSave) {
         }
     }
 
-    // Финальный проход сверху вниз: ставим каждого одиночного ребёнка строго по центру под его родителями
+    // Финальный проход: центрируем одиночных детей (если он единственный ребёнок у родителей)
     for (let i = 1; i < sortedLevels.length; i++) {
         const row = rows.get(sortedLevels.at(i));
         row.forEach(p => {
-            if (p.partner) return;
-            const pc = getParentCenterX(p);
-            if (pc !== null) {
-                p.x = Math.round(pc - cardW / 2);
+            if (p.partner || (!p.fid && !p.mid)) return;
+            const siblings = people.filter(c => (p.fid && c.fid === p.fid) || (p.mid && c.mid === p.mid));
+            if (siblings.length === 1) {
+                const pc = getParentCenterX(p);
+                if (pc !== null) p.x = Math.round(pc - cardW / 2);
             }
         });
     }
