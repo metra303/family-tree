@@ -845,31 +845,47 @@ function openSidebar(id) {
     sidebar.classList.add('open');
 }
 
-function fillSelect(selectId, currentVal, excludeId) {
-    const sel = document.getElementById(selectId);
-    sel.innerHTML = '<option value="">— Не указано —</option>';
-    people.forEach(item => {
-        if (item.id === excludeId) return;
-        const opt = document.createElement('option');
-        opt.value = item.id;
-        opt.textContent = item.name || 'Без имени';
-        if (item.id === currentVal) opt.selected = true;
-        sel.appendChild(opt);
-    });
+function fillSelect(inputId, currentVal, excludeId) {
+    const inp = document.getElementById(inputId);
+    const listId = inputId.replace('inp', 'list');
+    const dl = document.getElementById(listId);
+    if (!inp) return;
+
+    const currentPerson = currentVal ? people.find(x => x.id === currentVal) : null;
+    inp.value = currentPerson ? (currentPerson.name || '') : '';
+
+    if (dl) {
+        dl.innerHTML = '';
+        people.forEach(item => {
+            if (item.id === excludeId) return;
+            const opt = document.createElement('option');
+            opt.value = item.name || 'Без имени';
+            dl.appendChild(opt);
+        });
+    }
 }
-function closeSidebar() {
-    selectedId = null;
-    sidebar.classList.remove('open');
-    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+
+function resolvePersonIdFromInput(inputId, excludeId) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return null;
+    const raw = inp.value.trim();
+    if (!raw || raw.startsWith('—')) return null;
+
+    const norm = raw.toLowerCase().replace(/ё/g, 'е');
+    const exact = people.find(x => x.id !== excludeId && (x.name || '').trim().toLowerCase().replace(/ё/g, 'е') === norm);
+    if (exact) return exact.id;
+
+    const partial = people.find(x => x.id !== excludeId && (x.name || '').toLowerCase().replace(/ё/g, 'е').includes(norm));
+    return partial ? partial.id : null;
 }
 
 function savePerson() {
     const p = people.find(item => item.id === selectedId);
     if (!p) return;
     const oldPartnerId = p.partner;
-    const newPartnerId = Number(document.getElementById('inpPartner').value) || null;
-    const newFid = Number(document.getElementById('inpFather').value) || null;
-    const newMid = Number(document.getElementById('inpMother').value) || null;
+    const newPartnerId = resolvePersonIdFromInput('inpPartner', p.id);
+    const newFid = resolvePersonIdFromInput('inpFather', p.id);
+    const newMid = resolvePersonIdFromInput('inpMother', p.id);
 
     p.name = document.getElementById('inpName').value.trim() || 'Без имени';
     p.birthDate = document.getElementById('inpBirth').value.trim();
@@ -1469,6 +1485,7 @@ function applyActiveTrees() {
     closeSidebar();
     autoLayout(true);
 }
+
 function highlightConnections(personId) {
     const p = people.find(x => x.id === personId);
     if (!p) return;
@@ -1490,7 +1507,9 @@ function highlightConnections(personId) {
     linesSvg.querySelectorAll('path').forEach(path => {
         const relAttr = path.dataset.related || "";
         const ids = relAttr.split(",").map(Number);
-        path.classList.toggle('highlighted', ids.includes(p.id));
+        const isDirect = ids.includes(p.id);
+        const isParentsSpouseLine = Boolean(p.fid && p.mid && ids.length === 2 && ids.includes(p.fid) && ids.includes(p.mid));
+        path.classList.toggle('highlighted', isDirect || isParentsSpouseLine);
     });
 }
 
