@@ -352,3 +352,59 @@ body.tech-mode #sidebar {
     top: 92px !important;
     height: calc(100vh - 92px) !important;
 }
+
+@media (max-width: 768px) {
+    #toolbar {
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        height: auto !important;
+    }
+    #toolbar .left-side {
+        display: contents;
+    }
+    #toolbar h1 {
+        order: 1;
+        margin: 0;
+        font-size: 18px;
+    }
+    #btnTrees {
+        order: 2;
+        margin-left: auto;
+    }
+    #syncStatus {
+        order: 3;
+        font-size: 12px;
+    }
+    #toolbar .btn-group {
+        order: 4;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+    }
+    #toolbar .btn-group button {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+    #toolbar .search-wrap {
+        order: 5;
+        width: 100%;
+        max-width: none;
+    }
+    #viewport,
+    #sidebar {
+        top: 126px !important;
+        height: calc(100vh - 126px) !important;
+    }
+    body.tech-mode #toolbar {
+        top: 32px !important;
+    }
+    body.tech-mode #viewport,
+    body.tech-mode #sidebar {
+        top: 158px !important;
+        height: calc(100vh - 158px) !important;
+    }
+}
