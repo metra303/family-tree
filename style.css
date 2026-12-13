@@ -333,7 +333,7 @@ body.dark-theme #inpPersonTrees {
     color: #1e293b;
     font-size: 13px;
     font-weight: 600;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     z-index: 2000;
@@ -341,14 +341,14 @@ body.dark-theme #inpPersonTrees {
     text-align: center;
     box-shadow: 0 1px 4px rgba(0,0,0,0.15);
 }
-#toolbar {
+body.tech-mode #techBanner {
+    display: flex;
+}
+body.tech-mode #toolbar {
     top: 32px !important;
 }
-#viewport {
-    top: 92px !important;
-    height: calc(100vh - 92px) !important;
-}
-#sidebar {
+body.tech-mode #viewport,
+body.tech-mode #sidebar {
     top: 92px !important;
     height: calc(100vh - 92px) !important;
 }

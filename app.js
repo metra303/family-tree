@@ -1,9 +1,12 @@
 const GITHUB_OWNER = "metra303";
 const GITHUB_REPO = "family-tree";
 const DATA_PATH = "data.json";
-const TOKEN_BASE64 = "NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0p1QlpDWldLTzlhS0pDNFRwOW5fbVBGRXpPUmYwWTVJMFFWT0hESkIxMV90YXBfYnVodGln";
-const GITHUB_TOKEN = atob(TOKEN_BASE64).split("").reverse().join("");
+const TOKEN_BASE64 = "____NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0p1QlpDWldLTzlhS0pDNFRwOW5fbVBGRXpPUmYwWTVJMFFWT0hESkIxMV90YXBfYnVodGln____";
+let GITHUB_TOKEN = "";
+try { GITHUB_TOKEN = atob(TOKEN_BASE64.trim()).split("").reverse().join(""); } catch (e) {}
 const ADMIN_PASSWORD = "123";
+const TECH_WORKS = false; // Поставь true, чтобы включить плашку тех. работ, или false — чтобы выключить
+document.body.classList.toggle("tech-mode", TECH_WORKS);
 
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
 const GH_API = "https://api." + "github.com" + "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + DATA_PATH;
@@ -14,6 +17,7 @@ let people = new Array();
 let allTrees = new Array();
 let activeTreeIds = new Array();
 let currentFileSha = null;
+let localFileHandle = null;
 let fileSha = null;
 let selectedId = null;
 let isEditMode = false;
@@ -196,6 +200,28 @@ async function loadData() {
 }
 
 async function saveData() {
+    const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+
+    if (isLocal && window.showSaveFilePicker) {
+        statusEl.textContent = "Локальное сохранение...";
+        try {
+            if (!localFileHandle) {
+                localFileHandle = await window.showSaveFilePicker({
+                    suggestedName: "data.json",
+                    types: [{ description: "JSON файл", accept: { "application/json": [".json"] } }]
+                });
+            }
+            const writable = await localFileHandle.createWritable();
+            await writable.write(JSON.stringify({ trees: allTrees }, null, 2));
+            await writable.close();
+            statusEl.textContent = "Сохранено локально";
+        } catch (e) {
+            console.error(e);
+            statusEl.textContent = "Отмена или ошибка записи";
+        }
+        return;
+    }
+
     statusEl.textContent = "Сохранение...";
     try {
         let latestSha = currentFileSha || null;
@@ -357,7 +383,6 @@ function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
 
-    // 1. Считаем количество связей у каждого человека и выбираем опорный узел
     function getDegree(p) {
         let deg = 0;
         if (p.fid) deg++;
@@ -370,8 +395,6 @@ function autoLayout(skipSave) {
     const levels = new Map();
     const sortedByDegree = [...people].sort((a, b) => getDegree(b) - getDegree(a));
 
-    // Обход в ширину (BFS) от самого связанного человека:
-    // родитель = уровень - 1, ребёнок = уровень + 1, супруг = тот же уровень
     sortedByDegree.forEach(startNode => {
         if (levels.has(startNode.id)) return;
         levels.set(startNode.id, 0);
@@ -404,7 +427,6 @@ function autoLayout(skipSave) {
         }
     });
 
-    // Нормализуем уровни, чтобы самый верхний ряд начинался с 0
     const minLvl = Math.min(...Array.from(levels.values()));
     people.forEach(p => levels.set(p.id, (levels.get(p.id) || 0) - minLvl));
 
@@ -418,7 +440,6 @@ function autoLayout(skipSave) {
     const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
-    // 2. Первичная расстановка рядов сверху вниз
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         const placed = new Set();
@@ -469,7 +490,6 @@ function autoLayout(skipSave) {
     }
 
     for (let iter = 0; iter < 4; iter++) {
-        // Разворот супругов, если их родительские ветки сверху стоят в обратном порядке
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             row.forEach(p => {
@@ -483,7 +503,6 @@ function autoLayout(skipSave) {
             });
         }
 
-        // Сверху вниз: сортируем блоки по центру их родителей
         for (let i = 1; i < sortedLevels.length; i++) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -523,7 +542,6 @@ function autoLayout(skipSave) {
             });
         }
 
-        // Снизу вверх: центрируем родителей над их детьми
         for (let i = sortedLevels.length - 2; i >= 0; i--) {
             const row = rows.get(sortedLevels.at(i));
             const placed = new Set(), blocks = new Array();
@@ -566,11 +584,13 @@ function autoLayout(skipSave) {
             });
         }
     }
-
-    // Центрируем единственных детей и подтягиваем верхние пары предков (НР4+5, НР6..9) строго по центру над потомками
+    // Центрируем пары над единственным ребёнком (включая НР4+5 и НР6..9), синхронно сдвигая нижнюю ветку
     for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
+        row.sort((a, b) => a.x - b.x);
         const placed = new Set();
+        let minRightBoundary = -Infinity;
+
         row.forEach(p => {
             if (placed.has(p.id)) return;
             placed.add(p.id);
@@ -579,13 +599,50 @@ function autoLayout(skipSave) {
             const mem = s ? (p.x <= s.x ? [p, s] : [s, p]) : [p];
             const ids = mem.map(m => m.id);
             const kids = people.filter(c => ids.includes(c.fid) || ids.includes(c.mid));
+            const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
 
-            // Если у пары ровно 1 ребёнок и у родителей нет своих предков — ставим родителей строго над этим ребёнком
-            if (kids.length === 1 && !mem.some(m => m.fid || m.mid)) {
-                const kidCenter = kids[0].x + cardW / 2;
-                const width = mem.length === 2 ? (cardW * 2 + spouseGap) : cardW;
-                const leftX = Math.round(kidCenter - width / 2);
+            if (kids.length === 1) {
+                const kid = kids[0];
+                let leftX = Math.round(kid.x + cardW / 2 - width / 2);
+                if (leftX < minRightBoundary) {
+                    const extraShift = minRightBoundary - leftX;
+                    leftX = minRightBoundary;
+                    const kidRow = rows.get(sortedLevels.at(i + 1));
+                    if (kidRow) {
+                        kidRow.forEach(kr => {
+                            if (kr.x >= kid.x) kr.x += extraShift;
+                        });
+                    }
+                }
                 mem.forEach((m, idx) => { m.x = leftX + idx * (cardW + spouseGap); });
+                minRightBoundary = leftX + width + gapX;
+            } else {
+                const curLeft = mem.at(0).x;
+                if (curLeft < minRightBoundary) {
+                    const shift = minRightBoundary - curLeft;
+                    mem.forEach(m => { m.x += shift; });
+                }
+                minRightBoundary = mem.at(-1).x + cardW + gapX;
+            }
+        });
+    }
+
+    // Финальная доводка сверху вниз для единственных детей (чтобы НР3 встал строго под центром НР4+5)
+    for (let i = 1; i < sortedLevels.length; i++) {
+        const row = rows.get(sortedLevels.at(i));
+        row.sort((a, b) => a.x - b.x);
+        row.forEach(p => {
+            if (!p.fid && !p.mid) return;
+            const siblings = people.filter(c => (p.fid && c.fid === p.fid) || (p.mid && c.mid === p.mid));
+            if (siblings.length === 1) {
+                const pc = getParentCenterX(p);
+                if (pc !== null) {
+                    const targetX = Math.round(pc - cardW / 2);
+                    const dx = targetX - p.x;
+                    if (dx > 0) {
+                        row.forEach(r => { if (r.x >= p.x) r.x += dx; });
+                    }
+                }
             }
         });
     }
