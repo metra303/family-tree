@@ -235,7 +235,7 @@
           "bio": "",
           "photo": "",
           "fid": null,
-          "mid": 1797140692489,
+          "mid": null,
           "partner": 1797078500327,
           "x": 2309,
           "y": 500
@@ -351,22 +351,6 @@
           "partner": 1797078592966,
           "x": 2580,
           "y": 100
-        },
-        {
-          "id": 1797140692489,
-          "name": "Иванова Настя Петровна",
-          "gender": "female",
-          "birthDate": "1930",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1930 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 2722,
-          "y": 300
         }
       ]
     }
