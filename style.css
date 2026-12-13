@@ -820,3 +820,59 @@ body.dark-theme .modal-box input[type="text"] {
 body.dark-theme .modal-box input:focus {
     border-color: #3b82f6;
 }
+
+/* Квадратные фото со скруглёнными углами в компактном режиме */
+.card-avatar {
+    border-radius: 8px !important;
+}
+
+/* Крупный портретный вариант карточек (фото во всю ширину без отступов) */
+body.large-cards .card {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+}
+body.large-cards .card-avatar {
+    width: 100%;
+    height: 205px;
+    border-radius: 0 !important;
+    border: none;
+    display: block;
+}
+body.large-cards .card-info {
+    width: 100%;
+    padding: 10px 12px 12px;
+}
+body.large-cards .card-name {
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+body.large-cards .card-dates {
+    font-size: 12px;
+}
+
+/* Скрытие фото, если его нет или показ фото выключен в настройках */
+.card.no-photo .card-avatar,
+body.hide-photos .card-avatar {
+    display: none !important;
+}
+
+body.large-cards .card.no-photo .card-info,
+body.large-cards.hide-photos .card .card-info {
+    padding: 14px 12px;
+}
+
+/* Скрытие цветной полоски пола с сохранением полной обводки при наведении и выделении */
+body.hide-gender-stripe .card {
+    border-top-width: 2px;
+    border-top-color: transparent;
+}
+body.hide-gender-stripe .card.selected {
+    border-top-color: #2563eb;
+}
+body.hide-gender-stripe #canvas.has-hover .card.highlighted {
+    border-top-color: #f59e0b;
+}

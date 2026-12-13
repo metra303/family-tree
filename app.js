@@ -437,7 +437,8 @@ function autoLayout(skipSave) {
         rows.get(l).push(p);
     });
 
-    const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = 200;
+    const isLarge = document.body.classList.contains("large-cards");
+    const centerX = 1200, startY = 100, cardW = 220, gapX = 50, spouseGap = 35, gapY = isLarge ? 330 : 200;
     const sortedLevels = Array.from(rows.keys()).sort((a, b) => a - b);
 
     sortedLevels.forEach(lvl => {
@@ -476,10 +477,21 @@ function autoLayout(skipSave) {
         blocks.forEach(b => {
             b.mem.forEach((m, i) => {
                 m.x = curX + i * (cardW + spouseGap);
-                m.y = startY + lvl * gapY;
+                m.y = startY;
             });
             curX += b.width + gapX;
         });
+    });
+
+    // Выставляем Y для каждого ряда: большой шаг только если в ряду реально есть карточки с фото
+    const isLargeMode = document.body.classList.contains("large-cards");
+    const isPhotosHidden = document.body.classList.contains("hide-photos");
+    let currentRowY = startY;
+    sortedLevels.forEach(lvl => {
+        const row = rows.get(lvl);
+        const rowHasPhotos = isLargeMode && !isPhotosHidden && row.some(p => Boolean(p.photo && p.photo.trim()));
+        row.forEach(p => { p.y = currentRowY; });
+        currentRowY += rowHasPhotos ? 330 : 185;
     });
     function getParentCenterX(p) {
         const f = people.find(x => x.id === p.fid);
@@ -673,13 +685,15 @@ function autoLayout(skipSave) {
 function render() {
     cardsContainer.innerHTML = '';
     people.forEach(p => {
+        const hasPhoto = Boolean(p.photo && p.photo.trim());
         const el = document.createElement('div');
-        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '');
+        el.className = 'card' + (p.gender === 'female' ? ' female' : '') + (p.id === selectedId ? ' selected' : '') + (!hasPhoto ? ' no-photo' : '');
         el.style.transition = 'none';
         el.style.left = Math.round(p.x) + 'px';
         el.style.top = Math.round(p.y) + 'px';
         el.dataset.id = p.id;
-        el.innerHTML = '<img class="card-avatar" src="' + (p.photo || DEFAULT_AVATAR) + '" alt=""><div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
+        const imgHtml = hasPhoto ? '<img class="card-avatar" src="' + p.photo + '" alt="">' : '';
+        el.innerHTML = imgHtml + '<div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
 
         el.addEventListener('mousedown', (e) => {
             e.stopPropagation();
@@ -1326,10 +1340,109 @@ function changeTheme(mode) {
     applyTheme(mode);
 }
 
+function recalcRowsVerticalLayout() {
+    if (!Array.isArray(people) || !people.length) return;
+    const isLargeMode = document.body.classList.contains("large-cards");
+    const isPhotosHidden = document.body.classList.contains("hide-photos");
+
+    // Группируем карточки по текущим горизонтальным рядам (с допуском 30px)
+    const sortedByY = [...people].sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0));
+    const rowGroups = new Array();
+    sortedByY.forEach(p => {
+        const py = Number(p.y) || 0;
+        const lastGroup = rowGroups.at(-1);
+        if (lastGroup && Math.abs(py - lastGroup.baseY) <= 40) {
+            lastGroup.items.push(p);
+        } else {
+            rowGroups.push({ baseY: py, items: new Array(p) });
+        }
+    });
+
+    let curY = rowGroups.at(0).baseY;
+    rowGroups.forEach(g => {
+        const rowHasPhotos = isLargeMode && !isPhotosHidden && g.items.some(p => Boolean(p.photo && p.photo.trim()));
+        g.items.forEach(p => { p.y = Math.round(curY); });
+        curY += rowHasPhotos ? 330 : 185;
+    });
+
+    if (typeof render === "function") {
+        render();
+        if (typeof centerView === "function") centerView();
+    }
+}
+
+function applyCardStyle(styleMode) {
+    document.body.classList.toggle("large-cards", styleMode === "large");
+    recalcRowsVerticalLayout();
+}
+
+function applyShowPhotos(show) {
+    document.body.classList.toggle("hide-photos", !show);
+    recalcRowsVerticalLayout();
+}
+
+function changeCardStyle(styleMode) {
+    try { localStorage.setItem("familyTreeCardStyle", styleMode); } catch (e) {}
+    applyCardStyle(styleMode);
+}
+
+(function initCardStyle() {
+    let savedStyle = "compact";
+    try { savedStyle = localStorage.getItem("familyTreeCardStyle") || "compact"; } catch (e) {}
+    applyCardStyle(savedStyle);
+})();
+
+function getVerticalStep() {
+    const isLarge = document.body.classList.contains("large-cards");
+    const isHidden = document.body.classList.contains("hide-photos");
+    return (isLarge && !isHidden) ? 330 : 200;
+}
+
+function changeShowPhotos(show) {
+    try { localStorage.setItem("familyTreeShowPhotos", show ? "1" : "0"); } catch (e) {}
+    applyShowPhotos(show);
+}
+
+(function initShowPhotos() {
+    let show = true;
+    try {
+        const raw = localStorage.getItem("familyTreeShowPhotos");
+        if (raw !== null) show = raw === "1";
+    } catch (e) {}
+    applyShowPhotos(show);
+})();
+
+function applyShowGenderStripe(show) {
+    document.body.classList.toggle("hide-gender-stripe", !show);
+}
+
+function changeShowGenderStripe(show) {
+    try { localStorage.setItem("familyTreeShowGenderStripe", show ? "1" : "0"); } catch (e) {}
+    applyShowGenderStripe(show);
+}
+
+(function initShowGenderStripe() {
+    let show = true;
+    try {
+        const raw = localStorage.getItem("familyTreeShowGenderStripe");
+        if (raw !== null) show = raw === "1";
+    } catch (e) {}
+    applyShowGenderStripe(show);
+})();
+
 function openSettings() {
     const saved = localStorage.getItem("familyTreeTheme") || "system";
     const sel = document.getElementById("themeSelect");
     if (sel) sel.value = saved;
+    const savedCardStyle = localStorage.getItem("familyTreeCardStyle") || "compact";
+    const cardSel = document.getElementById("cardStyleSelect");
+    if (cardSel) cardSel.value = savedCardStyle;
+    const showPhotos = (localStorage.getItem("familyTreeShowPhotos") ?? "1") === "1";
+    const photoCheck = document.getElementById("showPhotosCheck");
+    if (photoCheck) photoCheck.checked = showPhotos;
+    const showStripe = (localStorage.getItem("familyTreeShowGenderStripe") ?? "1") === "1";
+    const stripeCheck = document.getElementById("showGenderStripeCheck");
+    if (stripeCheck) stripeCheck.checked = showStripe;
     document.getElementById("settingsOverlay").classList.remove("hidden");
 }
 

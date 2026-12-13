@@ -128,6 +128,25 @@
                 <option value="dark">Тёмная</option>
             </select>
         </div>
+	<div class="field">
+	    <label>Вид карточек</label>
+	    <select id="cardStyleSelect" onchange="changeCardStyle(this.value)">
+    	        <option value="compact">Компактный (мини-фото слева)</option>
+    	    	<option value="large">Крупный (большое фото сверху)</option>
+   	    </select>
+	</div>
+        <div class="field">
+	    <label class="checkbox-row">
+	        <input type="checkbox" id="showPhotosCheck" checked onchange="changeShowPhotos(this.checked)">
+	        Показывать фотографии в карточках
+	    </label>
+	</div>
+	<div class="field">
+	    <label class="checkbox-row">
+	        <input type="checkbox" id="showGenderStripeCheck" checked onchange="changeShowGenderStripe(this.checked)">
+	        Показывать цветную полоску пола
+	    </label>
+	</div>
         <div style="display:flex; justify-content:flex-end; margin-top:16px;">
             <button onclick="closeSettings()">Готово</button>
         </div>
