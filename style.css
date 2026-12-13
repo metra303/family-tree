@@ -358,8 +358,8 @@ body.tech-mode #sidebar {
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: 10px 12px;
+        gap: 6px;
+        padding: 8px 10px;
         height: auto !important;
     }
     #toolbar .left-side {
@@ -368,43 +368,61 @@ body.tech-mode #sidebar {
     #toolbar h1 {
         order: 1;
         margin: 0;
-        font-size: 18px;
+        font-size: 17px;
+        white-space: nowrap;
     }
     #btnTrees {
         order: 2;
         margin-left: auto;
+        max-width: 52%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Жёсткий перенос строки после 1-го ряда */
+    #toolbar::before {
+        content: "";
+        flex-basis: 100%;
+        height: 0;
+        order: 3;
     }
     #syncStatus {
-        order: 3;
-        font-size: 12px;
+        order: 4;
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     #toolbar .btn-group {
-        order: 4;
+        order: 5;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
         margin-left: auto;
+        flex-shrink: 0;
     }
     #toolbar .btn-group button {
-        padding: 6px 10px;
-        font-size: 13px;
+        padding: 5px 8px;
+        font-size: 12px;
+        white-space: nowrap;
     }
     #toolbar .search-wrap {
-        order: 5;
+        order: 6;
         width: 100%;
         max-width: none;
     }
     #viewport,
     #sidebar {
-        top: 126px !important;
-        height: calc(100vh - 126px) !important;
+        top: 120px !important;
+        height: calc(100vh - 120px) !important;
     }
     body.tech-mode #toolbar {
         top: 32px !important;
     }
     body.tech-mode #viewport,
     body.tech-mode #sidebar {
-        top: 158px !important;
-        height: calc(100vh - 158px) !important;
+        top: 152px !important;
+        height: calc(100vh - 152px) !important;
     }
 }
