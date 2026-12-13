@@ -794,14 +794,17 @@ function savePerson() {
     if (!p) return;
     const oldPartnerId = p.partner;
     const newPartnerId = Number(document.getElementById('inpPartner').value) || null;
+    const newFid = Number(document.getElementById('inpFather').value) || null;
+    const newMid = Number(document.getElementById('inpMother').value) || null;
+
     p.name = document.getElementById('inpName').value.trim() || 'Без имени';
     p.birthDate = document.getElementById('inpBirth').value.trim();
     p.deathDate = document.getElementById('inpDeath').value.trim();
     p.isAlive = document.getElementById('inpIsAlive').checked;
     p.dates = getDisplayDates(p);
     p.gender = document.getElementById('inpGender').value;
-    p.fid = Number(document.getElementById('inpFather').value) || null;
-    p.mid = Number(document.getElementById('inpMother').value) || null;
+    p.fid = newFid;
+    p.mid = newMid;
     p.partner = newPartnerId;
     p.bio = document.getElementById('inpBio').value;
     p.photo = tempPhotoData;
@@ -814,16 +817,65 @@ function savePerson() {
         const spouse = people.find(s => s.id === newPartnerId);
         if (spouse) spouse.partner = p.id;
     }
+
     if (activeTreeIds.length === 1) {
         const curTree = allTrees.find(t => t.id === activeTreeIds.at(0));
-        if (curTree) curTree.people = people;
+        if (curTree) {
+            const orig = curTree.people.find(x => x.id === p.id);
+            if (orig) Object.assign(orig, p);
+        }
+    } else {
+        const findOrClone = (tree, mergedPerson) => {
+            if (!mergedPerson) return null;
+            const k = makePersonKey(mergedPerson);
+            let found = tree.people.find(x => (k && makePersonKey(x) === k) || x.name === mergedPerson.name);
+            if (!found) {
+                found = {
+                    id: Date.now() + Math.floor(Math.random() * 10000),
+                    name: mergedPerson.name, gender: mergedPerson.gender,
+                    birthDate: mergedPerson.birthDate, deathDate: mergedPerson.deathDate,
+                    isAlive: mergedPerson.isAlive, dates: mergedPerson.dates,
+                    bio: mergedPerson.bio || "", photo: mergedPerson.photo || "",
+                    fid: null, mid: null, partner: null,
+                    x: mergedPerson.x, y: mergedPerson.y
+                };
+                tree.people.push(found);
+            }
+            return found;
+        };
+
+        const fObj = newFid ? people.find(x => x.id === newFid) : null;
+        const mObj = newMid ? people.find(x => x.id === newMid) : null;
+        const sObj = newPartnerId ? people.find(x => x.id === newPartnerId) : null;
+
+        allTrees.forEach(t => {
+            if (!activeTreeIds.includes(t.id)) return;
+            const k = makePersonKey(p);
+            const hasP = t.people.some(x => (k && makePersonKey(x) === k) || x.name === p.name);
+            if (!hasP) return;
+
+            const origP = findOrClone(t, p);
+            Object.assign(origP, {
+                name: p.name, gender: p.gender, birthDate: p.birthDate,
+                deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
+                bio: p.bio, photo: p.photo
+            });
+            const origF = fObj ? findOrClone(t, fObj) : null;
+            const origM = mObj ? findOrClone(t, mObj) : null;
+            const origS = sObj ? findOrClone(t, sObj) : null;
+
+            origP.fid = origF ? origF.id : null;
+            origP.mid = origM ? origM.id : null;
+            origP.partner = origS ? origS.id : null;
+            if (origS) origS.partner = origP.id;
+        });
     }
+
     syncPersonAcrossTrees(p);
     document.getElementById('sideTitle').textContent = p.name;
     render();
     saveData();
 }
-
 function addPerson() {
     const newPerson = {
         id: Date.now(), name: "Новый родственник", gender: "male",
