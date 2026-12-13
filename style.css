@@ -794,3 +794,29 @@ body.tech-mode #sidebar {
         padding: 18px;
     }
 }
+
+/* Оформление поля ввода пароля в модальном окне */
+.modal-box input[type="password"],
+.modal-box input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 14px;
+    outline: none;
+    background: #f8fafc;
+    color: #0f172a;
+}
+.modal-box input:focus {
+    border-color: #2563eb;
+}
+body.dark-theme .modal-box input[type="password"],
+body.dark-theme .modal-box input[type="text"] {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+}
+body.dark-theme .modal-box input:focus {
+    border-color: #3b82f6;
+}
