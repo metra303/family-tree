@@ -692,6 +692,16 @@ function render() {
         el.style.left = Math.round(p.x) + 'px';
         el.style.top = Math.round(p.y) + 'px';
         el.dataset.id = p.id;
+        const treeColors = getPersonTreeColors(p);
+        if (treeColors.length === 1) {
+            el.classList.add('has-tree-border');
+            el.style.setProperty('--tree-border', treeColors[0]);
+        } else if (treeColors.length > 1) {
+            el.classList.add('has-tree-border');
+            const step = 360 / treeColors.length;
+            const stops = treeColors.map((col, idx) => col + ' ' + (idx * step) + 'deg ' + ((idx + 1) * step) + 'deg');
+            el.style.setProperty('--tree-border', 'conic-gradient(from 0deg, ' + stops.join(', ') + ')');
+        }
         const imgHtml = hasPhoto ? '<img class="card-avatar" src="' + p.photo + '" alt="">' : '';
         el.innerHTML = imgHtml + '<div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
 
@@ -1430,6 +1440,161 @@ function changeShowGenderStripe(show) {
     applyShowGenderStripe(show);
 })();
 
+const DEFAULT_TREE_PALETTE = [
+    "#10b981", // изумрудно-зелёный
+    "#a855f7", // ярко-фиолетовый
+    "#eab308", // насыщенный жёлтый
+    "#ef4444", // ярко-красный
+    "#22d3ee", // светло-бирюзовый
+    "#84cc16", // салатовый (лайм)
+    "#c084fc", // светло-сиреневый
+    "#f43f5e"  // кораллово-красный
+];
+
+function getTreeColorsConfig() {
+    try {
+        const raw = localStorage.getItem("familyTreeColors");
+        if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {};
+}
+
+function saveTreeColorsConfig(cfg) {
+    try { localStorage.setItem("familyTreeColors", JSON.stringify(cfg)); } catch (e) {}
+}
+
+function openTreeColorsModal() {
+    renderTreeColorsList();
+    document.getElementById("treeColorsOverlay").classList.remove("hidden");
+}
+
+function closeTreeColorsModal() {
+    document.getElementById("treeColorsOverlay").classList.add("hidden");
+}
+
+function renderTreeColorsList() {
+    const box = document.getElementById("treeColorsList");
+    if (!box) return;
+    box.innerHTML = "";
+    const cfg = getTreeColorsConfig();
+
+    allTrees.forEach((t, idx) => {
+        const entry = cfg[t.id] || { enabled: false, color: DEFAULT_TREE_PALETTE[idx % DEFAULT_TREE_PALETTE.length] };
+        const row = document.createElement("div");
+        row.className = "color-row";
+
+        const lbl = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(entry.enabled);
+        cb.onchange = () => toggleTreeColor(t.id, cb.checked);
+        lbl.appendChild(cb);
+        lbl.appendChild(document.createTextNode(" " + t.name));
+
+        const inp = document.createElement("input");
+        inp.type = "color";
+        inp.value = entry.color;
+        inp.oninput = () => {
+            cb.checked = true;
+            setTreeColorValue(t.id, inp.value);
+        };
+
+        row.appendChild(lbl);
+        row.appendChild(inp);
+        box.appendChild(row);
+    });
+}
+
+function toggleTreeColor(treeId, enabled) {
+    const cfg = getTreeColorsConfig();
+    const idx = allTrees.findIndex(t => t.id === treeId);
+    const fallback = DEFAULT_TREE_PALETTE[Math.max(0, idx) % DEFAULT_TREE_PALETTE.length];
+    cfg[treeId] = { enabled: enabled, color: (cfg[treeId] && cfg[treeId].color) ? cfg[treeId].color : fallback };
+    saveTreeColorsConfig(cfg);
+    render();
+}
+
+function setTreeColorValue(treeId, hexColor) {
+    const cfg = getTreeColorsConfig();
+    cfg[treeId] = { enabled: true, color: hexColor };
+    saveTreeColorsConfig(cfg);
+    render();
+}
+
+function resetTreeColors() {
+    saveTreeColorsConfig({});
+    renderTreeColorsList();
+    render();
+}
+
+function isBloodMemberOfTree(person, tree) {
+    const pKey = makePersonKey(person);
+    const normName = (person.name || "").trim().toLowerCase();
+    const findInTree = (t) => t.people.find(item => {
+        if (pKey) return makePersonKey(item) === pKey;
+        return (item.name || "").trim().toLowerCase() === normName;
+    });
+
+    const found = findInTree(tree);
+    if (!found) return false;
+
+    const spouse = found.partner ? tree.people.find(s => s.id === found.partner) : null;
+
+    if (found.fid || found.mid) {
+        if (spouse && ((found.fid && found.fid === spouse.fid) || (found.mid && found.mid === spouse.mid))) {
+            return false;
+        }
+        // Если родители этого человека есть и в других деревьях, оставляем только то дерево,
+        // где эта ветка полнее (есть братья/сёстры или предки выше)
+        const treesWithParents = allTrees.filter(t => {
+            const m = findInTree(t);
+            return m && (m.fid || m.mid);
+        });
+        if (treesWithParents.length > 1) {
+            const getBranchScore = (t) => {
+                const m = findInTree(t);
+                const siblings = t.people.filter(c => (m.fid && c.fid === m.fid) || (m.mid && c.mid === m.mid)).length;
+                const f = m.fid ? t.people.find(x => x.id === m.fid) : null;
+                const mo = m.mid ? t.people.find(x => x.id === m.mid) : null;
+                const grandparents = (f && (f.fid || f.mid) ? 1 : 0) + (mo && (mo.fid || mo.mid) ? 1 : 0);
+                return siblings * 2 + grandparents * 3;
+            };
+            const maxScore = Math.max(...treesWithParents.map(getBranchScore));
+            if (getBranchScore(tree) < maxScore) return false;
+        }
+        return true;
+    }
+
+    if (spouse && (spouse.fid || spouse.mid)) return false;
+
+    const kids = tree.people.filter(c => c.fid === found.id || c.mid === found.id);
+    if (kids.length > 0 && found.partner) {
+        const otherTreesHaveParents = allTrees.some(other => {
+            if (other.id === tree.id) return false;
+            const inOther = findInTree(other);
+            return inOther && (inOther.fid || inOther.mid);
+        });
+        if (otherTreesHaveParents) return false;
+    }
+
+    return true;
+}
+
+function getPersonTreeColors(p) {
+    const cfg = getTreeColorsConfig();
+    const matchedColors = [];
+
+    allTrees.forEach(t => {
+        const entry = cfg[t.id];
+        if (!entry || !entry.enabled) return;
+        if (isBloodMemberOfTree(p, t)) {
+            matchedColors.push(entry.color);
+        }
+    });
+
+    return matchedColors;
+}
+
 function openSettings() {
     const saved = localStorage.getItem("familyTreeTheme") || "system";
     const sel = document.getElementById("themeSelect");
@@ -1541,7 +1706,52 @@ function applyActiveTrees() {
     if (selectedTrees.length === 1) {
         const single = selectedTrees.at(0);
         if (btnTrees) btnTrees.textContent = "🌳 " + single.name;
-        people = single.people;
+
+        const viewList = single.people.map(p => ({ ...p }));
+        let tempId = -1;
+
+        single.people.forEach(p => {
+            if (p.partner && !viewList.some(x => x.id === p.partner)) {
+                const pKey = makePersonKey(p);
+                const normName = (p.name || "").trim().toLowerCase();
+
+                // Ищем этого же человека в других деревьях, чтобы подтянуть его супруга
+                for (const otherTree of allTrees) {
+                    if (otherTree.id === single.id) continue;
+                    const matchInOther = otherTree.people.find(item => {
+                        if (pKey) return makePersonKey(item) === pKey;
+                        return (item.name || "").trim().toLowerCase() === normName;
+                    });
+                    if (matchInOther && matchInOther.partner) {
+                        const extSpouse = otherTree.people.find(s => s.id === matchInOther.partner);
+                        if (extSpouse) {
+                            const spouseKey = makePersonKey(extSpouse);
+                            const alreadyShown = viewList.some(v =>
+                                (spouseKey && makePersonKey(v) === spouseKey) ||
+                                (v.name || "").trim().toLowerCase() === (extSpouse.name || "").trim().toLowerCase()
+                            );
+                            if (!alreadyShown) {
+                                const guestId = tempId--;
+                                const localP = viewList.find(v => v.id === p.id);
+                                if (localP) localP.partner = guestId;
+                                viewList.push({
+                                    ...extSpouse,
+                                    id: guestId,
+                                    fid: null,
+                                    mid: null,
+                                    partner: p.id,
+                                    x: p.x + 255,
+                                    y: p.y
+                                });
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+
+        people = normalizePeopleData(viewList);
         closeSidebar();
         render();
         centerView();

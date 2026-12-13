@@ -147,8 +147,25 @@
 	        Показывать цветную полоску пола
 	    </label>
 	</div>
+	<div class="field">
+	    <button type="button" class="secondary" style="width: 100%;" onclick="openTreeColorsModal()">🎨 Цвета обводки родословных</button>
+	</div>
         <div style="display:flex; justify-content:flex-end; margin-top:16px;">
             <button onclick="closeSettings()">Готово</button>
+        </div>
+    </div>
+</div>
+
+<div id="treeColorsOverlay" class="hidden" onclick="if(event.target===this) closeTreeColorsModal()">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;">Цвета родословных</h3>
+            <button class="close-btn" onclick="closeTreeColorsModal()">×</button>
+        </div>
+        <div id="treeColorsList" style="max-height: 280px; overflow-y: auto; margin-bottom: 14px;"></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+            <button type="button" class="secondary" onclick="resetTreeColors()">Сбросить</button>
+            <button type="button" onclick="closeTreeColorsModal()">Готово</button>
         </div>
     </div>
 </div>
