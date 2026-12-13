@@ -185,6 +185,22 @@
           "partner": null,
           "x": 2302,
           "y": 300
+        },
+        {
+          "id": 1797140282931,
+          "name": "Новый родственник 2",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1244,
+          "y": 500
         }
       ]
     },
