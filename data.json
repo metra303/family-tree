@@ -243,6 +243,22 @@
           "partner": null,
           "x": 1569,
           "y": 698
+        },
+        {
+          "id": 1797333873708,
+          "name": "Русакова Катерина Алексеевна",
+          "gender": "female",
+          "birthDate": "1811",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1811 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1569,
+          "y": 698
         }
       ]
     },
