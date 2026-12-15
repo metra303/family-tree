@@ -1459,6 +1459,22 @@
           "partner": null,
           "x": 2286,
           "y": 904
+        },
+        {
+          "id": 1797350446866,
+          "name": "Русакова Евдокия Петровна",
+          "gender": "female",
+          "birthDate": "1870",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1870 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2286,
+          "y": 904
         }
       ]
     },
