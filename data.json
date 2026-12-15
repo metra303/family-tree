@@ -627,6 +627,38 @@
           "partner": null,
           "x": -547,
           "y": 846
+        },
+        {
+          "id": 1797334924019,
+          "name": "Русаков Федор Степанович",
+          "gender": "male",
+          "birthDate": "1836",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1836 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -787,
+          "y": 832
+        },
+        {
+          "id": 1797334928566,
+          "name": "Русаков Федор Степанович",
+          "gender": "male",
+          "birthDate": "1836",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1836 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -787,
+          "y": 832
         }
       ]
     },
@@ -792,6 +824,22 @@
           "mid": null,
           "partner": null,
           "x": 725,
+          "y": 832
+        },
+        {
+          "id": 1797334924011,
+          "name": "Русаков Федор Степанович",
+          "gender": "male",
+          "birthDate": "1836",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1836 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -787,
           "y": 832
         }
       ]
