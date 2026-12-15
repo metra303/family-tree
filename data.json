@@ -595,6 +595,22 @@
           "partner": null,
           "x": -283,
           "y": 832
+        },
+        {
+          "id": 1797334816292,
+          "name": "Русакова Пелагея Кирилловна",
+          "gender": "female",
+          "birthDate": "1828",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1828 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -547,
+          "y": 846
         }
       ]
     },
@@ -761,6 +777,22 @@
           "partner": null,
           "x": 725,
           "y": 832
+        },
+        {
+          "id": 1797334817165,
+          "name": "Русакова Пелагея Кирилловна",
+          "gender": "female",
+          "birthDate": "1828",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1828 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -547,
+          "y": 846
         }
       ]
     },
