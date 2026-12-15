@@ -1427,6 +1427,22 @@
           "partner": null,
           "x": -595,
           "y": 758
+        },
+        {
+          "id": 1797350281874,
+          "name": "Русаков Андрей Федорович",
+          "gender": "male",
+          "birthDate": "1857",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1857 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -595,
+          "y": 758
         }
       ]
     },
