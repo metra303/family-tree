@@ -485,6 +485,22 @@
           "partner": null,
           "x": 2047,
           "y": 100
+        },
+        {
+          "id": 1797333455694,
+          "name": "Без имени",
+          "gender": "female",
+          "birthDate": "",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "? — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2302,
+          "y": 100
         }
       ]
     }
