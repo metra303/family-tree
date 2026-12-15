@@ -1395,6 +1395,22 @@
           "partner": null,
           "x": -216,
           "y": 758
+        },
+        {
+          "id": 1797350109753,
+          "name": "Русаков Федор Александрович",
+          "gender": "male",
+          "birthDate": "1852",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1852 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -216,
+          "y": 758
         }
       ]
     },
