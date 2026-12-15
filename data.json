@@ -947,6 +947,22 @@
           "partner": null,
           "x": 1803,
           "y": 785
+        },
+        {
+          "id": 1797348798628,
+          "name": "Русакова Лукерья Семеновна",
+          "gender": "female",
+          "birthDate": "1841",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1841 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1559,
+          "y": 785
         }
       ]
     },
@@ -1144,6 +1160,22 @@
           "mid": null,
           "partner": null,
           "x": 1743,
+          "y": 785
+        },
+        {
+          "id": 1797348798577,
+          "name": "Русакова Лукерья Семеновна",
+          "gender": "female",
+          "birthDate": "1841",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1841 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1559,
           "y": 785
         }
       ]
