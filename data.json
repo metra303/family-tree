@@ -54,15 +54,15 @@
         },
         {
           "id": 1796547911572,
-          "name": "Иванов Алексей Иванович",
+          "name": "Русаков Федор Федотович",
           "gender": "male",
-          "birthDate": "15.02.1980",
-          "deathDate": "",
+          "birthDate": "1738",
+          "deathDate": "?",
           "isAlive": false,
-          "dates": "15.02.1980 — ?",
+          "dates": "1738 — ?",
           "bio": "Старший сын.",
           "photo": "",
-          "fid": 1796547915264,
+          "fid": null,
           "mid": 1796547896798,
           "partner": null,
           "x": 1905,
@@ -249,6 +249,22 @@
           "partner": 1796548372801,
           "x": 2182,
           "y": 285
+        },
+        {
+          "id": 1797332947594,
+          "name": "Русаков Федор Федотович",
+          "gender": "male",
+          "birthDate": "1738",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1738 — ?",
+          "bio": "Старший сын.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1905,
+          "y": 470
         }
       ]
     },
