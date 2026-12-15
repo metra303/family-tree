@@ -1187,6 +1187,22 @@
           "partner": null,
           "x": 979,
           "y": 829
+        },
+        {
+          "id": 1797349520701,
+          "name": "Русаков Андрей Иванович",
+          "gender": "male",
+          "birthDate": "1846",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1846 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 979,
+          "y": 829
         }
       ]
     },
