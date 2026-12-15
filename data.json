@@ -323,6 +323,22 @@
           "partner": null,
           "x": 1996,
           "y": 832
+        },
+        {
+          "id": 1797334201842,
+          "name": "Русакова Ирина Степановна",
+          "gender": "female",
+          "birthDate": "1822",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1822 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1470,
+          "y": 832
         }
       ]
     },
@@ -457,6 +473,22 @@
           "partner": 1796548372801,
           "x": 2182,
           "y": 285
+        },
+        {
+          "id": 1797334202090,
+          "name": "Русакова Ирина Степановна",
+          "gender": "female",
+          "birthDate": "1822",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1822 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1470,
+          "y": 832
         }
       ]
     },
