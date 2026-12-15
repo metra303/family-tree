@@ -585,22 +585,6 @@
           "partner": null,
           "x": 1230,
           "y": 832
-        },
-        {
-          "id": 1797334358586,
-          "name": "Русакова Василина Андреевна",
-          "gender": "female",
-          "birthDate": "1818",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1818 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 994,
-          "y": 843
         }
       ]
     },
@@ -917,6 +901,22 @@
           "partner": null,
           "x": 1470,
           "y": 832
+        },
+        {
+          "id": 1797334376444,
+          "name": "Русакова Василина Андреевна",
+          "gender": "female",
+          "birthDate": "1818",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1818 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 994,
+          "y": 843
         }
       ]
     }
