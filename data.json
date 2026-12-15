@@ -499,6 +499,22 @@
           "partner": null,
           "x": 481,
           "y": 832
+        },
+        {
+          "id": 1797334591796,
+          "name": "Русаков Матвей Степанович",
+          "gender": "male",
+          "birthDate": "1824",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1824 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 232,
+          "y": 832
         }
       ]
     },
@@ -664,6 +680,22 @@
           "mid": null,
           "partner": null,
           "x": 725,
+          "y": 832
+        },
+        {
+          "id": 1797334592301,
+          "name": "Русаков Матвей Степанович",
+          "gender": "male",
+          "birthDate": "1824",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1824 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 232,
           "y": 832
         }
       ]
