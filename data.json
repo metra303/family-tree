@@ -297,22 +297,6 @@
           "partner": 1796548372801,
           "x": 2182,
           "y": 285
-        },
-        {
-          "id": 1797332947594,
-          "name": "Русаков Федор Федотович",
-          "gender": "male",
-          "birthDate": "1738",
-          "deathDate": "?",
-          "isAlive": false,
-          "dates": "1738 — ?",
-          "bio": "Старший сын.",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1905,
-          "y": 470
         }
       ]
     },
@@ -516,6 +500,22 @@
           "mid": null,
           "partner": null,
           "x": 1636,
+          "y": 470
+        },
+        {
+          "id": 1797333485485,
+          "name": "Русаков Федор Федотович",
+          "gender": "male",
+          "birthDate": "1738",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1738 — ?",
+          "bio": "Старший сын.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1905,
           "y": 470
         }
       ]
