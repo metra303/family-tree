@@ -665,22 +665,6 @@
           "partner": null,
           "x": 725,
           "y": 832
-        },
-        {
-          "id": 1797334516689,
-          "name": "Русакова Агафья Яковлевна",
-          "gender": "female",
-          "birthDate": "1823",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1823 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 481,
-          "y": 832
         }
       ]
     },
@@ -1013,6 +997,22 @@
           "partner": null,
           "x": 994,
           "y": 843
+        },
+        {
+          "id": 1797334530894,
+          "name": "Русакова Агафья Яковлевна",
+          "gender": "female",
+          "birthDate": "1823",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1823 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 481,
+          "y": 832
         }
       ]
     }
