@@ -1577,22 +1577,6 @@
           "partner": null,
           "x": 1743,
           "y": 785
-        },
-        {
-          "id": 1797350027737,
-          "name": "Русаков Петр Александрович",
-          "gender": "male",
-          "birthDate": "1851",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1851 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 31,
-          "y": 758
         }
       ]
     },
@@ -2244,6 +2228,22 @@
           "mid": null,
           "partner": null,
           "x": 272,
+          "y": 758
+        },
+        {
+          "id": 1797350046715,
+          "name": "Русаков Петр Александрович",
+          "gender": "male",
+          "birthDate": "1851",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1851 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 31,
           "y": 758
         }
       ]
