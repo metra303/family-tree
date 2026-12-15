@@ -995,6 +995,22 @@
           "partner": null,
           "x": 1559,
           "y": 785
+        },
+        {
+          "id": 1797348951944,
+          "name": "Русаков Федор Семенович",
+          "gender": "male",
+          "birthDate": "1842",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1842 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1321,
+          "y": 785
         }
       ]
     },
@@ -1192,6 +1208,22 @@
           "mid": null,
           "partner": null,
           "x": 1743,
+          "y": 785
+        },
+        {
+          "id": 1797348952325,
+          "name": "Русаков Федор Семенович",
+          "gender": "male",
+          "birthDate": "1842",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1842 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1321,
           "y": 785
         }
       ]
