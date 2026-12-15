@@ -16,7 +16,7 @@
           "photo": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1796547891889,
           "x": 2047,
           "y": 100
         },
@@ -469,7 +469,24 @@
     {
       "id": "tree_1797333318662",
       "name": "Русаковы",
-      "people": []
+      "people": [
+        {
+          "id": 1797333448838,
+          "name": "Русаков Евдоким",
+          "gender": "male",
+          "birthDate": "1690",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1690 — ?",
+          "bio": "Основатель династии",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2047,
+          "y": 100
+        }
+      ]
     }
   ]
 }
