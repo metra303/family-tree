@@ -723,6 +723,22 @@
           "partner": null,
           "x": -1265,
           "y": 832
+        },
+        {
+          "id": 1797335143490,
+          "name": "Русаков Михаил Степанович",
+          "gender": "male",
+          "birthDate": "1847",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1847 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -1493,
+          "y": 845
         }
       ]
     },
@@ -889,6 +905,22 @@
           "partner": null,
           "x": 725,
           "y": 832
+        },
+        {
+          "id": 1797335142847,
+          "name": "Русаков Михаил Степанович",
+          "gender": "male",
+          "birthDate": "1847",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1847 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -1493,
+          "y": 845
         }
       ]
     },
