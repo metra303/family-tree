@@ -1305,22 +1305,6 @@
           "partner": null,
           "x": 1743,
           "y": 785
-        },
-        {
-          "id": 1797349105885,
-          "name": "Русакова Матрена Семеновна",
-          "gender": "female",
-          "birthDate": "1849",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1849 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 846,
-          "y": 785
         }
       ]
     },
@@ -1860,6 +1844,22 @@
           "mid": null,
           "partner": null,
           "x": 1082,
+          "y": 785
+        },
+        {
+          "id": 1797349119895,
+          "name": "Русакова Матрена Семеновна",
+          "gender": "female",
+          "birthDate": "1849",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1849 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 846,
           "y": 785
         }
       ]
