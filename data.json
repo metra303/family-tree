@@ -611,6 +611,22 @@
           "partner": null,
           "x": -547,
           "y": 846
+        },
+        {
+          "id": 1797334824508,
+          "name": "Русакова Пелагея Кирилловна",
+          "gender": "female",
+          "birthDate": "1828",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1828 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -547,
+          "y": 846
         }
       ]
     },
