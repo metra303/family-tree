@@ -1257,22 +1257,6 @@
           "partner": null,
           "x": 1743,
           "y": 785
-        },
-        {
-          "id": 1797349043139,
-          "name": "Русаков Василий Семенович",
-          "gender": "male",
-          "birthDate": "1844",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1844 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1082,
-          "y": 785
         }
       ]
     },
@@ -1796,6 +1780,22 @@
           "mid": null,
           "partner": null,
           "x": 1321,
+          "y": 785
+        },
+        {
+          "id": 1797349060439,
+          "name": "Русаков Василий Семенович",
+          "gender": "male",
+          "birthDate": "1844",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1844 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1082,
           "y": 785
         }
       ]
