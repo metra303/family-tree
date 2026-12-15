@@ -313,22 +313,6 @@
           "partner": null,
           "x": 1905,
           "y": 470
-        },
-        {
-          "id": 1797333058970,
-          "name": "Федорова Степанида",
-          "gender": "female",
-          "birthDate": "1742",
-          "deathDate": "?",
-          "isAlive": false,
-          "dates": "1742 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1636,
-          "y": 470
         }
       ]
     },
@@ -517,6 +501,22 @@
           "partner": null,
           "x": 1777,
           "y": 285
+        },
+        {
+          "id": 1797333476266,
+          "name": "Федорова Степанида",
+          "gender": "female",
+          "birthDate": "1742",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1742 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1636,
+          "y": 470
         }
       ]
     }
