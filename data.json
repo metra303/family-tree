@@ -6,17 +6,17 @@
       "people": [
         {
           "id": 1796547888866,
-          "name": "АБВ Сергей Андреевич",
+          "name": "Русаков Евдоким",
           "gender": "male",
-          "birthDate": "1930",
-          "deathDate": "",
+          "birthDate": "1690",
+          "deathDate": "?",
           "isAlive": false,
-          "dates": "1930 — ?",
+          "dates": "1690 — ?",
           "bio": "",
           "photo": "",
           "fid": null,
           "mid": null,
-          "partner": 1796547891889,
+          "partner": null,
           "x": 2047,
           "y": 100
         },
