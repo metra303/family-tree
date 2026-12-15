@@ -729,22 +729,6 @@
           "partner": null,
           "x": 725,
           "y": 832
-        },
-        {
-          "id": 1797334661856,
-          "name": "Русакова Апросинья Михайловна",
-          "gender": "female",
-          "birthDate": "1826",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1826 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": -22,
-          "y": 832
         }
       ]
     },
@@ -1109,6 +1093,22 @@
           "partner": null,
           "x": 232,
           "y": 832
+        },
+        {
+          "id": 1797334683729,
+          "name": "Русакова Апросинья Михайловна",
+          "gender": "female",
+          "birthDate": "1826",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1826 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -25,
+          "y": 820
         }
       ]
     }
