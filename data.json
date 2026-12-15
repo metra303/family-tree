@@ -419,6 +419,22 @@
           "partner": null,
           "x": 994,
           "y": 843
+        },
+        {
+          "id": 1797334370193,
+          "name": "Русакова Василина Андреевна",
+          "gender": "female",
+          "birthDate": "1818",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1818 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 994,
+          "y": 843
         }
       ]
     },
