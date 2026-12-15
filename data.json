@@ -579,6 +579,22 @@
           "partner": null,
           "x": -283,
           "y": 832
+        },
+        {
+          "id": 1797334741961,
+          "name": "Русаков Александр Степанович",
+          "gender": "male",
+          "birthDate": "1827",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1827 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -283,
+          "y": 832
         }
       ]
     },
