@@ -755,6 +755,22 @@
           "partner": null,
           "x": -1493,
           "y": 845
+        },
+        {
+          "id": 1797335375189,
+          "name": "Русаков Василий Федорович",
+          "gender": "male",
+          "birthDate": "1768",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1768 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1912,
+          "y": 398
         }
       ]
     },
