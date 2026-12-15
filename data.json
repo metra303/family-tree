@@ -1203,6 +1203,22 @@
           "partner": null,
           "x": 979,
           "y": 829
+        },
+        {
+          "id": 1797349591035,
+          "name": "Русаков Алексей Иванович",
+          "gender": "male",
+          "birthDate": "1848",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1848 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 853,
+          "y": 899
         }
       ]
     },
@@ -1401,6 +1417,22 @@
           "partner": null,
           "x": 1743,
           "y": 785
+        },
+        {
+          "id": 1797349591108,
+          "name": "Русаков Алексей Иванович",
+          "gender": "male",
+          "birthDate": "1848",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1848 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 853,
+          "y": 899
         }
       ]
     },
