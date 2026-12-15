@@ -70,12 +70,12 @@
         },
         {
           "id": 1796547915264,
-          "name": "Иванов Иван Петрович",
-          "gender": "male",
-          "birthDate": "12.05.1950",
-          "deathDate": "03.11.2020",
+          "name": "Борисова Марфа Ивановна",
+          "gender": "female",
+          "birthDate": "1701",
+          "deathDate": "?",
           "isAlive": false,
-          "dates": "12.05.1950 — 03.11.2020",
+          "dates": "1701 — ?",
           "bio": "Основатель ветки.",
           "photo": "",
           "fid": null,
@@ -248,6 +248,22 @@
           "mid": null,
           "partner": 1796548372801,
           "x": 2182,
+          "y": 285
+        },
+        {
+          "id": 1797332511887,
+          "name": "Борисова Марфа Ивановна",
+          "gender": "female",
+          "birthDate": "1701",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1701 — ?",
+          "bio": "Основатель ветки.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1777,
           "y": 285
         }
       ]
