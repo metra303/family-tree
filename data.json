@@ -371,6 +371,22 @@
           "partner": null,
           "x": 1470,
           "y": 832
+        },
+        {
+          "id": 1797334282646,
+          "name": "Русаков Семен Степанович",
+          "gender": "male",
+          "birthDate": "1817",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1817 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1230,
+          "y": 832
         }
       ]
     },
@@ -505,6 +521,22 @@
           "partner": 1796548372801,
           "x": 2182,
           "y": 285
+        },
+        {
+          "id": 1797334282966,
+          "name": "Русаков Семен Степанович",
+          "gender": "male",
+          "birthDate": "1817",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1817 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1230,
+          "y": 832
         }
       ]
     },
