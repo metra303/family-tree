@@ -1481,22 +1481,6 @@
           "partner": null,
           "x": 1743,
           "y": 785
-        },
-        {
-          "id": 1797349675451,
-          "name": "Русакова Парасковья Ивановна",
-          "gender": "female",
-          "birthDate": "1857",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1857 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 734,
-          "y": 829
         }
       ]
     },
@@ -2101,6 +2085,22 @@
           "partner": null,
           "x": 853,
           "y": 899
+        },
+        {
+          "id": 1797349716503,
+          "name": "Русакова Парасковья Ивановна",
+          "gender": "female",
+          "birthDate": "1857",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1857 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 734,
+          "y": 829
         }
       ]
     }
