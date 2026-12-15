@@ -44,7 +44,7 @@
           "deathDate": "?",
           "isAlive": false,
           "dates": "1710 — ?",
-          "bio": "Учительница.",
+          "bio": "",
           "photo": "",
           "fid": 1796547888866,
           "mid": 1796547891889,
@@ -248,22 +248,6 @@
           "mid": null,
           "partner": 1796548372801,
           "x": 2182,
-          "y": 285
-        },
-        {
-          "id": 1797332346001,
-          "name": "Русаков Федот Евдокимович",
-          "gender": "male",
-          "birthDate": "1710",
-          "deathDate": "?",
-          "isAlive": false,
-          "dates": "1710 — ?",
-          "bio": "Учительница.",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 2032,
           "y": 285
         }
       ]
