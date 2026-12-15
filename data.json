@@ -307,6 +307,22 @@
           "partner": null,
           "x": 1996,
           "y": 832
+        },
+        {
+          "id": 1797334064373,
+          "name": "Русакова Аксинья Прокопьевна",
+          "gender": "female",
+          "birthDate": "1821",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1821 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1996,
+          "y": 832
         }
       ]
     },
