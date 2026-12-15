@@ -1721,22 +1721,6 @@
           "partner": null,
           "x": 2286,
           "y": 904
-        },
-        {
-          "id": 1797350619150,
-          "name": "Русаков Николай Павлович",
-          "gender": "male",
-          "birthDate": "19.12.1906.",
-          "deathDate": "25.12.1975.",
-          "isAlive": false,
-          "dates": "19.12.1906. — 25.12.1975.",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 2286,
-          "y": 1011
         }
       ]
     },
@@ -2437,6 +2421,22 @@
           "partner": null,
           "x": -595,
           "y": 758
+        },
+        {
+          "id": 1797350644798,
+          "name": "Русаков Николай Павлович",
+          "gender": "male",
+          "birthDate": "19.12.1906.",
+          "deathDate": "25.12.1975.",
+          "isAlive": false,
+          "dates": "19.12.1906. — 25.12.1975.",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2286,
+          "y": 1011
         }
       ]
     }
