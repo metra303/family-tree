@@ -1299,6 +1299,22 @@
           "partner": null,
           "x": 541,
           "y": 758
+        },
+        {
+          "id": 1797349837923,
+          "name": "Русаков Василий Матвеевич",
+          "gender": "male",
+          "birthDate": "1854",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1854 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 541,
+          "y": 758
         }
       ]
     },
