@@ -1123,6 +1123,22 @@
           "partner": null,
           "x": 611,
           "y": 785
+        },
+        {
+          "id": 1797349168648,
+          "name": "Русакова Марья Семеновна",
+          "gender": "female",
+          "birthDate": "1850",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1850 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 611,
+          "y": 785
         }
       ]
     },
