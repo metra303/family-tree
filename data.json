@@ -483,6 +483,22 @@
           "partner": null,
           "x": 481,
           "y": 832
+        },
+        {
+          "id": 1797334524542,
+          "name": "Русакова Агафья Яковлевна",
+          "gender": "female",
+          "birthDate": "1823",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1823 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 481,
+          "y": 832
         }
       ]
     },
