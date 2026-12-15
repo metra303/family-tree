@@ -515,6 +515,22 @@
           "partner": null,
           "x": 232,
           "y": 832
+        },
+        {
+          "id": 1797334596015,
+          "name": "Русаков Матвей Степанович",
+          "gender": "male",
+          "birthDate": "1824",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1824 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 232,
+          "y": 832
         }
       ]
     },
