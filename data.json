@@ -275,6 +275,22 @@
           "partner": null,
           "x": 1823,
           "y": 813
+        },
+        {
+          "id": 1797333980220,
+          "name": "Русаков Николай Степанович",
+          "gender": "male",
+          "birthDate": "1812",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1812 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1823,
+          "y": 813
         }
       ]
     },
