@@ -819,6 +819,22 @@
           "partner": null,
           "x": 2239,
           "y": 785
+        },
+        {
+          "id": 1797348492736,
+          "name": "Русакова Матрена Николаевна",
+          "gender": "female",
+          "birthDate": "1841",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1841 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 2239,
+          "y": 785
         }
       ]
     },
