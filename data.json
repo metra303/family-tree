@@ -675,6 +675,22 @@
           "partner": null,
           "x": -1024,
           "y": 832
+        },
+        {
+          "id": 1797335016417,
+          "name": "Русакова Анисья Прохоровна",
+          "gender": "female",
+          "birthDate": "1833",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1833 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": -1024,
+          "y": 832
         }
       ]
     },
