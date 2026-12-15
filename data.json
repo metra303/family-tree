@@ -851,6 +851,22 @@
           "partner": null,
           "x": 2239,
           "y": 785
+        },
+        {
+          "id": 1797348564150,
+          "name": "Русаков Григорий Николаевич",
+          "gender": "male",
+          "birthDate": "1841",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1841 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1985,
+          "y": 785
         }
       ]
     },
@@ -1032,6 +1048,22 @@
           "mid": null,
           "partner": null,
           "x": 2239,
+          "y": 785
+        },
+        {
+          "id": 1797348564685,
+          "name": "Русаков Григорий Николаевич",
+          "gender": "male",
+          "birthDate": "1841",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1841 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1985,
           "y": 785
         }
       ]
