@@ -501,6 +501,22 @@
           "partner": null,
           "x": 2302,
           "y": 100
+        },
+        {
+          "id": 1797333463380,
+          "name": "Борисова Марфа Ивановна",
+          "gender": "female",
+          "birthDate": "1701",
+          "deathDate": "?",
+          "isAlive": false,
+          "dates": "1701 — ?",
+          "bio": "Основатель ветки.",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1777,
+          "y": 285
         }
       ]
     }
