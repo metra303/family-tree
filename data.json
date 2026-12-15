@@ -1401,22 +1401,6 @@
           "partner": null,
           "x": 1743,
           "y": 785
-        },
-        {
-          "id": 1797349500895,
-          "name": "Русаков Андрей Иванович",
-          "gender": "male",
-          "birthDate": "1846",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1846 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 979,
-          "y": 829
         }
       ]
     },
@@ -1989,6 +1973,22 @@
           "partner": null,
           "x": 611,
           "y": 785
+        },
+        {
+          "id": 1797349527602,
+          "name": "Русаков Андрей Иванович",
+          "gender": "male",
+          "birthDate": "1846",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1846 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 979,
+          "y": 829
         }
       ]
     }
