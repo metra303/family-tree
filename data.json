@@ -451,6 +451,22 @@
           "partner": null,
           "x": 725,
           "y": 832
+        },
+        {
+          "id": 1797334470538,
+          "name": "Русаков Иван Степанович",
+          "gender": "male",
+          "birthDate": "1829",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1829 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 725,
+          "y": 832
         }
       ]
     },
