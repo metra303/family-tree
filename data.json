@@ -915,6 +915,22 @@
           "partner": null,
           "x": 1743,
           "y": 785
+        },
+        {
+          "id": 1797348648457,
+          "name": "Русакова Акулина Николаевна",
+          "gender": "female",
+          "birthDate": "1846",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1846 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1743,
+          "y": 785
         }
       ]
     },
