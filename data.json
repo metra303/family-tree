@@ -345,22 +345,6 @@
           "partner": 1796548372801,
           "x": 2182,
           "y": 285
-        },
-        {
-          "id": 1797333788780,
-          "name": "Русаков Степан Васильевич",
-          "gender": "male",
-          "birthDate": "1788",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1788 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 1823,
-          "y": 698
         }
       ]
     },
@@ -597,6 +581,22 @@
           "partner": null,
           "x": 1871,
           "y": 575
+        },
+        {
+          "id": 1797333805661,
+          "name": "Русаков Степан Васильевич",
+          "gender": "male",
+          "birthDate": "1788",
+          "deathDate": "",
+          "isAlive": false,
+          "dates": "1788 — ?",
+          "bio": "",
+          "photo": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "x": 1823,
+          "y": 698
         }
       ]
     }
