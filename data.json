@@ -774,18 +774,19 @@
         },
         {
           "id": 1798301229583,
-          "name": "Новый родственник",
+          "name": "Токарев Петр Федотович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1773",
           "deathDate": "",
-          "dates": "",
+          "dates": "1773 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798300645227,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3674,
-          "y": 405
+          "y": 405,
+          "isAlive": false
         }
       ]
     }
