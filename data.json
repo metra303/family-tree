@@ -886,18 +886,19 @@
         },
         {
           "id": 1798301744372,
-          "name": "Новый родственник",
+          "name": "Токарев Михаил Васильевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1866",
           "deathDate": "",
-          "dates": "",
+          "dates": "1866 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798301570129,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3009,
-          "y": 1228
+          "y": 1228,
+          "isAlive": false
         }
       ]
     }
