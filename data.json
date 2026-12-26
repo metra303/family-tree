@@ -806,18 +806,19 @@
         },
         {
           "id": 1798301359528,
-          "name": "Новый родственник",
+          "name": "Токарев Андрей Астафьевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1797",
           "deathDate": "",
-          "dates": "",
+          "dates": "1797 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798300892941,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2716,
-          "y": 539
+          "y": 539,
+          "isAlive": false
         }
       ]
     }
