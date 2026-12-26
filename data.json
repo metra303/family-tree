@@ -1222,18 +1222,19 @@
         },
         {
           "id": 1798304206867,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Епрева Фекла Яковлевна",
+          "gender": "female",
+          "birthDate": "1895",
           "deathDate": "",
-          "dates": "",
+          "dates": "1895 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 5083,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
