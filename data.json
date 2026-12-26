@@ -691,22 +691,6 @@
           "partner": null,
           "x": 1153,
           "y": 240
-        },
-        {
-          "id": 1798293641204,
-          "name": "Крестьянщикова Анна Яковлевна",
-          "gender": "female",
-          "birthDate": "1740",
-          "deathDate": "",
-          "isAlive": false,
-          "dates": "1740 — ?",
-          "bio": "",
-          "photo": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "x": 2868,
-          "y": 197
         }
       ]
     }
