@@ -1254,18 +1254,19 @@
         },
         {
           "id": 1798304440593,
-          "name": "Новый родственник",
+          "name": "Токарев Григорий Иванович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "02.12.1907",
           "deathDate": "",
-          "dates": "",
+          "dates": "02.12.1907 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798302062390,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3234,
-          "y": 1587
+          "y": 1587,
+          "isAlive": false
         }
       ]
     }
