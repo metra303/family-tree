@@ -990,7 +990,7 @@
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798303244372,
           "photo": "",
           "x": 4339,
           "y": 255,
@@ -998,7 +998,7 @@
         },
         {
           "id": 1798303244372,
-          "name": "Новый родственник",
+          "name": "Жилина Ирина Степановна",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
@@ -1006,10 +1006,11 @@
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798303193422,
           "photo": "",
           "x": 4600,
-          "y": 255
+          "y": 255,
+          "isAlive": false
         }
       ]
     }
