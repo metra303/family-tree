@@ -718,7 +718,7 @@
           "bio": "",
           "fid": 1798300645227,
           "mid": 1798300765852,
-          "partner": null,
+          "partner": 1798300988109,
           "photo": "",
           "x": 2863,
           "y": 405,
@@ -726,18 +726,19 @@
         },
         {
           "id": 1798300988109,
-          "name": "Новый родственник",
+          "name": "Токарева Авдотья Семеновна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1765",
           "deathDate": "",
-          "dates": "",
+          "dates": "1765 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798300892941,
           "photo": "",
           "x": 2576,
-          "y": 416
+          "y": 416,
+          "isAlive": false
         }
       ]
     }
