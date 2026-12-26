@@ -982,18 +982,19 @@
         },
         {
           "id": 1798303193422,
-          "name": "Новый родственник",
+          "name": "Епрев Яков Федорович",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1725",
+          "deathDate": "1751",
+          "dates": "1725 — 1751",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4339,
-          "y": 255
+          "y": 255,
+          "isAlive": false
         }
       ]
     }
