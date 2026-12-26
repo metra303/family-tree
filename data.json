@@ -1174,18 +1174,19 @@
         },
         {
           "id": 1798304037804,
-          "name": "Новый родственник",
+          "name": "Епрев Иван Яковлевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1876",
           "deathDate": "",
-          "dates": "",
+          "dates": "1876 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303804002,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4276,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
