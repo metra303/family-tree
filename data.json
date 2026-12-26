@@ -966,18 +966,19 @@
         },
         {
           "id": 1798302062390,
-          "name": "Новый родственник",
+          "name": "Токарев Иван Михайлович",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1887",
+          "deathDate": "1914",
+          "dates": "1887 — 1914",
           "bio": "",
-          "fid": null,
+          "fid": 1798301744372,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3720,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
