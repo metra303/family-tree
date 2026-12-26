@@ -934,18 +934,19 @@
         },
         {
           "id": 1798301944427,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Токарева Пелагея Михайловна",
+          "gender": "female",
+          "birthDate": "1890",
           "deathDate": "",
-          "dates": "",
+          "dates": "1890 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3195,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
