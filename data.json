@@ -1286,18 +1286,19 @@
         },
         {
           "id": 1798304629190,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Подъяпольская(Токарева) Мария Ивановна",
+          "gender": "female",
+          "birthDate": "06.02.1905.",
           "deathDate": "",
-          "dates": "",
+          "dates": "06.02.1905. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3341,
-          "y": 1587
+          "y": 1587,
+          "isAlive": false
         }
       ]
     }
