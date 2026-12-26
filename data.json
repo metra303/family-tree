@@ -678,18 +678,19 @@
         },
         {
           "id": 1798300645227,
-          "name": "Новый родственник",
+          "name": "Токарев Федот Никитович",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1744",
+          "deathDate": "1779",
+          "dates": "1744 — 1779",
           "bio": "",
-          "fid": null,
+          "fid": 1798300564866,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3090,
-          "y": 243
+          "y": 243,
+          "isAlive": false
         }
       ]
     }
