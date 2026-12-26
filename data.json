@@ -739,6 +739,21 @@
           "x": 2576,
           "y": 392,
           "isAlive": false
+        },
+        {
+          "id": 1798301083929,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 1721,
+          "y": 84
         }
       ]
     }
