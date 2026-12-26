@@ -830,7 +830,7 @@
           "bio": "",
           "fid": 1798301359528,
           "mid": null,
-          "partner": null,
+          "partner": 1798301511331,
           "photo": "",
           "x": 2720,
           "y": 687,
@@ -838,18 +838,19 @@
         },
         {
           "id": 1798301511331,
-          "name": "Новый родственник",
+          "name": "Токарева Агафья Антоновна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1822",
           "deathDate": "",
-          "dates": "",
+          "dates": "1822 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798301438204,
           "photo": "",
           "x": 3007,
-          "y": 687
+          "y": 687,
+          "isAlive": false
         }
       ]
     }
