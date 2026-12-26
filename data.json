@@ -1022,7 +1022,7 @@
           "bio": "",
           "fid": 1798303193422,
           "mid": 1798303244372,
-          "partner": null,
+          "partner": 1798303397302,
           "photo": "",
           "x": 4480,
           "y": 405,
@@ -1030,18 +1030,19 @@
         },
         {
           "id": 1798303397302,
-          "name": "Новый родственник",
+          "name": "Марья Петровна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1752",
           "deathDate": "",
-          "dates": "",
+          "dates": "1752 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798303308147,
           "photo": "",
           "x": 4750,
-          "y": 405
+          "y": 405,
+          "isAlive": false
         }
       ]
     }
