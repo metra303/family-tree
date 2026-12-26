@@ -1110,18 +1110,19 @@
         },
         {
           "id": 1798303735246,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Епрева Екатерина Тимофеевна",
+          "gender": "female",
+          "birthDate": "1831",
           "deathDate": "",
-          "dates": "",
+          "dates": "1831 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4189,
-          "y": 1017
+          "y": 1017,
+          "isAlive": false
         }
       ]
     }
