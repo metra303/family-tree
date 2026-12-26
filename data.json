@@ -1134,7 +1134,7 @@
           "bio": "",
           "fid": 1798303666537,
           "mid": 1798303735246,
-          "partner": null,
+          "partner": 1798303897691,
           "photo": "",
           "x": 4326,
           "y": 1228,
@@ -1142,18 +1142,19 @@
         },
         {
           "id": 1798303897691,
-          "name": "Новый родственник",
+          "name": "Епрева Матрена Федоровна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1852",
           "deathDate": "",
-          "dates": "",
+          "dates": "1852 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798303804002,
           "photo": "",
           "x": 4607,
-          "y": 1228
+          "y": 1228,
+          "isAlive": false
         }
       ]
     }
