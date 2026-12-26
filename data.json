@@ -758,18 +758,19 @@
         },
         {
           "id": 1798301160348,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Токарева Дарья Федотовна",
+          "gender": "female",
+          "birthDate": "1770",
           "deathDate": "",
-          "dates": "",
+          "dates": "1770 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3397,
-          "y": 405
+          "y": 405,
+          "isAlive": false
         }
       ]
     }
