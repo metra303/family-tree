@@ -1190,18 +1190,19 @@
         },
         {
           "id": 1798304099156,
-          "name": "Новый родственник",
+          "name": "Епрев Семен Яковлевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1880",
           "deathDate": "",
-          "dates": "",
+          "dates": "1880 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303804002,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4548,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
