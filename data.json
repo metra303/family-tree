@@ -1062,18 +1062,19 @@
         },
         {
           "id": 1798303531354,
-          "name": "Новый родственник",
+          "name": "Епрев Илья Тихонович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1803",
           "deathDate": "",
-          "dates": "",
+          "dates": "1803 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303441155,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4621,
-          "y": 699
+          "y": 699,
+          "isAlive": false
         }
       ]
     }
