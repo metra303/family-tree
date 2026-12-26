@@ -91,6 +91,21 @@ function normalizePeopleData(list) {
     return list;
 }
 
+function syncSingleTreeFromPeople() {
+    if (activeTreeIds.length !== 1) return;
+    const curTree = allTrees.find(t => t.id === activeTreeIds.at(0));
+    if (!curTree) return;
+    const validIds = new Set(people.filter(p => p.id >= 0).map(p => p.id));
+    curTree.people = people
+        .filter(p => p.id >= 0)
+        .map(p => ({
+            ...p,
+            fid: (p.fid && validIds.has(p.fid)) ? p.fid : null,
+            mid: (p.mid && validIds.has(p.mid)) ? p.mid : null,
+            partner: (p.partner && validIds.has(p.partner)) ? p.partner : null
+        }));
+}
+
 function toBase64Utf8(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = "";
@@ -200,6 +215,7 @@ async function loadData() {
 }
 
 async function saveData() {
+    syncSingleTreeFromPeople();
     const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
 
     if (isLocal && window.showSaveFilePicker) {
@@ -378,7 +394,6 @@ function drawGuideLine(x1, y1, x2, y2) {
     line.setAttribute('stroke-dasharray', '4,4');
     guidesSvg.appendChild(line);
 }
-
 function autoLayout(skipSave) {
     if (!people.length) return;
     people.forEach(p => { p.x = Number(p.x) || 0; p.y = Number(p.y) || 0; });
@@ -483,7 +498,6 @@ function autoLayout(skipSave) {
         });
     });
 
-    // Выставляем Y для каждого ряда: большой шаг только если в ряду реально есть карточки с фото
     const isLargeMode = document.body.classList.contains("large-cards");
     const isPhotosHidden = document.body.classList.contains("hide-photos");
     let currentRowY = startY;
@@ -493,6 +507,7 @@ function autoLayout(skipSave) {
         row.forEach(p => { p.y = currentRowY; });
         currentRowY += rowHasPhotos ? 330 : 185;
     });
+
     function getParentCenterX(p) {
         const f = people.find(x => x.id === p.fid);
         const m = people.find(x => x.id === p.mid);
@@ -596,7 +611,7 @@ function autoLayout(skipSave) {
             });
         }
     }
-    // Центрируем пары над единственным ребёнком (включая НР4+5 и НР6..9), синхронно сдвигая нижнюю ветку
+
     for (let i = sortedLevels.length - 2; i >= 0; i--) {
         const row = rows.get(sortedLevels.at(i));
         row.sort((a, b) => a.x - b.x);
@@ -639,7 +654,6 @@ function autoLayout(skipSave) {
         });
     }
 
-    // Финальная доводка сверху вниз для единственных детей (чтобы НР3 встал строго под центром НР4+5)
     for (let i = 1; i < sortedLevels.length; i++) {
         const row = rows.get(sortedLevels.at(i));
         row.sort((a, b) => a.x - b.x);
@@ -659,7 +673,6 @@ function autoLayout(skipSave) {
         });
     }
 
-    // Финальная защита от наложения карточек в каждом ряду
     sortedLevels.forEach(lvl => {
         const row = rows.get(lvl);
         row.sort((a, b) => a.x - b.x);
@@ -824,7 +837,6 @@ function clearPhoto() {
     tempPhotoData = "";
     document.getElementById('previewPhoto').src = DEFAULT_AVATAR;
 }
-
 function openSidebar(id) {
     selectedId = id;
     const p = people.find(item => item.id === id);
@@ -871,13 +883,10 @@ function openSidebar(id) {
 
 function fillSelect(inputId, currentVal, excludeId) {
     const inp = document.getElementById(inputId);
-    const listId = inputId.replace('inp', 'list');
-    const dl = document.getElementById(listId);
+    const dl = document.getElementById(inputId.replace('inp', 'list'));
     if (!inp) return;
-
-    const currentPerson = currentVal ? people.find(x => x.id === currentVal) : null;
-    inp.value = currentPerson ? (currentPerson.name || '') : '';
-
+    const cur = currentVal ? people.find(x => x.id === currentVal) : null;
+    inp.value = cur ? (cur.name || '') : '';
     if (dl) {
         dl.innerHTML = '';
         people.forEach(item => {
@@ -894,11 +903,9 @@ function resolvePersonIdFromInput(inputId, excludeId) {
     if (!inp) return null;
     const raw = inp.value.trim();
     if (!raw || raw.startsWith('—')) return null;
-
     const norm = raw.toLowerCase().replace(/ё/g, 'е');
     const exact = people.find(x => x.id !== excludeId && (x.name || '').trim().toLowerCase().replace(/ё/g, 'е') === norm);
     if (exact) return exact.id;
-
     const partial = people.find(x => x.id !== excludeId && (x.name || '').toLowerCase().replace(/ё/g, 'е').includes(norm));
     return partial ? partial.id : null;
 }
@@ -908,7 +915,6 @@ function closeSidebar() {
     sidebar.classList.remove('open');
     document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
 }
-
 function savePerson() {
     const p = people.find(item => item.id === selectedId);
     if (!p) return;
@@ -939,56 +945,44 @@ function savePerson() {
     }
 
     if (activeTreeIds.length === 1) {
-        const curTree = allTrees.find(t => t.id === activeTreeIds.at(0));
-        if (curTree) {
-            const orig = curTree.people.find(x => x.id === p.id);
-            if (orig) Object.assign(orig, p);
-        }
+        syncSingleTreeFromPeople();
     } else {
-        const findOrClone = (tree, mergedPerson) => {
-            if (!mergedPerson) return null;
-            const k = makePersonKey(mergedPerson);
-            let found = tree.people.find(x => (k && makePersonKey(x) === k) || x.name === mergedPerson.name);
-            if (!found) {
+        const findOnly = (tree, mp) => {
+            if (!mp) return null;
+            const k = makePersonKey(mp);
+            return tree.people.find(x => (k && makePersonKey(x) === k) || x.name === mp.name) || null;
+        };
+        const findOrClone = (tree, mp) => {
+            let found = findOnly(tree, mp);
+            if (!found && mp) {
                 found = {
                     id: Date.now() + Math.floor(Math.random() * 10000),
-                    name: mergedPerson.name, gender: mergedPerson.gender,
-                    birthDate: mergedPerson.birthDate, deathDate: mergedPerson.deathDate,
-                    isAlive: mergedPerson.isAlive, dates: mergedPerson.dates,
-                    bio: mergedPerson.bio || "", photo: mergedPerson.photo || "",
+                    name: mp.name, gender: mp.gender,
+                    birthDate: mp.birthDate, deathDate: mp.deathDate,
+                    isAlive: mp.isAlive, dates: mp.dates,
+                    bio: mp.bio || "", photo: mp.photo || "",
                     fid: null, mid: null, partner: null,
-                    x: mergedPerson.x, y: mergedPerson.y
+                    x: mp.x, y: mp.y
                 };
                 tree.people.push(found);
             }
             return found;
         };
-
-        const findOnly = (tree, mergedPerson) => {
-            if (!mergedPerson) return null;
-            const k = makePersonKey(mergedPerson);
-            return tree.people.find(x => (k && makePersonKey(x) === k) || x.name === mergedPerson.name) || null;
-        };
-
         const fObj = newFid ? people.find(x => x.id === newFid) : null;
         const mObj = newMid ? people.find(x => x.id === newMid) : null;
         const sObj = newPartnerId ? people.find(x => x.id === newPartnerId) : null;
-
         allTrees.forEach(t => {
             if (!activeTreeIds.includes(t.id)) return;
             const origP = findOnly(t, p);
             if (!origP) return;
-
             Object.assign(origP, {
                 name: p.name, gender: p.gender, birthDate: p.birthDate,
                 deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
                 bio: p.bio, photo: p.photo
             });
-
             const origF = findOnly(t, fObj);
             const origM = findOnly(t, mObj);
             const origS = sObj ? findOrClone(t, sObj) : null;
-
             if (origF) origP.fid = origF.id;
             if (origM) origP.mid = origM.id;
             origP.partner = origS ? origS.id : null;
@@ -1001,6 +995,7 @@ function savePerson() {
     render();
     saveData();
 }
+
 function addPerson() {
     const newPerson = {
         id: Date.now(), name: "Новый родственник", gender: "male",
@@ -1009,6 +1004,7 @@ function addPerson() {
         x: Math.round((300 - panX) / scale), y: Math.round((150 - panY) / scale)
     };
     people.push(newPerson);
+    syncSingleTreeFromPeople();
     render();
     openSidebar(newPerson.id);
     saveData();
@@ -1026,6 +1022,7 @@ function addChildForCurrent() {
         x: parent.x, y: parent.y + 185
     };
     people.push(newChild);
+    syncSingleTreeFromPeople();
     render();
     openSidebar(newChild.id);
     saveData();
@@ -1033,18 +1030,19 @@ function addChildForCurrent() {
 
 function deletePerson() {
     if (!selectedId || !confirm('Удалить этого человека из дерева?')) return;
+    const idToDelete = selectedId;
     people.forEach(p => {
-        if (p.fid === selectedId) p.fid = null;
-        if (p.mid === selectedId) p.mid = null;
-        if (p.partner === selectedId) p.partner = null;
+        if (p.fid === idToDelete) p.fid = null;
+        if (p.mid === idToDelete) p.mid = null;
+        if (p.partner === idToDelete) p.partner = null;
     });
-    const idx = people.findIndex(p => p.id === selectedId);
+    const idx = people.findIndex(p => p.id === idToDelete);
     if (idx !== -1) people.splice(idx, 1);
+    syncSingleTreeFromPeople();
     closeSidebar();
     render();
     saveData();
 }
-
 function updateTransform() {
     canvas.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')';
 }
@@ -1068,7 +1066,6 @@ function centerView() {
     scale = Math.min(Math.max(0.25, Math.min(rect.width / treeW, rect.height / treeH)), 1);
     panX = Math.round((rect.width - (maxX - minX) * scale) / 2 - minX * scale);
     panY = Math.round((rect.height - (maxY - minY) * scale) / 2 - minY * scale);
-
     canvas.style.transition = 'transform 0.4s ease';
     updateTransform();
     setTimeout(() => { canvas.style.transition = ''; }, 420);
@@ -1112,23 +1109,17 @@ window.addEventListener('mouseup', () => {
 viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
     const rect = viewport.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-
-    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    const newScale = Math.min(Math.max(0.25, scale * zoomFactor), 2.5);
-
-    panX = mouseX - (mouseX - panX) * (newScale / scale);
-    panY = mouseY - (mouseY - panY) * (newScale / scale);
-    scale = newScale;
-
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const ns = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5);
+    panX = mx - (mx - panX) * (ns / scale);
+    panY = my - (my - panY) * (ns / scale);
+    scale = ns;
     updateTransform();
 }, { passive: false });
 
 function getTouchDistance(t1, t2) {
-    const dx = t1.clientX - t2.clientX;
-    const dy = t1.clientY - t2.clientY;
-    return Math.sqrt(dx * dx + dy * dy);
+    return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
 }
 
 viewport.addEventListener('touchstart', (e) => {
@@ -1152,29 +1143,20 @@ viewport.addEventListener('touchmove', (e) => {
     if (e.touches.length === 1 && (touchMode === 'tap' || touchMode === 'pan')) {
         const nx = e.touches.item(0).clientX - startPanX;
         const ny = e.touches.item(0).clientY - startPanY;
-        if (Math.abs(nx - panX) > 4 || Math.abs(ny - panY) > 4) {
-            touchMode = 'pan';
-        }
-        panX = nx;
-        panY = ny;
+        if (Math.abs(nx - panX) > 4 || Math.abs(ny - panY) > 4) touchMode = 'pan';
+        panX = nx; panY = ny;
         updateTransform();
-    } else if (e.touches.length === 2 && touchMode === 'pinch') {
-        const currentDist = getTouchDistance(e.touches.item(0), e.touches.item(1));
-        if (initialPinchDist > 0) {
-            const newScale = Math.min(Math.max(0.25, initialScale * (currentDist / initialPinchDist)), 2.5);
-            const ratio = newScale / scale;
-            panX = pinchCenter.x - (pinchCenter.x - panX) * ratio;
-            panY = pinchCenter.y - (pinchCenter.y - panY) * ratio;
-            scale = newScale;
-            updateTransform();
-        }
+    } else if (e.touches.length === 2 && touchMode === 'pinch' && initialPinchDist > 0) {
+        const ns = Math.min(Math.max(0.25, initialScale * (getTouchDistance(e.touches.item(0), e.touches.item(1)) / initialPinchDist)), 2.5);
+        panX = pinchCenter.x - (pinchCenter.x - panX) * (ns / scale);
+        panY = pinchCenter.y - (pinchCenter.y - panY) * (ns / scale);
+        scale = ns;
+        updateTransform();
     }
 }, { passive: false });
 
 viewport.addEventListener('touchend', (e) => {
-    if (e.touches.length === 0) {
-        setTimeout(() => { touchMode = null; }, 50);
-    }
+    if (e.touches.length === 0) setTimeout(() => { touchMode = null; }, 50);
 });
 
 window.addEventListener('resize', updateModeUI);
@@ -1183,155 +1165,42 @@ async function exportOfflineHtml() {
     try {
         let cssText = "";
         try {
-            const cssRes = await fetch("style.css");
-            cssText = await cssRes.text();
+            cssText = await (await fetch("style.css")).text();
         } catch (e) {
-            Array.from(document.styleSheets).forEach(sheet => {
-                try {
-                    Array.from(sheet.cssRules).forEach(r => { cssText += r.cssText + "\n"; });
-                } catch (err) {}
+            Array.from(document.styleSheets).forEach(s => {
+                try { Array.from(s.cssRules).forEach(r => { cssText += r.cssText + "\n"; }); } catch (err) {}
             });
         }
-
-        const safeDataJson = JSON.stringify(people).replace(/<\/script>/gi, "<\\/script>");
-        const scriptLines = new Array(
-            'const SVG_NS = "http://www." + "w3.org" + "/2000/svg";',
-            'const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns=\'" + SVG_NS + "\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23cbd5e1\'/><circle cx=\'50\' cy=\'38\' r=\'18\' fill=\'%23ffffff\'/><path d=\'M20 88 C20 65, 80 65, 80 88\' fill=\'%23ffffff\'/></svg>";',
-            'const people = ' + safeDataJson + ';',
-            'let selectedId = null, scale = 1, panX = 100, panY = 60;',
-            'let isPanning = false, startPanX = 0, startPanY = 0, initialPinchDist = 0, initialScale = 1;',
-            'const viewport = document.getElementById("viewport");',
-            'const canvas = document.getElementById("canvas");',
-            'const cardsContainer = document.getElementById("cards");',
-            'const linesSvg = document.getElementById("lines");',
-            'const sidebar = document.getElementById("sidebar");',
-            'function formatDateRu(s) { if (!s) return ""; const p = s.split("-"); return p.length === 3 ? p.at(2) + "." + p.at(1) + "." + p.at(0) : s; }',
-            'function getDisplayDates(p) { if (p.birthDate || p.deathDate || p.isAlive) { const b = formatDateRu(p.birthDate) || "?"; return p.isAlive ? b + " — н.в." : b + " — " + (p.deathDate ? formatDateRu(p.deathDate) : "?"); } return p.dates || ""; }',
-            'function render() {',
-            '  cardsContainer.innerHTML = "";',
-            '  people.forEach(p => {',
-            '    const el = document.createElement("div");',
-            '    el.className = "card" + (p.gender === "female" ? " female" : "") + (p.id === selectedId ? " selected" : "");',
-            '    el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.dataset.id = p.id;',
-            '    el.innerHTML = "<img class=\\"card-avatar\\" src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div class=\\"card-info\\"><div class=\\"card-name\\">" + (p.name || "Без имени") + "</div><div class=\\"card-dates\\">" + getDisplayDates(p) + "</div></div>";',
-            '    el.addEventListener("click", (e) => { e.stopPropagation(); openSidebar(p.id); });',
-            '    cardsContainer.appendChild(el);',
-            '  });',
-            '  drawLines();',
-            '}',
-            'function createPath(d, color, dashed) {',
-            '  const path = document.createElementNS(SVG_NS, "path");',
-            '  path.setAttribute("d", d); path.setAttribute("stroke", color); path.setAttribute("stroke-width", "2.5"); path.setAttribute("fill", "none");',
-            '  if (dashed) path.setAttribute("stroke-dasharray", "6,6");',
-            '  linesSvg.appendChild(path);',
-            '}',
-            'function drawLines() {',
-            '  linesSvg.innerHTML = ""; const cardW = 220;',
-            '  people.forEach(p => {',
-            '    const childEl = cardsContainer.querySelector(".card[data-id=\\"" + p.id + "\\"]");',
-            '    if (p.partner && p.id < p.partner) {',
-            '      const s = people.find(x => x.id === p.partner);',
-            '      if (s) {',
-            '        const el2 = cardsContainer.querySelector(".card[data-id=\\"" + s.id + "\\"]");',
-            '        const h1 = childEl ? childEl.offsetHeight : 78, h2 = el2 ? el2.offsetHeight : 78;',
-            '        const lP = p.x <= s.x ? p : s, rP = p.x <= s.x ? s : p;',
-            '        const lH = p.x <= s.x ? h1 : h2, rH = p.x <= s.x ? h2 : h1;',
-            '        createPath("M " + (lP.x + cardW) + " " + (lP.y + lH / 2) + " L " + rP.x + " " + (rP.y + rH / 2), "#94a3b8", true);',
-            '      }',
-            '    }',
-            '    const f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid);',
-            '    const cX = p.x + cardW / 2, cY = p.y;',
-            '    if (f && m) {',
-            '      const fEl = cardsContainer.querySelector(".card[data-id=\\"" + f.id + "\\"]"), mEl = cardsContainer.querySelector(".card[data-id=\\"" + m.id + "\\"]");',
-            '      let sX, sY;',
-            '      if (f.partner === m.id) {',
-            '        const lP = f.x <= m.x ? f : m, rP = f.x <= m.x ? m : f;',
-            '        const lH = (f.x <= m.x ? fEl : mEl)?.offsetHeight || 78, rH = (f.x <= m.x ? mEl : fEl)?.offsetHeight || 78;',
-            '        sX = (lP.x + cardW + rP.x) / 2; sY = (lP.y + lH / 2 + rP.y + rH / 2) / 2;',
-            '      } else {',
-            '        sX = ((f.x + cardW / 2) + (m.x + cardW / 2)) / 2;',
-            '        sY = Math.max(f.y + (fEl ? fEl.offsetHeight : 78), m.y + (mEl ? mEl.offsetHeight : 78));',
-            '      }',
-            '      const midY = (sY + cY) / 2;',
-            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
-            '    } else if (f || m) {',
-            '      const par = f || m, pEl = cardsContainer.querySelector(".card[data-id=\\"" + par.id + "\\"]");',
-            '      const sX = par.x + cardW / 2, sY = par.y + (pEl ? pEl.offsetHeight : 78), midY = (sY + cY) / 2;',
-            '      createPath("M " + sX + " " + sY + " C " + sX + " " + midY + ", " + cX + " " + midY + ", " + cX + " " + cY, "#94a3b8", false);',
-            '    }',
-            '  });',
-            '}',
-            'function openSidebar(id) {',
-            '  selectedId = id; const p = people.find(x => x.id === id); if (!p) return;',
-            '  document.querySelectorAll(".card").forEach(c => c.classList.toggle("selected", Number(c.dataset.id) === id));',
-            '  document.getElementById("sideTitle").textContent = p.name || "Карточка";',
-            '  document.getElementById("previewPhoto").src = p.photo || DEFAULT_AVATAR;',
-            '  document.getElementById("viewName").textContent = p.name || "Не указано";',
-            '  document.getElementById("viewDates").textContent = getDisplayDates(p) || "Не указаны";',
-            '  document.getElementById("viewBio").textContent = p.bio || "Нет описания";',
-            '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner), kids = people.filter(x => x.fid === p.id || x.mid === p.id);',
-            '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name); if (kids.length) rels.push("Дети: " + kids.map(k => k.name).join(", "));',
-            '  document.getElementById("viewRelations").textContent = rels.length ? rels.join("\\n") : "Связи не указаны";',
-            '  sidebar.classList.add("open");',
-            '}',
-            'function closeSidebar() { selectedId = null; sidebar.classList.remove("open"); document.querySelectorAll(".card").forEach(c => c.classList.remove("selected")); }',
-            'function handleSearch() {',
-            '  const q = document.getElementById("searchInput").value.trim().toLowerCase(), box = document.getElementById("searchResults");',
-            '  if (!q) { box.classList.add("hidden"); return; }',
-            '  const list = people.filter(p => (p.name || "").toLowerCase().includes(q));',
-            '  box.innerHTML = !list.length ? "<div class=\\"search-empty\\">Никого не найдено</div>" : list.map(p => "<div class=\\"search-item\\" onclick=\\"focusOnPerson(" + p.id + ")\\"><img src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div><div class=\\"s-name\\">" + p.name + "</div><div class=\\"s-dates\\">" + getDisplayDates(p) + "</div></div></div>").join("");',
-            '  box.classList.remove("hidden");',
-            '}',
-            'function focusOnPerson(id) {',
-            '  const p = people.find(x => x.id === id); if (!p) return;',
-            '  document.getElementById("searchResults").classList.add("hidden");',
-            '  const r = viewport.getBoundingClientRect(); scale = 1;',
-            '  panX = Math.round(r.width / 2 - (p.x + 110)); panY = Math.round(r.height / 2 - (p.y + 40));',
-            '  canvas.style.transition = "transform 0.4s ease"; updateTransform();',
-            '  setTimeout(() => { canvas.style.transition = ""; }, 420); openSidebar(id);',
-            '}',
-            'function updateTransform() { canvas.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")"; }',
-            'function centerView(instant) {',
-            '  if (!people.length) { scale = 1; panX = 100; panY = 60; updateTransform(); return; }',
-            '  const r = viewport.getBoundingClientRect(); let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;',
-            '  people.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + 220); maxY = Math.max(maxY, p.y + 90); });',
-            '  scale = Math.min(Math.max(0.25, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
-            '  panX = Math.round((r.width - (maxX - minX) * scale) / 2 - minX * scale); panY = Math.round((r.height - (maxY - minY) * scale) / 2 - minY * scale);',
-            '  if (!instant) { canvas.style.transition = "transform 0.4s ease"; setTimeout(() => { canvas.style.transition = ""; }, 420); }',
-            '  updateTransform();',
-            '}',
-            'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
-            'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
-            'window.addEventListener("mouseup", () => { isPanning = false; });',
-            'viewport.addEventListener("wheel", e => { e.preventDefault(); const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, ns = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5); panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale); scale = ns; updateTransform(); }, { passive: false });',
-            'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
-            'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
-            'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
-            'function applyTheme(m) { const d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
-            'function changeTheme(m) { try { localStorage.setItem("familyTreeTheme", m); } catch(e) {} applyTheme(m); }',
-            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.remove("hidden"); }',
-            'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
-            'let initT = "system"; try { initT = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(initT);',
-            'render(); centerView(true);'
-        );
-        const lt = "<", gt = ">";
-        const openTag = lt + "script" + gt, closeTag = lt + "/script" + gt;
-        const headHtml = lt + "!DOCTYPE html" + gt + lt + "html lang=\"ru\"" + gt + lt + "head" + gt + lt + "meta charset=\"UTF-8\"" + gt + lt + "meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\"" + gt + lt + "title" + gt + "Семейное дерево (Оффлайн)" + lt + "/title" + gt + lt + "style" + gt + cssText + lt + "/style" + gt + lt + "/head" + gt + lt + "body" + gt;
-        const barHtml = lt + "div id=\"toolbar\"" + gt + lt + "div class=\"left-side\"" + gt + lt + "h1" + gt + "Семейное дерево" + lt + "/h1" + gt + lt + "span class=\"badge-mode\"" + gt + "Оффлайн-архив" + lt + "/span" + gt + lt + "/div" + gt + lt + "div class=\"search-wrap\"" + gt + lt + "input type=\"text\" id=\"searchInput\" placeholder=\"🔍 Поиск по ФИО...\" oninput=\"handleSearch()\"" + gt + lt + "div id=\"searchResults\" class=\"search-results hidden\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"btn-group\"" + gt + lt + "button class=\"secondary\" onclick=\"centerView()\"" + gt + "🎯 По центру" + lt + "/button" + gt + lt + "button class=\"secondary\" onclick=\"openSettings()\" title=\"Настройки\"" + gt + "⚙️" + lt + "/button" + gt + lt + "/div" + gt + lt + "/div" + gt;
-        const viewHtml = lt + "div id=\"viewport\"" + gt + lt + "div id=\"canvas\"" + gt + lt + "svg id=\"lines\"" + gt + lt + "/svg" + gt + lt + "div id=\"cards\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
-        const sideHtml = lt + "div id=\"sidebar\"" + gt + lt + "div class=\"sidebar-header\"" + gt + lt + "h2 id=\"sideTitle\"" + gt + "Карточка" + lt + "/h2" + gt + lt + "button class=\"close-btn\" onclick=\"closeSidebar()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt + lt + "div class=\"profile-photo-wrap\"" + gt + lt + "img id=\"previewPhoto\" class=\"profile-photo\" src=\"\" alt=\"\"" + gt + lt + "/div" + gt + lt + "div id=\"viewFields\"" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "ФИО" + lt + "/label" + gt + lt + "div id=\"viewName\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Даты жизни" + lt + "/label" + gt + lt + "div id=\"viewDates\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Близкие связи" + lt + "/label" + gt + lt + "div id=\"viewRelations\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Информация / Биография" + lt + "/label" + gt + lt + "div id=\"viewBio\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
-        const setHtml = lt + "div id=\"settingsOverlay\" class=\"hidden\" onclick=\"if(event.target===this) closeSettings()\"" + gt + lt + "div class=\"modal-box\"" + gt + lt + "div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;\"" + gt + lt + "h3 style=\"margin:0;\"" + gt + "Настройки" + lt + "/h3" + gt + lt + "button class=\"close-btn\" onclick=\"closeSettings()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Тема оформления" + lt + "/label" + gt + lt + "select id=\"themeSelect\" onchange=\"changeTheme(this.value)\"" + gt + lt + "option value=\"system\"" + gt + "Системная" + lt + "/option" + gt + lt + "option value=\"light\"" + gt + "Светлая" + lt + "/option" + gt + lt + "option value=\"dark\"" + gt + "Тёмная" + lt + "/option" + gt + lt + "/select" + gt + lt + "/div" + gt + lt + "div style=\"display:flex;justify-content:flex-end;margin-top:16px;\"" + gt + lt + "button onclick=\"closeSettings()\"" + gt + "Готово" + lt + "/button" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
-
-        const htmlParts = new Array(headHtml, barHtml, viewHtml, sideHtml, setHtml, openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, lt + "/body" + gt + lt + "/html" + gt);
-        const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
+        const safeJson = JSON.stringify(people).replace(/<\/script>/gi, "<\\/script>");
+        const js = [
+            'const people = ' + safeJson + ';',
+            'const SVG_NS = "http://w3.org";',
+            'const DEFAULT_AVATAR = "' + DEFAULT_AVATAR + '";',
+            'let selectedId = null, scale = 1, panX = 100, panY = 60, isPanning = false, sx = 0, sy = 0;',
+            'const vp = document.getElementById("viewport"), cv = document.getElementById("canvas");',
+            'const cc = document.getElementById("cards"), ls = document.getElementById("lines"), sb = document.getElementById("sidebar");',
+            'const fmt = s => { if (!s) return ""; const a = s.split("-"); return a.length === 3 ? a[2]+"."+a[1]+"."+a[0] : s; };',
+            'const dts = p => (p.birthDate||p.deathDate||p.isAlive) ? (fmt(p.birthDate)||"?")+" — "+(p.isAlive?"н.в.":(fmt(p.deathDate)||"?")) : (p.dates||"");',
+            'function render(){ cc.innerHTML=""; people.forEach(p=>{ const e=document.createElement("div"); e.className="card"+(p.gender==="female"?" female":"")+(p.id===selectedId?" selected":""); e.style.left=p.x+"px"; e.style.top=p.y+"px"; e.innerHTML="<img class=\\"card-avatar\\" src=\\""+(p.photo||DEFAULT_AVATAR)+"\\"><div class=\\"card-info\\"><div class=\\"card-name\\">"+(p.name||"Без имени")+"</div><div class=\\"card-dates\\">"+dts(p)+"</div></div>"; e.onclick=ev=>{ev.stopPropagation();openSb(p.id);}; cc.appendChild(e); }); ls.innerHTML=""; }',
+            'function openSb(id){ selectedId=id; const p=people.find(x=>x.id===id); if(!p)return; document.getElementById("sideTitle").textContent=p.name||"Карточка"; document.getElementById("previewPhoto").src=p.photo||DEFAULT_AVATAR; document.getElementById("viewName").textContent=p.name||""; document.getElementById("viewDates").textContent=dts(p); document.getElementById("viewBio").textContent=p.bio||""; sb.classList.add("open"); }',
+            'function closeSidebar(){ selectedId=null; sb.classList.remove("open"); }',
+            'vp.onmousedown=e=>{isPanning=true;sx=e.clientX-panX;sy=e.clientY-panY;};',
+            'window.onmousemove=e=>{if(isPanning){panX=e.clientX-sx;panY=e.clientY-sy;cv.style.transform="translate("+panX+"px,"+panY+"px) scale("+scale+")";}};',
+            'window.onmouseup=()=>{isPanning=false;}; render();'
+        ].join("\n");
+        const doc = '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Семейное дерево</title><style>' + cssText + '</style></head><body>' +
+            '<div id="viewport"><div id="canvas"><svg id="lines"></svg><div id="cards"></div></div></div>' +
+            '<div id="sidebar"><div class="sidebar-header"><h2 id="sideTitle"></h2><button class="close-btn" onclick="closeSidebar()">×</button></div>' +
+            '<div class="profile-photo-wrap"><img id="previewPhoto" class="profile-photo" src=""></div>' +
+            '<div id="viewFields"><div id="viewName"></div><div id="viewDates"></div><div id="viewBio"></div></div></div>' +
+            '<' + 'script>' + js + '</' + 'script></body></html>';
         const a = document.createElement("a");
-        a.href = url;
+        a.href = URL.createObjectURL(new Blob([doc], { type: "text/html;charset=utf-8" }));
         a.download = "Семейное_дерево_" + new Date().toISOString().slice(0, 10) + ".html";
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(a.href);
         statusEl.textContent = "Оффлайн-файл скачан";
     } catch (err) {
         statusEl.textContent = "Ошибка экспорта";
@@ -1339,9 +1208,7 @@ async function exportOfflineHtml() {
 }
 
 function applyTheme(mode) {
-    let isDark = false;
-    if (mode === "dark") isDark = true;
-    else if (mode === "system") isDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const isDark = mode === "dark" || (mode === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches));
     document.body.classList.toggle("dark-theme", isDark);
 }
 
@@ -1354,135 +1221,91 @@ function recalcRowsVerticalLayout() {
     if (!Array.isArray(people) || !people.length) return;
     const isLargeMode = document.body.classList.contains("large-cards");
     const isPhotosHidden = document.body.classList.contains("hide-photos");
-
-    // Группируем карточки по текущим горизонтальным рядам (с допуском 30px)
     const sortedByY = [...people].sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0));
     const rowGroups = new Array();
     sortedByY.forEach(p => {
         const py = Number(p.y) || 0;
-        const lastGroup = rowGroups.at(-1);
-        if (lastGroup && Math.abs(py - lastGroup.baseY) <= 40) {
-            lastGroup.items.push(p);
-        } else {
-            rowGroups.push({ baseY: py, items: new Array(p) });
-        }
+        const last = rowGroups.at(-1);
+        if (last && Math.abs(py - last.baseY) <= 40) last.items.push(p);
+        else rowGroups.push({ baseY: py, items: new Array(p) });
     });
-
     let curY = rowGroups.at(0).baseY;
     rowGroups.forEach(g => {
-        const rowHasPhotos = isLargeMode && !isPhotosHidden && g.items.some(p => Boolean(p.photo && p.photo.trim()));
+        const hasPh = isLargeMode && !isPhotosHidden && g.items.some(p => Boolean(p.photo && p.photo.trim()));
         g.items.forEach(p => { p.y = Math.round(curY); });
-        curY += rowHasPhotos ? 330 : 185;
+        curY += hasPh ? 330 : 185;
     });
-
     if (typeof render === "function") {
         render();
         if (typeof centerView === "function") centerView();
     }
 }
-
 function applyCardStyle(styleMode) {
     document.body.classList.toggle("large-cards", styleMode === "large");
     recalcRowsVerticalLayout();
 }
-
 function applyShowPhotos(show) {
     document.body.classList.toggle("hide-photos", !show);
     recalcRowsVerticalLayout();
 }
-
 function changeCardStyle(styleMode) {
     try { localStorage.setItem("familyTreeCardStyle", styleMode); } catch (e) {}
     applyCardStyle(styleMode);
 }
-
 (function initCardStyle() {
-    let savedStyle = "compact";
-    try { savedStyle = localStorage.getItem("familyTreeCardStyle") || "compact"; } catch (e) {}
-    applyCardStyle(savedStyle);
+    let saved = "compact";
+    try { saved = localStorage.getItem("familyTreeCardStyle") || "compact"; } catch (e) {}
+    applyCardStyle(saved);
 })();
-
 function getVerticalStep() {
-    const isLarge = document.body.classList.contains("large-cards");
-    const isHidden = document.body.classList.contains("hide-photos");
-    return (isLarge && !isHidden) ? 330 : 200;
+    return (document.body.classList.contains("large-cards") && !document.body.classList.contains("hide-photos")) ? 330 : 200;
 }
-
 function changeShowPhotos(show) {
     try { localStorage.setItem("familyTreeShowPhotos", show ? "1" : "0"); } catch (e) {}
     applyShowPhotos(show);
 }
-
 (function initShowPhotos() {
     let show = true;
-    try {
-        const raw = localStorage.getItem("familyTreeShowPhotos");
-        if (raw !== null) show = raw === "1";
-    } catch (e) {}
+    try { const raw = localStorage.getItem("familyTreeShowPhotos"); if (raw !== null) show = raw === "1"; } catch (e) {}
     applyShowPhotos(show);
 })();
-
 function applyShowGenderStripe(show) {
     document.body.classList.toggle("hide-gender-stripe", !show);
 }
-
 function changeShowGenderStripe(show) {
     try { localStorage.setItem("familyTreeShowGenderStripe", show ? "1" : "0"); } catch (e) {}
     applyShowGenderStripe(show);
 }
-
 (function initShowGenderStripe() {
     let show = true;
-    try {
-        const raw = localStorage.getItem("familyTreeShowGenderStripe");
-        if (raw !== null) show = raw === "1";
-    } catch (e) {}
+    try { const raw = localStorage.getItem("familyTreeShowGenderStripe"); if (raw !== null) show = raw === "1"; } catch (e) {}
     applyShowGenderStripe(show);
 })();
 
-const DEFAULT_TREE_PALETTE = [
-    "#10b981", // изумрудно-зелёный
-    "#a855f7", // ярко-фиолетовый
-    "#eab308", // насыщенный жёлтый
-    "#ef4444", // ярко-красный
-    "#22d3ee", // светло-бирюзовый
-    "#84cc16", // салатовый (лайм)
-    "#c084fc", // светло-сиреневый
-    "#f43f5e"  // кораллово-красный
-];
-
+const DEFAULT_TREE_PALETTE = ["#10b981", "#a855f7", "#eab308", "#ef4444", "#22d3ee", "#84cc16", "#c084fc", "#f43f5e"];
 function getTreeColorsConfig() {
-    try {
-        const raw = localStorage.getItem("familyTreeColors");
-        if (raw) return JSON.parse(raw);
-    } catch (e) {}
+    try { const raw = localStorage.getItem("familyTreeColors"); if (raw) return JSON.parse(raw); } catch (e) {}
     return {};
 }
-
 function saveTreeColorsConfig(cfg) {
     try { localStorage.setItem("familyTreeColors", JSON.stringify(cfg)); } catch (e) {}
 }
-
 function openTreeColorsModal() {
     renderTreeColorsList();
     document.getElementById("treeColorsOverlay").classList.remove("hidden");
 }
-
 function closeTreeColorsModal() {
     document.getElementById("treeColorsOverlay").classList.add("hidden");
 }
-
 function renderTreeColorsList() {
     const box = document.getElementById("treeColorsList");
     if (!box) return;
     box.innerHTML = "";
     const cfg = getTreeColorsConfig();
-
     allTrees.forEach((t, idx) => {
         const entry = cfg[t.id] || { enabled: false, color: DEFAULT_TREE_PALETTE[idx % DEFAULT_TREE_PALETTE.length] };
         const row = document.createElement("div");
         row.className = "color-row";
-
         const lbl = document.createElement("label");
         const cb = document.createElement("input");
         cb.type = "checkbox";
@@ -1490,139 +1313,79 @@ function renderTreeColorsList() {
         cb.onchange = () => toggleTreeColor(t.id, cb.checked);
         lbl.appendChild(cb);
         lbl.appendChild(document.createTextNode(" " + t.name));
-
         const inp = document.createElement("input");
         inp.type = "color";
         inp.value = entry.color;
-        inp.oninput = () => {
-            cb.checked = true;
-            setTreeColorValue(t.id, inp.value);
-        };
-
+        inp.oninput = () => { cb.checked = true; setTreeColorValue(t.id, inp.value); };
         row.appendChild(lbl);
         row.appendChild(inp);
         box.appendChild(row);
     });
 }
-
 function toggleTreeColor(treeId, enabled) {
     const cfg = getTreeColorsConfig();
     const idx = allTrees.findIndex(t => t.id === treeId);
-    const fallback = DEFAULT_TREE_PALETTE[Math.max(0, idx) % DEFAULT_TREE_PALETTE.length];
-    cfg[treeId] = { enabled: enabled, color: (cfg[treeId] && cfg[treeId].color) ? cfg[treeId].color : fallback };
+    const fb = DEFAULT_TREE_PALETTE[Math.max(0, idx) % DEFAULT_TREE_PALETTE.length];
+    cfg[treeId] = { enabled: enabled, color: (cfg[treeId] && cfg[treeId].color) ? cfg[treeId].color : fb };
     saveTreeColorsConfig(cfg);
     render();
 }
-
 function setTreeColorValue(treeId, hexColor) {
     const cfg = getTreeColorsConfig();
     cfg[treeId] = { enabled: true, color: hexColor };
     saveTreeColorsConfig(cfg);
     render();
 }
-
 function resetTreeColors() {
     saveTreeColorsConfig({});
     renderTreeColorsList();
     render();
 }
-
 function isBloodMemberOfTree(person, tree) {
     const pKey = makePersonKey(person);
     const normName = (person.name || "").trim().toLowerCase();
-    const findInTree = (t) => t.people.find(item => {
-        if (pKey) return makePersonKey(item) === pKey;
-        return (item.name || "").trim().toLowerCase() === normName;
-    });
-
+    const findInTree = (t) => t.people.find(item => pKey ? makePersonKey(item) === pKey : (item.name || "").trim().toLowerCase() === normName);
     const found = findInTree(tree);
     if (!found) return false;
-
     const spouse = found.partner ? tree.people.find(s => s.id === found.partner) : null;
-
     if (found.fid || found.mid) {
-        if (spouse && ((found.fid && found.fid === spouse.fid) || (found.mid && found.mid === spouse.mid))) {
-            return false;
-        }
-        // Если родители этого человека есть и в других деревьях, оставляем только то дерево,
-        // где эта ветка полнее (есть братья/сёстры или предки выше)
-        const treesWithParents = allTrees.filter(t => {
-            const m = findInTree(t);
-            return m && (m.fid || m.mid);
-        });
-        if (treesWithParents.length > 1) {
-            const getBranchScore = (t) => {
+        if (spouse && ((found.fid && found.fid === spouse.fid) || (found.mid && found.mid === spouse.mid))) return false;
+        const withParents = allTrees.filter(t => { const m = findInTree(t); return m && (m.fid || m.mid); });
+        if (withParents.length > 1) {
+            const score = (t) => {
                 const m = findInTree(t);
-                const siblings = t.people.filter(c => (m.fid && c.fid === m.fid) || (m.mid && c.mid === m.mid)).length;
+                const sib = t.people.filter(c => (m.fid && c.fid === m.fid) || (m.mid && c.mid === m.mid)).length;
                 const f = m.fid ? t.people.find(x => x.id === m.fid) : null;
                 const mo = m.mid ? t.people.find(x => x.id === m.mid) : null;
-                const grandparents = (f && (f.fid || f.mid) ? 1 : 0) + (mo && (mo.fid || mo.mid) ? 1 : 0);
-                return siblings * 2 + grandparents * 3;
+                return sib * 2 + ((f && (f.fid || f.mid) ? 1 : 0) + (mo && (mo.fid || mo.mid) ? 1 : 0)) * 3;
             };
-            const maxScore = Math.max(...treesWithParents.map(getBranchScore));
-            if (getBranchScore(tree) < maxScore) return false;
+            if (score(tree) < Math.max(...withParents.map(score))) return false;
         }
         return true;
     }
-
     if (spouse && (spouse.fid || spouse.mid)) return false;
-
     const kids = tree.people.filter(c => c.fid === found.id || c.mid === found.id);
-    if (kids.length > 0 && found.partner) {
-        const otherTreesHaveParents = allTrees.some(other => {
-            if (other.id === tree.id) return false;
-            const inOther = findInTree(other);
-            return inOther && (inOther.fid || inOther.mid);
-        });
-        if (otherTreesHaveParents) return false;
-    }
-
+    if (kids.length > 0 && found.partner && allTrees.some(o => o.id !== tree.id && (() => { const m = findInTree(o); return m && (m.fid || m.mid); })())) return false;
     return true;
 }
-
 function getPersonTreeColors(p) {
     const cfg = getTreeColorsConfig();
-    const matchedColors = [];
-
-    allTrees.forEach(t => {
-        const entry = cfg[t.id];
-        if (!entry || !entry.enabled) return;
-        if (isBloodMemberOfTree(p, t)) {
-            matchedColors.push(entry.color);
-        }
-    });
-
-    return matchedColors;
+    return allTrees.filter(t => cfg[t.id] && cfg[t.id].enabled && isBloodMemberOfTree(p, t)).map(t => cfg[t.id].color);
 }
-
 function openSettings() {
-    const saved = localStorage.getItem("familyTreeTheme") || "system";
-    const sel = document.getElementById("themeSelect");
-    if (sel) sel.value = saved;
-    const savedCardStyle = localStorage.getItem("familyTreeCardStyle") || "compact";
-    const cardSel = document.getElementById("cardStyleSelect");
-    if (cardSel) cardSel.value = savedCardStyle;
-    const showPhotos = (localStorage.getItem("familyTreeShowPhotos") ?? "1") === "1";
-    const photoCheck = document.getElementById("showPhotosCheck");
-    if (photoCheck) photoCheck.checked = showPhotos;
-    const showStripe = (localStorage.getItem("familyTreeShowGenderStripe") ?? "1") === "1";
-    const stripeCheck = document.getElementById("showGenderStripeCheck");
-    if (stripeCheck) stripeCheck.checked = showStripe;
-    document.getElementById("settingsOverlay").classList.remove("hidden");
+    const el = (id) => document.getElementById(id);
+    if (el("themeSelect")) el("themeSelect").value = localStorage.getItem("familyTreeTheme") || "system";
+    if (el("cardStyleSelect")) el("cardStyleSelect").value = localStorage.getItem("familyTreeCardStyle") || "compact";
+    if (el("showPhotosCheck")) el("showPhotosCheck").checked = (localStorage.getItem("familyTreeShowPhotos") ?? "1") === "1";
+    if (el("showGenderStripeCheck")) el("showGenderStripeCheck").checked = (localStorage.getItem("familyTreeShowGenderStripe") ?? "1") === "1";
+    el("settingsOverlay").classList.remove("hidden");
 }
-
-function closeSettings() {
-    document.getElementById("settingsOverlay").classList.add("hidden");
-}
-
+function closeSettings() { document.getElementById("settingsOverlay").classList.add("hidden"); }
 (function initTheme() {
-    const saved = localStorage.getItem("familyTreeTheme") || "system";
-    applyTheme(saved);
-    if (window.matchMedia) {
-        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-            if ((localStorage.getItem("familyTreeTheme") || "system") === "system") applyTheme("system");
-        });
-    }
+    applyTheme(localStorage.getItem("familyTreeTheme") || "system");
+    if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if ((localStorage.getItem("familyTreeTheme") || "system") === "system") applyTheme("system");
+    });
 })();
 function openTreesModal() {
     renderTreesList();
@@ -1630,36 +1393,25 @@ function openTreesModal() {
     if (addBox) addBox.classList.toggle('hidden', !isEditMode);
     document.getElementById('treesOverlay').classList.remove('hidden');
 }
-
-function closeTreesModal() {
-    document.getElementById('treesOverlay').classList.add('hidden');
-}
-
+function closeTreesModal() { document.getElementById('treesOverlay').classList.add('hidden'); }
 function renderTreesList() {
     const box = document.getElementById('treesList');
     box.innerHTML = '';
     allTrees.forEach(t => {
         const checked = activeTreeIds.includes(t.id) ? 'checked' : '';
         const delBtn = (isEditMode && allTrees.length > 1)
-            ? '<button class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteTree(\'' + t.id + '\')">✕</button>'
-            : '';
+            ? '<button class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteTree(\'' + t.id + '\')">✕</button>' : '';
         const row = document.createElement('div');
         row.className = 'tree-item';
         row.innerHTML = '<label><input type="checkbox" ' + checked + ' onchange="toggleTreeSelection(\'' + t.id + '\', this.checked)"> ' + t.name + ' <span style="color:#64748b;font-size:12px;">(' + t.people.length + ')</span></label>' + delBtn;
         box.appendChild(row);
     });
 }
-
 function toggleTreeSelection(id, isChecked) {
-    if (isChecked) {
-        if (!activeTreeIds.includes(id)) activeTreeIds.push(id);
-    } else {
-        if (activeTreeIds.length <= 1) { renderTreesList(); return; }
-        activeTreeIds = activeTreeIds.filter(x => x !== id);
-    }
+    if (isChecked) { if (!activeTreeIds.includes(id)) activeTreeIds.push(id); }
+    else { if (activeTreeIds.length <= 1) { renderTreesList(); return; } activeTreeIds = activeTreeIds.filter(x => x !== id); }
     applyActiveTrees();
 }
-
 function createNewTree() {
     const inp = document.getElementById('newTreeName');
     const name = inp.value.trim();
@@ -1672,7 +1424,6 @@ function createNewTree() {
     renderTreesList();
     saveData();
 }
-
 function deleteTree(id) {
     if (allTrees.length <= 1 || !confirm('Удалить эту родословную?')) return;
     allTrees = allTrees.filter(t => t.id !== id);
@@ -1682,252 +1433,152 @@ function deleteTree(id) {
     renderTreesList();
     saveData();
 }
-
 function extractBirthYear(p) {
-    const raw = (p.birthDate || p.dates || "").trim();
-    const match = raw.match(/\b(1[789]\d{2}|20\d{2})\b/);
-    return match ? match.at(0) : "";
+    const m = (p.birthDate || p.dates || "").trim().match(/\b(1[789]\d{2}|20\d{2})\b/);
+    return m ? m.at(0) : "";
 }
-
 function makePersonKey(p) {
-    const normName = (p.name || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
-    if (!normName) return "";
-    const year = extractBirthYear(p);
-    return year ? (normName + "|" + year) : normName;
+    const n = (p.name || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+    if (!n) return "";
+    const y = extractBirthYear(p);
+    return y ? (n + "|" + y) : n;
 }
-
 function applyActiveTrees() {
     try { localStorage.setItem("familyTreeActiveIds", JSON.stringify(activeTreeIds)); } catch (err) {}
-
     const btnTrees = document.getElementById('btnTrees');
     const selectedTrees = allTrees.filter(t => activeTreeIds.includes(t.id));
     if (!selectedTrees.length) return;
-
     if (selectedTrees.length === 1) {
         const single = selectedTrees.at(0);
         if (btnTrees) btnTrees.textContent = "🌳 " + single.name;
-
         const viewList = single.people.map(p => ({ ...p }));
         let tempId = -1;
-
         single.people.forEach(p => {
             if (p.partner && !viewList.some(x => x.id === p.partner)) {
                 const pKey = makePersonKey(p);
                 const normName = (p.name || "").trim().toLowerCase();
-
-                // Ищем этого же человека в других деревьях, чтобы подтянуть его супруга
-                for (const otherTree of allTrees) {
-                    if (otherTree.id === single.id) continue;
-                    const matchInOther = otherTree.people.find(item => {
-                        if (pKey) return makePersonKey(item) === pKey;
-                        return (item.name || "").trim().toLowerCase() === normName;
-                    });
-                    if (matchInOther && matchInOther.partner) {
-                        const extSpouse = otherTree.people.find(s => s.id === matchInOther.partner);
-                        if (extSpouse) {
-                            const spouseKey = makePersonKey(extSpouse);
-                            const alreadyShown = viewList.some(v =>
-                                (spouseKey && makePersonKey(v) === spouseKey) ||
-                                (v.name || "").trim().toLowerCase() === (extSpouse.name || "").trim().toLowerCase()
-                            );
-                            if (!alreadyShown) {
-                                const guestId = tempId--;
-                                const localP = viewList.find(v => v.id === p.id);
-                                if (localP) localP.partner = guestId;
-                                viewList.push({
-                                    ...extSpouse,
-                                    id: guestId,
-                                    fid: null,
-                                    mid: null,
-                                    partner: p.id,
-                                    x: p.x + 255,
-                                    y: p.y
-                                });
-                            }
-                            break;
+                for (const other of allTrees) {
+                    if (other.id === single.id) continue;
+                    const matchDirect = other.people.find(item => item.id === p.partner);
+                    const matchOther = other.people.find(item => pKey ? makePersonKey(item) === pKey : (item.name || "").trim().toLowerCase() === normName);
+                    const ext = (matchOther && matchOther.partner) ? other.people.find(s => s.id === matchOther.partner) : matchDirect;
+                    if (ext) {
+                        const sKey = makePersonKey(ext);
+                        if (!viewList.some(v => (sKey && makePersonKey(v) === sKey) || (v.name || "").trim().toLowerCase() === (ext.name || "").trim().toLowerCase())) {
+                            const guestId = tempId--;
+                            const localP = viewList.find(v => v.id === p.id);
+                            if (localP) localP.partner = guestId;
+                            viewList.push({ ...ext, id: guestId, fid: null, mid: null, partner: p.id, x: p.x + 255, y: p.y });
                         }
+                        break;
                     }
                 }
             }
         });
-
         people = normalizePeopleData(viewList);
         closeSidebar();
         render();
         centerView();
         return;
     }
-
     if (btnTrees) btnTrees.textContent = "🌳 Объединено (" + selectedTrees.length + ")";
-    if (isEditMode) {
-        isEditMode = false;
-        updateModeUI();
-    }
-
-    const mergedList = new Array();
-    const keyToMerged = new Map();
-    const oldIdToMergedId = new Map();
+    if (isEditMode) { isEditMode = false; updateModeUI(); }
+    const mergedList = new Array(), keyToMerged = new Map(), oldIdToMerged = new Map(), rawIdToMerged = new Map();
     let nextId = 1;
-
     selectedTrees.forEach((tree, tIdx) => {
         tree.people.forEach(p => {
-            const uid = tree.id + "_" + p.id;
-            const key = makePersonKey(p);
+            const uid = tree.id + "_" + p.id, key = makePersonKey(p);
             if (key && keyToMerged.has(key)) {
-                const existing = keyToMerged.get(key);
-                oldIdToMergedId.set(uid, existing.id);
-                if (!existing.photo && p.photo) existing.photo = p.photo;
-                if (!existing.birthDate && p.birthDate) existing.birthDate = p.birthDate;
-                if (!existing.deathDate && p.deathDate) existing.deathDate = p.deathDate;
-                if (p.isAlive) existing.isAlive = true;
-                if (p.bio && (!existing.bio || !existing.bio.includes(p.bio))) {
-                    existing.bio = existing.bio ? (existing.bio + "\n\n[" + tree.name + "]: " + p.bio) : p.bio;
-                }
+                const ex = keyToMerged.get(key);
+                oldIdToMerged.set(uid, ex.id);
+                if (!rawIdToMerged.has(p.id)) rawIdToMerged.set(p.id, ex.id);
+                if (!ex.photo && p.photo) ex.photo = p.photo;
+                if (!ex.birthDate && p.birthDate) ex.birthDate = p.birthDate;
+                if (!ex.deathDate && p.deathDate) ex.deathDate = p.deathDate;
+                if (p.isAlive) ex.isAlive = true;
+                if (p.bio && (!ex.bio || !ex.bio.includes(p.bio))) ex.bio = ex.bio ? (ex.bio + "\n\n[" + tree.name + "]: " + p.bio) : p.bio;
             } else {
-                const copy = {
-                    id: nextId++,
-                    name: p.name, gender: p.gender,
-                    birthDate: p.birthDate, deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates,
-                    bio: p.bio || "", photo: p.photo || "",
-                    fid: null, mid: null, partner: null,
-                    x: p.x + tIdx * 650, y: p.y
-                };
+                const copy = { id: nextId++, name: p.name, gender: p.gender, birthDate: p.birthDate, deathDate: p.deathDate, isAlive: p.isAlive, dates: p.dates, bio: p.bio || "", photo: p.photo || "", fid: null, mid: null, partner: null, x: p.x + tIdx * 650, y: p.y };
                 mergedList.push(copy);
-                oldIdToMergedId.set(uid, copy.id);
+                oldIdToMerged.set(uid, copy.id);
+                if (!rawIdToMerged.has(p.id)) rawIdToMerged.set(p.id, copy.id);
                 if (key) keyToMerged.set(key, copy);
             }
         });
     });
-
-    selectedTrees.forEach(tree => {
-        tree.people.forEach(p => {
-            const mId = oldIdToMergedId.get(tree.id + "_" + p.id);
-            const mPerson = mergedList.find(x => x.id === mId);
-            if (!mPerson) return;
-            if (p.fid && !mPerson.fid) mPerson.fid = oldIdToMergedId.get(tree.id + "_" + p.fid) || null;
-            if (p.mid && !mPerson.mid) mPerson.mid = oldIdToMergedId.get(tree.id + "_" + p.mid) || null;
-            if (p.partner && !mPerson.partner) mPerson.partner = oldIdToMergedId.get(tree.id + "_" + p.partner) || null;
-        });
-    });
-
+    const resolveRef = (tid, rid) => rid ? (oldIdToMerged.get(tid + "_" + rid) || rawIdToMerged.get(rid) || null) : null;
+    selectedTrees.forEach(tree => tree.people.forEach(p => {
+        const mp = mergedList.find(x => x.id === oldIdToMerged.get(tree.id + "_" + p.id));
+        if (!mp) return;
+        if (p.fid && !mp.fid) mp.fid = resolveRef(tree.id, p.fid);
+        if (p.mid && !mp.mid) mp.mid = resolveRef(tree.id, p.mid);
+        if (p.partner && !mp.partner) mp.partner = resolveRef(tree.id, p.partner);
+    }));
     people = normalizePeopleData(mergedList);
     closeSidebar();
     autoLayout(true);
 }
-
 function highlightConnections(personId) {
     const p = people.find(x => x.id === personId);
     if (!p) return;
-
-    const relatedSet = new Set();
-    relatedSet.add(p.id);
-    if (p.fid) relatedSet.add(p.fid);
-    if (p.mid) relatedSet.add(p.mid);
-    if (p.partner) relatedSet.add(p.partner);
-    people.forEach(child => {
-        if (child.fid === p.id || child.mid === p.id) relatedSet.add(child.id);
-    });
-
+    const rel = new Set([p.id]);
+    if (p.fid) rel.add(p.fid);
+    if (p.mid) rel.add(p.mid);
+    if (p.partner) rel.add(p.partner);
+    people.forEach(c => { if (c.fid === p.id || c.mid === p.id) rel.add(c.id); });
     canvas.classList.add('has-hover');
-    cardsContainer.querySelectorAll('.card').forEach(card => {
-        const cid = Number(card.dataset.id);
-        card.classList.toggle('highlighted', relatedSet.has(cid));
-    });
-    linesSvg.querySelectorAll('path').forEach(path => {
-        const relAttr = path.dataset.related || "";
-        const ids = relAttr.split(",").map(Number);
-        const isDirect = ids.includes(p.id);
-        const isParentsSpouseLine = Boolean(p.fid && p.mid && ids.length === 2 && ids.includes(p.fid) && ids.includes(p.mid));
-        path.classList.toggle('highlighted', isDirect || isParentsSpouseLine);
+    cardsContainer.querySelectorAll('.card').forEach(c => c.classList.toggle('highlighted', rel.has(Number(c.dataset.id))));
+    linesSvg.querySelectorAll('path').forEach(pt => {
+        const ids = (pt.dataset.related || "").split(",").map(Number);
+        pt.classList.toggle('highlighted', ids.includes(p.id) || Boolean(p.fid && p.mid && ids.length === 2 && ids.includes(p.fid) && ids.includes(p.mid)));
     });
 }
-
 function clearHighlightConnections() {
     canvas.classList.remove('has-hover');
     cardsContainer.querySelectorAll('.card.highlighted').forEach(c => c.classList.remove('highlighted'));
     linesSvg.querySelectorAll('path.highlighted').forEach(p => p.classList.remove('highlighted'));
 }
-
 function renderPersonTreesCheckboxes(person) {
     const box = document.getElementById('inpPersonTrees');
     if (!box) return;
     box.innerHTML = '';
     const pKey = makePersonKey(person);
-
     allTrees.forEach(t => {
-        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
-        const existsInTree = isCurrentTree || t.people.some(item => {
-            if (pKey) return makePersonKey(item) === pKey;
-            return (item.name || "").trim().toLowerCase() === (person.name || "").trim().toLowerCase();
-        });
-
+        const isCur = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
+        const exists = isCur || t.people.some(it => pKey ? makePersonKey(it) === pKey : (it.name || "").trim().toLowerCase() === (person.name || "").trim().toLowerCase());
         const lbl = document.createElement('label');
         lbl.style.cssText = 'display:flex; align-items:center; gap:8px; margin:0; font-weight:400; cursor:pointer; font-size:13px;';
-        lbl.innerHTML = '<input type="checkbox" value="' + t.id + '" ' + (existsInTree ? 'checked' : '') + ' style="width:auto; margin:0;"> ' + t.name;
+        lbl.innerHTML = '<input type="checkbox" value="' + t.id + '" ' + (exists ? 'checked' : '') + ' style="width:auto; margin:0;"> ' + t.name;
         box.appendChild(lbl);
     });
 }
-
 function syncPersonAcrossTrees(person) {
     const box = document.getElementById('inpPersonTrees');
     if (!box) return;
-    const checkedIds = Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+    const checked = Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
     const pKey = makePersonKey(person);
     const normName = (person.name || "").trim().toLowerCase();
-
     allTrees.forEach(t => {
-        const isCurrentTree = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
-        const matchIdx = t.people.findIndex(item => {
-            if (isCurrentTree) return item.id === person.id;
-            if (pKey) return makePersonKey(item) === pKey;
-            return (item.name || "").trim().toLowerCase() === normName;
-        });
-
-        if (checkedIds.includes(t.id)) {
-            if (matchIdx === -1) {
-                t.people.push({
-                    id: Date.now() + Math.floor(Math.random() * 1000),
-                    name: person.name, gender: person.gender,
-                    birthDate: person.birthDate, deathDate: person.deathDate,
-                    isAlive: person.isAlive, dates: person.dates,
-                    bio: person.bio, photo: person.photo,
-                    fid: null, mid: null, partner: null,
-                    x: person.x, y: person.y
-                });
-            } else if (!isCurrentTree) {
-                const target = t.people.at(matchIdx);
-                target.name = person.name;
-                target.gender = person.gender;
-                target.birthDate = person.birthDate;
-                target.deathDate = person.deathDate;
-                target.isAlive = person.isAlive;
-                target.dates = person.dates;
-                target.bio = person.bio;
-                if (person.photo) target.photo = person.photo;
+        const isCur = activeTreeIds.length === 1 && activeTreeIds.at(0) === t.id;
+        const idx = t.people.findIndex(it => isCur ? it.id === person.id : (pKey ? makePersonKey(it) === pKey : (it.name || "").trim().toLowerCase() === normName));
+        if (checked.includes(t.id)) {
+            if (idx === -1) t.people.push({ id: Date.now() + Math.floor(Math.random() * 1000), name: person.name, gender: person.gender, birthDate: person.birthDate, deathDate: person.deathDate, isAlive: person.isAlive, dates: person.dates, bio: person.bio, photo: person.photo, fid: null, mid: null, partner: null, x: person.x, y: person.y });
+            else if (!isCur) {
+                const tg = t.people.at(idx);
+                Object.assign(tg, { name: person.name, gender: person.gender, birthDate: person.birthDate, deathDate: person.deathDate, isAlive: person.isAlive, dates: person.dates, bio: person.bio });
+                if (person.photo) tg.photo = person.photo;
             }
-        } else if (!isCurrentTree && matchIdx !== -1) {
-            const removedId = t.people.at(matchIdx).id;
-            t.people.forEach(m => {
-                if (m.fid === removedId) m.fid = null;
-                if (m.mid === removedId) m.mid = null;
-                if (m.partner === removedId) m.partner = null;
-            });
-            t.people.splice(matchIdx, 1);
+        } else if (!isCur && idx !== -1) {
+            const remId = t.people.at(idx).id;
+            t.people.forEach(m => { if (m.fid === remId) m.fid = null; if (m.mid === remId) m.mid = null; if (m.partner === remId) m.partner = null; });
+            t.people.splice(idx, 1);
         }
     });
 }
-
 ['inpFather', 'inpMother', 'inpPartner', 'inpGender'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) {
-        el.addEventListener('change', () => {
-            if (isEditMode && selectedId) {
-                savePerson();
-            }
-        });
-    }
+    if (el) el.addEventListener('change', () => { if (isEditMode && selectedId) savePerson(); });
 });
-
 updateModeUI();
 updateTransform();
 loadData();
