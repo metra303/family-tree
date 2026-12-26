@@ -1126,18 +1126,19 @@
         },
         {
           "id": 1798303804002,
-          "name": "Новый родственник",
+          "name": "Епрев Яков Дмитриевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1853",
           "deathDate": "",
-          "dates": "",
+          "dates": "1853 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303666537,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4326,
-          "y": 1228
+          "y": 1228,
+          "isAlive": false
         }
       ]
     }
