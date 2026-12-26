@@ -950,18 +950,19 @@
         },
         {
           "id": 1798301999194,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Токарева Аграфена Михайловна",
+          "gender": "female",
+          "birthDate": "1893",
           "deathDate": "",
-          "dates": "",
+          "dates": "1893 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3461,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
