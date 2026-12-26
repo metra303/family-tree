@@ -790,18 +790,19 @@
         },
         {
           "id": 1798301285491,
-          "name": "Новый родственник",
+          "name": "Токарев Корнил Федотович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1775",
           "deathDate": "",
-          "dates": "",
+          "dates": "1775 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798300645227,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3943,
-          "y": 405
+          "y": 405,
+          "isAlive": false
         }
       ]
     }
