@@ -1238,18 +1238,19 @@
         },
         {
           "id": 1798304317728,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Русакова(Токарева) Лидия Ивановна",
+          "gender": "female",
+          "birthDate": "03.04.1910",
+          "deathDate": "19.09.2000",
+          "dates": "03.04.1910 — 19.09.2000",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2971,
-          "y": 1587
+          "y": 1587,
+          "isAlive": false
         }
       ]
     }
