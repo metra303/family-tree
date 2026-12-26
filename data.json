@@ -1078,18 +1078,19 @@
         },
         {
           "id": 1798303607281,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Епрева Агафья Савельевна",
+          "gender": "female",
+          "birthDate": "1804",
           "deathDate": "",
-          "dates": "",
+          "dates": "1804 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4326,
-          "y": 699
+          "y": 699,
+          "isAlive": false
         }
       ]
     }
