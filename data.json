@@ -662,18 +662,19 @@
         },
         {
           "id": 1798300564866,
-          "name": "Новый родственник",
+          "name": "Токарев Никита Митрофанович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1719",
           "deathDate": "",
-          "dates": "",
+          "dates": "1719 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3090,
-          "y": 100
+          "y": 100,
+          "isAlive": false
         }
       ]
     }
