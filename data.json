@@ -686,7 +686,7 @@
           "bio": "",
           "fid": 1798300564866,
           "mid": null,
-          "partner": null,
+          "partner": 1798300765852,
           "photo": "",
           "x": 3090,
           "y": 243,
@@ -694,18 +694,19 @@
         },
         {
           "id": 1798300765852,
-          "name": "Новый родственник",
+          "name": "Крестьянщикова Анна Яковлевна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1740",
           "deathDate": "",
-          "dates": "",
+          "dates": "1740 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798300645227,
           "photo": "",
           "x": 3379,
-          "y": 243
+          "y": 243,
+          "isAlive": false
         }
       ]
     }
