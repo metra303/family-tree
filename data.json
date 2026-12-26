@@ -854,18 +854,19 @@
         },
         {
           "id": 1798301570129,
-          "name": "Новый родственник",
+          "name": "Токарев Василий Семенович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1844",
           "deathDate": "",
-          "dates": "",
+          "dates": "1844 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798301438204,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2846,
-          "y": 1017
+          "y": 1017,
+          "isAlive": false
         }
       ]
     }
