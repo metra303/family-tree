@@ -1094,18 +1094,19 @@
         },
         {
           "id": 1798303666537,
-          "name": "Новый родственник",
+          "name": "Епрев Дмитрий Ильич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1830",
           "deathDate": "",
-          "dates": "",
+          "dates": "1830 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303531354,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4480,
-          "y": 1017
+          "y": 1017,
+          "isAlive": false
         }
       ]
     }
