@@ -1046,18 +1046,19 @@
         },
         {
           "id": 1798303441155,
-          "name": "Новый родственник",
+          "name": "Епрев Тихон Степанович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1781",
           "deathDate": "",
-          "dates": "",
+          "dates": "1781 — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798303308147,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4621,
-          "y": 551
+          "y": 551,
+          "isAlive": false
         }
       ]
     }
