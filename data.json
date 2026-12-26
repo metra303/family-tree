@@ -918,18 +918,19 @@
         },
         {
           "id": 1798301869109,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Токарева Настасья Михайловна",
+          "gender": "female",
+          "birthDate": "1888",
           "deathDate": "",
-          "dates": "",
+          "dates": "1888 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2940,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
