@@ -894,7 +894,7 @@
           "bio": "",
           "fid": 1798301570129,
           "mid": 1798301664518,
-          "partner": null,
+          "partner": 1798301810867,
           "photo": "",
           "x": 3021,
           "y": 1228,
@@ -902,18 +902,19 @@
         },
         {
           "id": 1798301810867,
-          "name": "Новый родственник",
+          "name": "Токарева Федора Осиповна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "1866",
           "deathDate": "",
-          "dates": "",
+          "dates": "1866 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798301744372,
           "photo": "",
           "x": 3322,
-          "y": 1228
+          "y": 1228,
+          "isAlive": false
         }
       ]
     }
