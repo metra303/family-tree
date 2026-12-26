@@ -870,18 +870,19 @@
         },
         {
           "id": 1798301664518,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Токарева Акулина Егоровна",
+          "gender": "female",
+          "birthDate": "1842",
           "deathDate": "",
-          "dates": "",
+          "dates": "1842 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3172,
-          "y": 1017
+          "y": 1017,
+          "isAlive": false
         }
       ]
     }
