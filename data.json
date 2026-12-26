@@ -1158,18 +1158,19 @@
         },
         {
           "id": 1798303952043,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Епрева Ксения Яковлевна",
+          "gender": "female",
+          "birthDate": "1884",
           "deathDate": "",
-          "dates": "",
+          "dates": "1884 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4014,
-          "y": 1414
+          "y": 1414,
+          "isAlive": false
         }
       ]
     }
