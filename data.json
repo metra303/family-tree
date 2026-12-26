@@ -1014,18 +1014,19 @@
         },
         {
           "id": 1798303308147,
-          "name": "Новый родственник",
+          "name": "Епрев Степан Яковлевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1750",
+          "deathDate": "1798",
+          "dates": "1750 — 1798",
           "bio": "",
-          "fid": null,
+          "fid": 1798303193422,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4493,
-          "y": 405
+          "y": 405,
+          "isAlive": false
         }
       ]
     }
