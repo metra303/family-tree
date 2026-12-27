@@ -1492,18 +1492,20 @@
         },
         {
           "id": 1798361710273,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Девочка(?)",
+          "gender": "female",
+          "birthDate": "1945",
+          "deathDate": "1945",
+          "dates": "1945 — 1945",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3767,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
