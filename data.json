@@ -1449,7 +1449,7 @@
           "bio": "",
           "fid": 1797350644798,
           "mid": 1798304317728,
-          "partner": null,
+          "partner": 1798361531405,
           "photo": "",
           "x": 2979,
           "y": 2033,
@@ -1458,18 +1458,20 @@
         },
         {
           "id": 1798361531405,
-          "name": "Новый родственник",
+          "name": "Куприянов Юрий Васильевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "30.04.1935.",
+          "deathDate": "17.09.2001.",
+          "dates": "30.04.1935. — 17.09.2001.",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798361445017,
           "photo": "",
           "x": 3260,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
