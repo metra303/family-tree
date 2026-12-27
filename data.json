@@ -1543,18 +1543,20 @@
         },
         {
           "id": 1798364055708,
-          "name": "Новый родственник",
+          "name": "Русаков Михаил",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1947",
+          "deathDate": "1947",
+          "dates": "1947 — 1947",
           "bio": "",
-          "fid": null,
+          "fid": 1797350644798,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4563,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
