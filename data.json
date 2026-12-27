@@ -1568,7 +1568,7 @@
           "bio": "",
           "fid": 1797350644798,
           "mid": 1798304317728,
-          "partner": null,
+          "partner": 1798364210775,
           "photo": "",
           "x": 4819,
           "y": 2033,
@@ -1577,18 +1577,20 @@
         },
         {
           "id": 1798364210775,
-          "name": "Новый родственник",
+          "name": "Логинов Валерий Алексеевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "10.10.1946.",
+          "deathDate": "17.08.2025.",
+          "dates": "10.10.1946. — 17.08.2025.",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798364122599,
           "photo": "",
           "x": 5095,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
