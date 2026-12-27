@@ -1322,18 +1322,20 @@
         },
         {
           "id": 1798360938643,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Девочка(?)",
+          "gender": "female",
+          "birthDate": "1930",
+          "deathDate": "1930",
+          "dates": "1930 — 1930",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1205,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
