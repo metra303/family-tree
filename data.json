@@ -1560,18 +1560,20 @@
         },
         {
           "id": 1798364122599,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Логинова(Русакова) Валентина Николаевна",
+          "gender": "female",
+          "birthDate": "01.02.1952.",
           "deathDate": "",
-          "dates": "",
+          "dates": "01.02.1952. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4819,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
