@@ -1390,18 +1390,20 @@
         },
         {
           "id": 1798361229887,
-          "name": "Новый родственник",
+          "name": "Русаков Илья(?)",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1934",
+          "deathDate": "1934",
+          "dates": "1934 — 1934",
           "bio": "",
-          "fid": null,
+          "fid": 1797350644798,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2196,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
