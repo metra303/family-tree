@@ -1363,10 +1363,12 @@ async function exportOfflineHtml() {
             'function render() {',
             '  cardsContainer.innerHTML = "";',
             '  people.forEach(p => {',
+            '    const hasPhoto = Boolean(p.photo && p.photo.trim());',
             '    const el = document.createElement("div");',
-            '    el.className = "card" + (p.gender === "female" ? " female" : "") + (p.id === selectedId ? " selected" : "");',
+            '    el.className = "card" + (p.gender === "female" ? " female" : "") + (p.id === selectedId ? " selected" : "") + (!hasPhoto ? " no-photo" : "");',
             '    el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.dataset.id = p.id;',
-            '    el.innerHTML = "<img class=\\"card-avatar\\" src=\\"" + (p.photo || DEFAULT_AVATAR) + "\\"><div class=\\"card-info\\"><div class=\\"card-name\\">" + (p.name || "Без имени") + "</div><div class=\\"card-dates\\">" + getDisplayDates(p) + "</div></div>";',
+            '    const imgHtml = hasPhoto ? "<img class=\\"card-avatar\\" src=\\"" + p.photo + "\\">" : "";',
+            '    el.innerHTML = imgHtml + "<div class=\\"card-info\\"><div class=\\"card-name\\">" + (p.name || "Без имени") + "</div><div class=\\"card-dates\\">" + getDisplayDates(p) + "</div></div>";',
             '    el.addEventListener("click", (e) => { e.stopPropagation(); openSidebar(p.id); });',
             '    cardsContainer.appendChild(el);',
             '  });',
@@ -1453,6 +1455,33 @@ async function exportOfflineHtml() {
             '  if (!instant) { canvas.style.transition = "transform 0.4s ease"; setTimeout(() => { canvas.style.transition = ""; }, 420); }',
             '  updateTransform();',
             '}',
+            'function recalcRowsVerticalLayout() {',
+            '  if (!people.length) return;',
+            '  const isLarge = document.body.classList.contains("large-cards");',
+            '  const isHidden = document.body.classList.contains("hide-photos");',
+            '  const sorted = [...people].sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0));',
+            '  const groups = new Array();',
+            '  sorted.forEach(p => { const py = Number(p.y) || 0, last = groups.at(-1); if (last && Math.abs(py - last.baseY) <= 40) last.items.push(p); else groups.push({ baseY: py, items: new Array(p) }); });',
+            '  let curY = groups.at(0).baseY;',
+            '  groups.forEach(g => { const hasPh = isLarge && !isHidden && g.items.some(p => Boolean(p.photo && p.photo.trim())); g.items.forEach(p => { p.y = Math.round(curY); }); curY += hasPh ? 330 : 185; });',
+            '  render(); centerView(true);',
+            '}',
+            'function readStore(k, fb) { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch(e) { return fb; } }',
+            'function writeStore(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }',
+            'function applyTheme(m) { const d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
+            'function changeTheme(m) { writeStore("familyTreeTheme", m); applyTheme(m); }',
+            'function changeCardStyle(m) { writeStore("familyTreeCardStyle", m); document.body.classList.toggle("large-cards", m === "large"); recalcRowsVerticalLayout(); }',
+            'function changeShowPhotos(s) { writeStore("familyTreeShowPhotos", s ? "1" : "0"); document.body.classList.toggle("hide-photos", !s); recalcRowsVerticalLayout(); }',
+            'function changeShowGenderStripe(s) { writeStore("familyTreeShowGenderStripe", s ? "1" : "0"); document.body.classList.toggle("hide-gender-stripe", !s); }',
+            'function openSettings() {',
+            '  const el = id => document.getElementById(id);',
+            '  if (el("themeSelect")) el("themeSelect").value = readStore("familyTreeTheme", "system");',
+            '  if (el("cardStyleSelect")) el("cardStyleSelect").value = readStore("familyTreeCardStyle", "compact");',
+            '  if (el("showPhotosCheck")) el("showPhotosCheck").checked = readStore("familyTreeShowPhotos", "1") === "1";',
+            '  if (el("showGenderStripeCheck")) el("showGenderStripeCheck").checked = readStore("familyTreeShowGenderStripe", "1") === "1";',
+            '  if (el("settingsOverlay")) el("settingsOverlay").classList.remove("hidden");',
+            '}',
+            'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
             'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
             'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
             'window.addEventListener("mouseup", () => { isPanning = false; });',
@@ -1460,12 +1489,11 @@ async function exportOfflineHtml() {
             'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
             'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
             'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
-            'function applyTheme(m) { const d = m === "dark" || (m === "system" && Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)); document.body.classList.toggle("dark-theme", d); }',
-            'function changeTheme(m) { try { localStorage.setItem("familyTreeTheme", m); } catch(e) {} applyTheme(m); }',
-            'function openSettings() { let s = "system"; try { s = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} const el = document.getElementById("themeSelect"); if (el) el.value = s; const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.remove("hidden"); }',
-            'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
-            'let initT = "system"; try { initT = localStorage.getItem("familyTreeTheme") || "system"; } catch(e) {} applyTheme(initT);',
-            'render(); centerView(true);'
+            'applyTheme(readStore("familyTreeTheme", "system"));',
+            'document.body.classList.toggle("large-cards", readStore("familyTreeCardStyle", "compact") === "large");',
+            'document.body.classList.toggle("hide-photos", readStore("familyTreeShowPhotos", "1") !== "1");',
+            'document.body.classList.toggle("hide-gender-stripe", readStore("familyTreeShowGenderStripe", "1") !== "1");',
+            'recalcRowsVerticalLayout();'
         );
         const lt = "<", gt = ">";
         const openTag = lt + "script" + gt, closeTag = lt + "/script" + gt;
@@ -1473,7 +1501,15 @@ async function exportOfflineHtml() {
         const barHtml = lt + "div id=\"toolbar\"" + gt + lt + "div class=\"left-side\"" + gt + lt + "h1" + gt + "Семейное дерево" + lt + "/h1" + gt + lt + "span class=\"badge-mode\"" + gt + "Оффлайн-архив" + lt + "/span" + gt + lt + "/div" + gt + lt + "div class=\"search-wrap\"" + gt + lt + "input type=\"text\" id=\"searchInput\" placeholder=\"🔍 Поиск по ФИО...\" oninput=\"handleSearch()\"" + gt + lt + "div id=\"searchResults\" class=\"search-results hidden\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"btn-group\"" + gt + lt + "button class=\"secondary\" onclick=\"centerView()\"" + gt + "🎯 По центру" + lt + "/button" + gt + lt + "button class=\"secondary\" onclick=\"openSettings()\" title=\"Настройки\"" + gt + "⚙️" + lt + "/button" + gt + lt + "/div" + gt + lt + "/div" + gt;
         const viewHtml = lt + "div id=\"viewport\"" + gt + lt + "div id=\"canvas\"" + gt + lt + "svg id=\"lines\"" + gt + lt + "/svg" + gt + lt + "div id=\"cards\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
         const sideHtml = lt + "div id=\"sidebar\"" + gt + lt + "div class=\"sidebar-header\"" + gt + lt + "h2 id=\"sideTitle\"" + gt + "Карточка" + lt + "/h2" + gt + lt + "button class=\"close-btn\" onclick=\"closeSidebar()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt + lt + "div class=\"profile-photo-wrap\"" + gt + lt + "img id=\"previewPhoto\" class=\"profile-photo\" src=\"\" alt=\"\"" + gt + lt + "/div" + gt + lt + "div id=\"viewFields\"" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "ФИО" + lt + "/label" + gt + lt + "div id=\"viewName\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Даты жизни" + lt + "/label" + gt + lt + "div id=\"viewDates\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Близкие связи" + lt + "/label" + gt + lt + "div id=\"viewRelations\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Информация / Биография" + lt + "/label" + gt + lt + "div id=\"viewBio\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
-        const setHtml = lt + "div id=\"settingsOverlay\" class=\"hidden\" onclick=\"if(event.target===this) closeSettings()\"" + gt + lt + "div class=\"modal-box\"" + gt + lt + "div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;\"" + gt + lt + "h3 style=\"margin:0;\"" + gt + "Настройки" + lt + "/h3" + gt + lt + "button class=\"close-btn\" onclick=\"closeSettings()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Тема оформления" + lt + "/label" + gt + lt + "select id=\"themeSelect\" onchange=\"changeTheme(this.value)\"" + gt + lt + "option value=\"system\"" + gt + "Системная" + lt + "/option" + gt + lt + "option value=\"light\"" + gt + "Светлая" + lt + "/option" + gt + lt + "option value=\"dark\"" + gt + "Тёмная" + lt + "/option" + gt + lt + "/select" + gt + lt + "/div" + gt + lt + "div style=\"display:flex;justify-content:flex-end;margin-top:16px;\"" + gt + lt + "button onclick=\"closeSettings()\"" + gt + "Готово" + lt + "/button" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
+        const setHtml = lt + "div id=\"settingsOverlay\" class=\"hidden\" onclick=\"if(event.target===this) closeSettings()\"" + gt +
+            lt + "div class=\"modal-box\"" + gt +
+            lt + "div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;\"" + gt + lt + "h3 style=\"margin:0;\"" + gt + "Настройки" + lt + "/h3" + gt + lt + "button class=\"close-btn\" onclick=\"closeSettings()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "Тема оформления" + lt + "/label" + gt + lt + "select id=\"themeSelect\" onchange=\"changeTheme(this.value)\"" + gt + lt + "option value=\"system\"" + gt + "Системная" + lt + "/option" + gt + lt + "option value=\"light\"" + gt + "Светлая" + lt + "/option" + gt + lt + "option value=\"dark\"" + gt + "Тёмная" + lt + "/option" + gt + lt + "/select" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "Вид карточек" + lt + "/label" + gt + lt + "select id=\"cardStyleSelect\" onchange=\"changeCardStyle(this.value)\"" + gt + lt + "option value=\"compact\"" + gt + "Компактные" + lt + "/option" + gt + lt + "option value=\"large\"" + gt + "Крупные с фото" + lt + "/option" + gt + lt + "/select" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label style=\"display:flex;align-items:center;gap:8px;cursor:pointer;\"" + gt + lt + "input type=\"checkbox\" id=\"showPhotosCheck\" style=\"width:auto;margin:0;\" onchange=\"changeShowPhotos(this.checked)\"" + gt + " Показывать фотографии" + lt + "/label" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label style=\"display:flex;align-items:center;gap:8px;cursor:pointer;\"" + gt + lt + "input type=\"checkbox\" id=\"showGenderStripeCheck\" style=\"width:auto;margin:0;\" onchange=\"changeShowGenderStripe(this.checked)\"" + gt + " Цветная полоса пола" + lt + "/label" + gt + lt + "/div" + gt +
+            lt + "div style=\"display:flex;justify-content:flex-end;margin-top:16px;\"" + gt + lt + "button onclick=\"closeSettings()\"" + gt + "Готово" + lt + "/button" + gt + lt + "/div" + gt +
+            lt + "/div" + gt + lt + "/div" + gt;
 
         const htmlParts = new Array(headHtml, barHtml, viewHtml, sideHtml, setHtml, openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, lt + "/body" + gt + lt + "/html" + gt);
         const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
