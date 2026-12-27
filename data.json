@@ -1441,18 +1441,20 @@
         },
         {
           "id": 1798361445017,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Куприянова(Русакова) Анна Николаевна",
+          "gender": "female",
+          "birthDate": "26.05.1938.",
+          "deathDate": "03.11.2011.",
+          "dates": "26.05.1938. — 03.11.2011.",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2979,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
