@@ -1526,18 +1526,20 @@
         },
         {
           "id": 1798363967433,
-          "name": "Новый родственник",
+          "name": "Русаков Владимир Николаевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "01.10.1946.",
+          "deathDate": "12.03.2013.",
+          "dates": "01.10.1946. — 12.03.2013.",
           "bio": "",
-          "fid": null,
+          "fid": 1797350644798,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4308,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
