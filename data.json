@@ -1407,18 +1407,20 @@
         },
         {
           "id": 1798361284216,
-          "name": "Новый родственник",
+          "name": "Русаков Василий Николаевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "26.03.1935.",
+          "deathDate": "17.06.2015.",
+          "dates": "26.03.1935. — 17.06.2015.",
           "bio": "",
-          "fid": null,
+          "fid": 1797350644798,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2448,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
