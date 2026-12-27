@@ -1305,18 +1305,20 @@
         },
         {
           "id": 1798360822948,
-          "name": "Новый родственник",
+          "name": "Мальчик(?)",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1929",
+          "deathDate": "1929",
+          "dates": "1929 — 1929",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 971,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
