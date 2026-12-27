@@ -1424,18 +1424,20 @@
         },
         {
           "id": 1798361366932,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Русакова(Канащук) Мария Петровна",
+          "gender": "female",
+          "birthDate": "09.11.1936.",
+          "deathDate": "17.05.2012.",
+          "dates": "09.11.1936. — 17.05.2012.",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2719,
-          "y": 2033
+          "y": 2033,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
