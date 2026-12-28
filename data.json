@@ -1692,8 +1692,8 @@
         },
         {
           "id": 1798451267222,
-          "name": "Новый родственник",
-          "gender": "male",
+          "name": "Евдокия Григорьевна",
+          "gender": "female",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
@@ -1703,7 +1703,9 @@
           "partner": null,
           "photo": "",
           "x": 4140,
-          "y": 1858
+          "y": 1858,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
