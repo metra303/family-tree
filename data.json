@@ -2076,18 +2076,20 @@
         },
         {
           "id": 1798459216868,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "name": "Рак(Русакова) Светлана Викторовна",
+          "gender": "female",
+          "birthDate": "28.09.1968.",
+          "deathDate": "21.06.2026.",
+          "dates": "28.09.1968. — 21.06.2026.",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3696,
-          "y": 2271
+          "y": 2271,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
