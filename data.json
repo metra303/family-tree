@@ -1828,18 +1828,20 @@
         },
         {
           "id": 1798451912266,
-          "name": "Новый родственник",
+          "name": "Игорь",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
           "fid": null,
-          "mid": null,
+          "mid": 1798451829990,
           "partner": null,
           "photo": "",
           "x": 5084,
-          "y": 1887
+          "y": 1887,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
