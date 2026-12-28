@@ -1321,8 +1321,8 @@
           "mid": 1798303952043,
           "partner": null,
           "photo": "",
-          "x": 3438,
-          "y": 1687,
+          "x": 3558,
+          "y": 1676,
           "isAlive": false
         },
         {
@@ -1770,7 +1770,7 @@
           "mid": 1798451615228,
           "partner": null,
           "photo": "",
-          "x": 4257,
+          "x": 4293,
           "y": 1887,
           "isAlive": false,
           "gallery": []
