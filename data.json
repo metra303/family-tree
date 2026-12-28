@@ -1743,8 +1743,8 @@
         },
         {
           "id": 1798451615228,
-          "name": "Новый родственник",
-          "gender": "male",
+          "name": "Ощепкова(Матвеева) Галина Петровна",
+          "gender": "female",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
@@ -1754,7 +1754,9 @@
           "partner": null,
           "photo": "",
           "x": 4480,
-          "y": 1813
+          "y": 1813,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
