@@ -1972,18 +1972,20 @@
         },
         {
           "id": 1798454948202,
-          "name": "Новый родственник",
+          "name": "Русаков Владимир Васильевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "09.01.1963.",
           "deathDate": "",
-          "dates": "",
+          "dates": "09.01.1963. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798361284216,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2629,
-          "y": 2229
+          "y": 2229,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
