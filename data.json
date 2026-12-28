@@ -2194,18 +2194,20 @@
         },
         {
           "id": 1798477161409,
-          "name": "Новый родственник",
+          "name": "Логинов Александр Валерьевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "26.12.1979.",
           "deathDate": "",
-          "dates": "",
+          "dates": "26.12.1979. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798364210775,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 5124,
-          "y": 2273
+          "y": 2273,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
