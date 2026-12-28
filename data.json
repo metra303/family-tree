@@ -1912,18 +1912,20 @@
         },
         {
           "id": 1798454077007,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Оленченко(Захарова) Вера Михайловна",
+          "gender": "female",
+          "birthDate": "29.01.1964.",
           "deathDate": "",
-          "dates": "",
+          "dates": "29.01.1964. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1943,
-          "y": 2188
+          "y": 2188,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
