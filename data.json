@@ -2116,18 +2116,20 @@
         },
         {
           "id": 1798475991144,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова(Гольцова) Светлана Николаевна",
+          "gender": "female",
+          "birthDate": "03.10.1972.",
           "deathDate": "",
-          "dates": "",
+          "dates": "03.10.1972. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 3459,
-          "y": 2122
+          "x": 4147,
+          "y": 2277,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
