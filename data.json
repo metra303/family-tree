@@ -1994,18 +1994,20 @@
         },
         {
           "id": 1798457587472,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова(Хренова) Татьяна Владимировна",
+          "gender": "female",
+          "birthDate": "16.01.1963.",
           "deathDate": "",
-          "dates": "",
+          "dates": "16.01.1963. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 2171,
-          "y": 1926
+          "x": 2880,
+          "y": 2211,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
