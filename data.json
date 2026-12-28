@@ -2013,18 +2013,20 @@
         },
         {
           "id": 1798457911290,
-          "name": "Новый родственник",
+          "name": "Куприянов Юрий Юрьевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "17.07.1959.",
+          "deathDate": "23.02.2013.",
+          "dates": "17.07.1959. — 23.02.2013.",
           "bio": "",
-          "fid": null,
+          "fid": 1798361531405,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3127,
-          "y": 2211
+          "y": 2211,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
