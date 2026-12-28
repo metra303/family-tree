@@ -1760,18 +1760,20 @@
         },
         {
           "id": 1798451732393,
-          "name": "Новый родственник",
+          "name": "Людмила",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
           "fid": null,
-          "mid": null,
+          "mid": 1798451615228,
           "partner": null,
           "photo": "",
           "x": 4374,
-          "y": 1887
+          "y": 1887,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
