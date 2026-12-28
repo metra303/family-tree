@@ -1709,18 +1709,20 @@
         },
         {
           "id": 1798451322117,
-          "name": "Новый родственник",
+          "name": "Татьяна Григорьевна",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
-          "fid": null,
+          "fid": 1798304440593,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 2926,
-          "y": 1378
+          "x": 4383,
+          "y": 1858,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
