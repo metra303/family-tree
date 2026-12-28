@@ -2174,18 +2174,20 @@
         },
         {
           "id": 1798477036775,
-          "name": "Новый родственник",
+          "name": "Логинов Сергей Валерьевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "24.05.1972.",
+          "deathDate": "02.08.1999.",
+          "dates": "24.05.1972. — 02.08.1999.",
           "bio": "",
-          "fid": null,
+          "fid": 1798364210775,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 4251,
-          "y": 1846
+          "x": 4879,
+          "y": 2260,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
