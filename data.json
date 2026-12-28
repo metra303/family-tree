@@ -1668,7 +1668,7 @@
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 3518,
+          "x": 3470,
           "y": 1813,
           "isAlive": false,
           "gallery": []
@@ -1719,8 +1719,8 @@
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 4383,
-          "y": 1858,
+          "x": 4220,
+          "y": 1813,
           "isAlive": false,
           "gallery": []
         }
