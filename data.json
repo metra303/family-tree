@@ -1658,18 +1658,20 @@
         },
         {
           "id": 1798451156213,
-          "name": "Новый родственник",
+          "name": "Илья Григорьевич",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
-          "fid": null,
+          "fid": 1798304440593,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3674,
-          "y": 1858
+          "y": 1858,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
