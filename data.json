@@ -1723,6 +1723,21 @@
           "y": 1813,
           "isAlive": false,
           "gallery": []
+        },
+        {
+          "id": 1798451517191,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 4536,
+          "y": 1692
         }
       ]
     }
