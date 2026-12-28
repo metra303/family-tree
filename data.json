@@ -1870,18 +1870,20 @@
         },
         {
           "id": 1798453351129,
-          "name": "Новый родственник",
+          "name": "Захаров Сергей Михайлович",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "1.10.1957.",
+          "deathDate": "14.12.2004.",
+          "dates": "1.10.1957. — 14.12.2004.",
           "bio": "",
-          "fid": null,
+          "fid": 1798361041314,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1453,
-          "y": 2188
+          "y": 2188,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
