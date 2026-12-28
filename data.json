@@ -1675,18 +1675,20 @@
         },
         {
           "id": 1798451225396,
-          "name": "Новый родственник",
+          "name": "Владимир Григорьевич",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
           "bio": "",
-          "fid": null,
+          "fid": 1798304440593,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3903,
-          "y": 1858
+          "y": 1858,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
