@@ -1794,8 +1794,8 @@
         },
         {
           "id": 1798451782893,
-          "name": "Новый родственник",
-          "gender": "male",
+          "name": "Татьяна",
+          "gender": "female",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
@@ -1805,7 +1805,9 @@
           "partner": null,
           "photo": "",
           "x": 4842,
-          "y": 1887
+          "y": 1887,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
