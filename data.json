@@ -1931,18 +1931,20 @@
         },
         {
           "id": 1798454290898,
-          "name": "Новый родственник",
+          "name": "Русаков Юрий Васильевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "03.02.1959.",
           "deathDate": "",
-          "dates": "",
+          "dates": "03.02.1959. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798361284216,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2163,
-          "y": 2211
+          "y": 2211,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
