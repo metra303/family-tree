@@ -2032,18 +2032,20 @@
         },
         {
           "id": 1798458343765,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Безгачева(Русакова) Ирина Дмитриевна",
+          "gender": "female",
+          "birthDate": "16.03.1962.",
           "deathDate": "",
-          "dates": "",
+          "dates": "16.03.1962. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 2834,
-          "y": 2015
+          "x": 3344,
+          "y": 2211,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
