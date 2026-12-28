@@ -1811,8 +1811,8 @@
         },
         {
           "id": 1798451829990,
-          "name": "Новый родственник",
-          "gender": "male",
+          "name": "Капустина(Матвеева) Валентина Петровна",
+          "gender": "female",
           "birthDate": "",
           "deathDate": "",
           "dates": "",
@@ -1822,7 +1822,9 @@
           "partner": null,
           "photo": "",
           "x": 4732,
-          "y": 1799
+          "y": 1799,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
