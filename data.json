@@ -2249,18 +2249,20 @@
         },
         {
           "id": 1798534392847,
-          "name": "Новый родственник",
+          "name": "Оленченко Никита Михайлович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "25.01.1988.",
           "deathDate": "",
-          "dates": "",
+          "dates": "25.01.1988. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798453870248,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1482,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
