@@ -1353,6 +1353,7 @@ async function exportOfflineHtml() {
             'const people = ' + safeDataJson + ';',
             'let selectedId = null, scale = 1, panX = 100, panY = 60;',
             'let isPanning = false, startPanX = 0, startPanY = 0, initialPinchDist = 0, initialScale = 1;',
+            'let lbScale = 1, lbX = 0, lbY = 0, lbDrag = false, lbMoved = false, lbSx = 0, lbSy = 0, lbPinch = 0, lbPinchSc = 1;',
             'const viewport = document.getElementById("viewport");',
             'const canvas = document.getElementById("canvas");',
             'const cardsContainer = document.getElementById("cards");',
@@ -1416,6 +1417,9 @@ async function exportOfflineHtml() {
             '    }',
             '  });',
             '}',
+            'function updLb() { const im = document.getElementById("lightboxImg"); if (im) im.style.transform = "translate(" + lbX + "px, " + lbY + "px) scale(" + lbScale + ")"; }',
+            'function openLightbox(src) { lbScale = 1; lbX = 0; lbY = 0; const im = document.getElementById("lightboxImg"); im.src = src; updLb(); document.getElementById("lightboxOverlay").classList.remove("hidden"); }',
+            'function closeLightbox() { document.getElementById("lightboxOverlay").classList.add("hidden"); }',
             'function openSidebar(id) {',
             '  selectedId = id; const p = people.find(x => x.id === id); if (!p) return;',
             '  document.querySelectorAll(".card").forEach(c => c.classList.toggle("selected", Number(c.dataset.id) === id));',
@@ -1427,6 +1431,13 @@ async function exportOfflineHtml() {
             '  const rels = new Array(), f = people.find(x => x.id === p.fid), m = people.find(x => x.id === p.mid), s = people.find(x => x.id === p.partner), kids = people.filter(x => x.fid === p.id || x.mid === p.id);',
             '  if (f) rels.push("Отец: " + f.name); if (m) rels.push("Мать: " + m.name); if (s) rels.push("Супруг(а): " + s.name); if (kids.length) rels.push("Дети: " + kids.map(k => k.name).join(", "));',
             '  document.getElementById("viewRelations").textContent = rels.length ? rels.join("\\n") : "Связи не указаны";',
+            '  const gList = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];',
+            '  const gWrap = document.getElementById("viewGalleryWrap"), gGrid = document.getElementById("viewGalleryGrid");',
+            '  gGrid.innerHTML = "";',
+            '  if (!gList.length) { gWrap.classList.add("hidden"); } else {',
+            '    gWrap.classList.remove("hidden");',
+            '    gList.forEach(src => { const cell = document.createElement("div"); cell.className = "gallery-thumb-wrap"; const im = document.createElement("img"); im.className = "gallery-thumb"; im.src = src; im.onclick = () => openLightbox(src); cell.appendChild(im); gGrid.appendChild(cell); });',
+            '  }',
             '  sidebar.classList.add("open");',
             '}',
             'function closeSidebar() { selectedId = null; sidebar.classList.remove("open"); document.querySelectorAll(".card").forEach(c => c.classList.remove("selected")); }',
@@ -1482,6 +1493,17 @@ async function exportOfflineHtml() {
             '  if (el("settingsOverlay")) el("settingsOverlay").classList.remove("hidden");',
             '}',
             'function closeSettings() { const ov = document.getElementById("settingsOverlay"); if (ov) ov.classList.add("hidden"); }',
+            'const lbOv = document.getElementById("lightboxOverlay"), lbIm = document.getElementById("lightboxImg");',
+            'document.getElementById("lightboxClose").addEventListener("click", closeLightbox);',
+            'lbOv.addEventListener("click", e => { if (e.target === lbOv && !lbMoved) closeLightbox(); lbMoved = false; });',
+            'lbOv.addEventListener("wheel", e => { e.preventDefault(); lbScale = Math.min(Math.max(1, lbScale * (e.deltaY < 0 ? 1.15 : 0.87)), 5); if (lbScale === 1) { lbX = 0; lbY = 0; } updLb(); }, { passive: false });',
+            'lbIm.addEventListener("mousedown", e => { if (lbScale <= 1) return; e.preventDefault(); lbDrag = true; lbMoved = false; lbSx = e.clientX - lbX; lbSy = e.clientY - lbY; lbIm.classList.add("dragging"); });',
+            'window.addEventListener("mousemove", e => { if (!lbDrag) return; const nx = e.clientX - lbSx, ny = e.clientY - lbSy; if (Math.abs(nx - lbX) > 2 || Math.abs(ny - lbY) > 2) lbMoved = true; lbX = nx; lbY = ny; updLb(); });',
+            'window.addEventListener("mouseup", () => { lbDrag = false; lbIm.classList.remove("dragging"); });',
+            'lbOv.addEventListener("touchstart", e => { if (e.touches.length === 1 && lbScale > 1) { lbDrag = true; lbMoved = false; lbSx = e.touches[0].clientX - lbX; lbSy = e.touches[0].clientY - lbY; } else if (e.touches.length === 2) { lbDrag = false; lbPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); lbPinchSc = lbScale; } }, { passive: true });',
+            'lbOv.addEventListener("touchmove", e => { if (lbOv.classList.contains("hidden")) return; if (e.touches.length === 1 && lbDrag && lbScale > 1) { e.preventDefault(); lbMoved = true; lbX = e.touches[0].clientX - lbSx; lbY = e.touches[0].clientY - lbSy; updLb(); } else if (e.touches.length === 2 && lbPinch > 0) { e.preventDefault(); lbScale = Math.min(Math.max(1, lbPinchSc * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / lbPinch)), 5); if (lbScale === 1) { lbX = 0; lbY = 0; } updLb(); } }, { passive: false });',
+            'lbOv.addEventListener("touchend", () => { lbDrag = false; lbPinch = 0; });',
+            'document.addEventListener("keydown", e => { if (e.key === "Escape" && !lbOv.classList.contains("hidden")) closeLightbox(); });',
             'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
             'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
             'window.addEventListener("mouseup", () => { isPanning = false; });',
@@ -1500,7 +1522,20 @@ async function exportOfflineHtml() {
         const headHtml = lt + "!DOCTYPE html" + gt + lt + "html lang=\"ru\"" + gt + lt + "head" + gt + lt + "meta charset=\"UTF-8\"" + gt + lt + "meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\"" + gt + lt + "title" + gt + "Семейное дерево (Оффлайн)" + lt + "/title" + gt + lt + "style" + gt + cssText + lt + "/style" + gt + lt + "/head" + gt + lt + "body" + gt;
         const barHtml = lt + "div id=\"toolbar\"" + gt + lt + "div class=\"left-side\"" + gt + lt + "h1" + gt + "Семейное дерево" + lt + "/h1" + gt + lt + "span class=\"badge-mode\"" + gt + "Оффлайн-архив" + lt + "/span" + gt + lt + "/div" + gt + lt + "div class=\"search-wrap\"" + gt + lt + "input type=\"text\" id=\"searchInput\" placeholder=\"🔍 Поиск по ФИО...\" oninput=\"handleSearch()\"" + gt + lt + "div id=\"searchResults\" class=\"search-results hidden\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"btn-group\"" + gt + lt + "button class=\"secondary\" onclick=\"centerView()\"" + gt + "🎯 По центру" + lt + "/button" + gt + lt + "button class=\"secondary\" onclick=\"openSettings()\" title=\"Настройки\"" + gt + "⚙️" + lt + "/button" + gt + lt + "/div" + gt + lt + "/div" + gt;
         const viewHtml = lt + "div id=\"viewport\"" + gt + lt + "div id=\"canvas\"" + gt + lt + "svg id=\"lines\"" + gt + lt + "/svg" + gt + lt + "div id=\"cards\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
-        const sideHtml = lt + "div id=\"sidebar\"" + gt + lt + "div class=\"sidebar-header\"" + gt + lt + "h2 id=\"sideTitle\"" + gt + "Карточка" + lt + "/h2" + gt + lt + "button class=\"close-btn\" onclick=\"closeSidebar()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt + lt + "div class=\"profile-photo-wrap\"" + gt + lt + "img id=\"previewPhoto\" class=\"profile-photo\" src=\"\" alt=\"\"" + gt + lt + "/div" + gt + lt + "div id=\"viewFields\"" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "ФИО" + lt + "/label" + gt + lt + "div id=\"viewName\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Даты жизни" + lt + "/label" + gt + lt + "div id=\"viewDates\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Близкие связи" + lt + "/label" + gt + lt + "div id=\"viewRelations\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "div class=\"field\"" + gt + lt + "label" + gt + "Информация / Биография" + lt + "/label" + gt + lt + "div id=\"viewBio\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt + lt + "/div" + gt;
+        const sideHtml = lt + "div id=\"sidebar\"" + gt +
+            lt + "div class=\"sidebar-header\"" + gt + lt + "h2 id=\"sideTitle\"" + gt + "Карточка" + lt + "/h2" + gt + lt + "button class=\"close-btn\" onclick=\"closeSidebar()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt +
+            lt + "div class=\"profile-photo-wrap\"" + gt + lt + "img id=\"previewPhoto\" class=\"profile-photo\" src=\"\" alt=\"\"" + gt + lt + "/div" + gt +
+            lt + "div id=\"viewFields\"" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "ФИО" + lt + "/label" + gt + lt + "div id=\"viewName\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "Даты жизни" + lt + "/label" + gt + lt + "div id=\"viewDates\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "Близкие связи" + lt + "/label" + gt + lt + "div id=\"viewRelations\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt +
+            lt + "div class=\"field\"" + gt + lt + "label" + gt + "Информация / Биография" + lt + "/label" + gt + lt + "div id=\"viewBio\" class=\"field-readonly\"" + gt + lt + "/div" + gt + lt + "/div" + gt +
+            lt + "div id=\"viewGalleryWrap\" class=\"field gallery-section hidden\"" + gt + lt + "label" + gt + "Галерея" + lt + "/label" + gt + lt + "div id=\"viewGalleryGrid\" class=\"gallery-grid\"" + gt + lt + "/div" + gt + lt + "/div" + gt +
+            lt + "/div" + gt + lt + "/div" + gt;
+        const lbHtml = lt + "div id=\"lightboxOverlay\" class=\"lightbox-overlay hidden\"" + gt +
+            lt + "button type=\"button\" id=\"lightboxClose\" class=\"lightbox-close\" aria-label=\"Закрыть\"" + gt + "×" + lt + "/button" + gt +
+            lt + "img id=\"lightboxImg\" class=\"lightbox-img\" src=\"\" alt=\"\" draggable=\"false\"" + gt +
+            lt + "/div" + gt;
         const setHtml = lt + "div id=\"settingsOverlay\" class=\"hidden\" onclick=\"if(event.target===this) closeSettings()\"" + gt +
             lt + "div class=\"modal-box\"" + gt +
             lt + "div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;\"" + gt + lt + "h3 style=\"margin:0;\"" + gt + "Настройки" + lt + "/h3" + gt + lt + "button class=\"close-btn\" onclick=\"closeSettings()\"" + gt + "×" + lt + "/button" + gt + lt + "/div" + gt +
@@ -1511,7 +1546,7 @@ async function exportOfflineHtml() {
             lt + "div style=\"display:flex;justify-content:flex-end;margin-top:16px;\"" + gt + lt + "button onclick=\"closeSettings()\"" + gt + "Готово" + lt + "/button" + gt + lt + "/div" + gt +
             lt + "/div" + gt + lt + "/div" + gt;
 
-        const htmlParts = new Array(headHtml, barHtml, viewHtml, sideHtml, setHtml, openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, lt + "/body" + gt + lt + "/html" + gt);
+        const htmlParts = new Array(headHtml, barHtml, viewHtml, sideHtml, lbHtml, setHtml, openTag + "\n", scriptLines.join("\n"), "\n" + closeTag, lt + "/body" + gt + lt + "/html" + gt);
         const blob = new Blob(new Array(htmlParts.join("")), { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
