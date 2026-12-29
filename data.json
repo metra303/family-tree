@@ -2364,18 +2364,20 @@
         },
         {
           "id": 1798536340143,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова(Петрова) Ирина Владимировна",
+          "gender": "female",
+          "birthDate": "06.05.1984.",
           "deathDate": "",
-          "dates": "",
+          "dates": "06.05.1984. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2196,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
