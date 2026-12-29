@@ -2858,18 +2858,20 @@
         },
         {
           "id": 1798560774764,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова Анастасия Максимовна",
+          "gender": "female",
+          "birthDate": "27.11.2016.",
           "deathDate": "",
-          "dates": "",
+          "dates": "27.11.2016. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3172,
-          "y": 2621
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
