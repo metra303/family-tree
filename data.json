@@ -2901,25 +2901,6 @@
             "gallery/1798560950634_156.jpg",
             "gallery/1798560950634_157.jpg"
           ]
-        },
-        {
-          "id": 1798575983416,
-          "name": "Тест",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
-          "bio": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "photo": "gallery/avatar_1798575983416_1798575994978.jpg",
-          "x": 1918,
-          "y": 1459,
-          "isAlive": false,
-          "gallery": [
-            "gallery/1798575983416_1798576008458_0.jpg"
-          ]
         }
       ]
     }
