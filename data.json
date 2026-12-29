@@ -2268,18 +2268,20 @@
         },
         {
           "id": 1798534542023,
-          "name": "Новый родственник",
+          "name": "Оленченко Андрей Михайлович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "23.03.1990.",
           "deathDate": "",
-          "dates": "",
+          "dates": "23.03.1990. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798453870248,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1723,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
