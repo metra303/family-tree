@@ -2513,6 +2513,21 @@
           "y": 2431,
           "isAlive": false,
           "gallery": []
+        },
+        {
+          "id": 1798540777774,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 2947,
+          "y": 2003
         }
       ]
     }
