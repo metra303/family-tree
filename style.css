@@ -1109,3 +1109,15 @@ body.dark-theme .crop-box {
     justify-content: flex-end;
     gap: 8px;
 }
+
+#canvas {
+    transform-origin: 0 0;
+    will-change: transform;
+}
+#canvas.zoomed-out .card {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+#canvas.is-moving {
+    pointer-events: none;
+}
