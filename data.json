@@ -2215,18 +2215,20 @@
         },
         {
           "id": 1798534229214,
-          "name": "Новый родственник",
+          "name": "Захаров Алексей Сергеевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "07.04.1981.",
           "deathDate": "",
-          "dates": "",
+          "dates": "07.04.1981. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798453351129,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1007,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
