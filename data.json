@@ -2408,7 +2408,7 @@
           "gender": "female",
           "birthDate": "27.03.1985.",
           "deathDate": "",
-          "dates": "27.03.1985. — ?",
+          "dates": "27.03.1985. — н.в.",
           "bio": "",
           "fid": 1798454948202,
           "mid": 1798457587472,
@@ -2416,7 +2416,7 @@
           "photo": "gallery/avatar_1798537303165_39.jpg",
           "x": 2559,
           "y": 2431,
-          "isAlive": false,
+          "isAlive": true,
           "gallery": [
             "gallery/1798537303165_119.jpg",
             "gallery/1798537303165_120.jpg",
