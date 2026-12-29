@@ -2719,7 +2719,7 @@
           "bio": "",
           "fid": 1798535194391,
           "mid": 1798535674735,
-          "partner": null,
+          "partner": 1798559232746,
           "photo": "",
           "x": 1377,
           "y": 2621,
@@ -2728,18 +2728,20 @@
         },
         {
           "id": 1798559232746,
-          "name": "Новый родственник",
+          "name": "Белоусов Дмитрий Вячеславович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "25.07.2003.",
           "deathDate": "",
-          "dates": "",
+          "dates": "25.07.2003. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
-          "partner": null,
+          "partner": 1798559081296,
           "photo": "",
           "x": 1131,
-          "y": 2621
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
