@@ -2761,21 +2761,6 @@
           "y": 2621,
           "isAlive": false,
           "gallery": []
-        },
-        {
-          "id": 1798559799064,
-          "name": "Ребёнок",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
-          "bio": "",
-          "fid": null,
-          "mid": 1798559694050,
-          "partner": null,
-          "photo": "",
-          "x": 1629,
-          "y": 2806
         }
       ]
     }
