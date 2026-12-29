@@ -2711,18 +2711,20 @@
         },
         {
           "id": 1798559081296,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Анастасия Олеговна",
+          "gender": "female",
+          "birthDate": "04.01.2004.",
           "deathDate": "",
-          "dates": "",
+          "dates": "04.01.2004. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1352,
-          "y": 2641
+          "y": 2641,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
