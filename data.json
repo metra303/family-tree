@@ -2766,18 +2766,20 @@
         },
         {
           "id": 1798559933160,
-          "name": "Новый родственник",
+          "name": "Русаков Кирилл Сергеевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "24.07.2007.",
           "deathDate": "",
-          "dates": "",
+          "dates": "24.07.2007. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798535952836,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1441,
-          "y": 2250
+          "x": 1867,
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
