@@ -2694,18 +2694,20 @@
         },
         {
           "id": 1798558819989,
-          "name": "Новый родственник",
+          "name": "Павел Андреевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "21.06.2017.",
           "deathDate": "",
-          "dates": "",
+          "dates": "21.06.2017. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798534542023,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 996,
-          "y": 2621
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
