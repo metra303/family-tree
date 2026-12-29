@@ -2516,18 +2516,20 @@
         },
         {
           "id": 1798540777774,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Олюнина(Безгачева) Юлия Владимировна",
+          "gender": "female",
+          "birthDate": "23.02.1985.",
           "deathDate": "",
-          "dates": "",
+          "dates": "23.02.1985. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 2947,
-          "y": 2003
+          "x": 4002,
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
