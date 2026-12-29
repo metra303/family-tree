@@ -5,7 +5,7 @@ const TOKEN_BASE64 = "____NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0
 let GITHUB_TOKEN = "";
 try { GITHUB_TOKEN = atob(TOKEN_BASE64.trim()).split("").reverse().join(""); } catch (e) {}
 const ADMIN_PASSWORD = "123";
-const TECH_WORKS = true; // Поставь true, чтобы включить плашку тех. работ, или false — чтобы выключить
+const TECH_WORKS = false; // Поставь true, чтобы включить плашку тех. работ, или false — чтобы выключить
 document.body.classList.toggle("tech-mode", TECH_WORKS);
 
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
@@ -1389,18 +1389,38 @@ async function exportOfflineHtml() {
             ".lightbox-close{position:fixed;top:16px;right:20px;z-index:10000;width:40px;height:40px;padding:0;margin:0;border:none;border-radius:50%;background:rgba(255,255,255,0.16);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;}";
 
         const imgCache = new Map();
-        const exportPeople = [];
-        for (let i = 0; i < people.length; i++) {
-            const p = people[i];
-            statusEl.textContent = "Упаковка фото (" + (i + 1) + "/" + people.length + ")...";
-            const photo = p.photo ? await inlineImageForOffline(p.photo, imgCache) : "";
-            const rawGallery = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
-            const gallery = [];
-            for (const gSrc of rawGallery) {
-                gallery.push(await inlineImageForOffline(gSrc, imgCache));
+        const uniqueUrls = Array.from(new Set(
+            people.flatMap(p => [
+                p.photo,
+                ...(Array.isArray(p.gallery) ? p.gallery : [])
+            ]).filter(src => src && !src.startsWith("data:"))
+        ));
+
+        let loadedCount = 0;
+        const totalUrls = uniqueUrls.length;
+        statusEl.textContent = "Упаковка фото (0/" + totalUrls + ")...";
+
+        const concurrency = 8;
+        let nextUrlIdx = 0;
+        async function worker() {
+            while (nextUrlIdx < totalUrls) {
+                const src = uniqueUrls[nextUrlIdx++];
+                await inlineImageForOffline(src, imgCache);
+                loadedCount++;
+                statusEl.textContent = "Упаковка фото (" + loadedCount + "/" + totalUrls + ")...";
             }
-            exportPeople.push({ ...p, photo, gallery });
         }
+        await Promise.all(
+            Array.from({ length: Math.min(concurrency, totalUrls) }, () => worker())
+        );
+
+        const exportPeople = people.map(p => ({
+            ...p,
+            photo: p.photo ? (imgCache.get(p.photo) || p.photo) : "",
+            gallery: Array.isArray(p.gallery)
+                ? p.gallery.filter(Boolean).map(src => imgCache.get(src) || src)
+                : []
+        }));
 
         const safeDataJson = JSON.stringify(exportPeople).replace(/<\/script>/gi, "<\\/script>");
         const scriptLines = new Array(
