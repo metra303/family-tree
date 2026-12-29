@@ -2635,18 +2635,20 @@
         },
         {
           "id": 1798542715392,
-          "name": "Новый родственник",
+          "name": "Русаков Павел Николаевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "06.03.2005.",
           "deathDate": "",
-          "dates": "",
+          "dates": "06.03.2005. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798476264626,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 4129,
-          "y": 1658
+          "x": 5458,
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
