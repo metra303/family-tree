@@ -719,7 +719,7 @@ function render() {
             el.style.setProperty('--tree-border', 'conic-gradient(from 0deg, ' + stops.join(', ') + ')');
         }
         const imgHtml = hasPhoto
-            ? '<img class="card-avatar" src="' + p.photo + '" alt="" loading="lazy" decoding="async">'
+            ? '<img class="card-avatar" src="' + resolveImgSrc(p.photo) + '" alt="" loading="lazy" decoding="async">'
             : '';
         el.innerHTML = imgHtml + '<div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
 
@@ -945,7 +945,7 @@ async function applyCropPhoto() {
         const fileName = "avatar_" + (selectedId || "p") + "_" + Date.now() + ".jpg";
         const savedPath = await uploadGalleryImageToGitHub(dataUrl, fileName);
         tempPhotoData = savedPath;
-        document.getElementById('previewPhoto').src = savedPath;
+        document.getElementById('previewPhoto').src = resolveImgSrc(savedPath);
         statusEl.textContent = "Портрет загружен";
     } catch (err) {
         console.error(err);
@@ -993,7 +993,7 @@ function openSidebar(id) {
     tempPhotoData = p.photo || "";
     tempGalleryData = Array.isArray(p.gallery) ? [...p.gallery] : [];
     renderGalleryUI(p);
-    document.getElementById('previewPhoto').src = tempPhotoData || DEFAULT_AVATAR;
+    document.getElementById('previewPhoto').src = resolveImgSrc(tempPhotoData) || DEFAULT_AVATAR;
     if (isEditMode) {
         document.getElementById('editFields').classList.remove('hidden');
         document.getElementById('photoUploadWrap').classList.remove('hidden');
@@ -2309,8 +2309,14 @@ function renderGalleryUI(person) {
                 cell.className = 'gallery-thumb-wrap';
                 const img = document.createElement('img');
                 img.className = 'gallery-thumb';
-                img.src = src;
-                img.onclick = () => openLightbox(src);
+                const displaySrc = resolveImgSrc(src);
+                img.src = displaySrc;
+                img.onerror = () => {
+                    if (localImageCache.has(src) && img.src !== localImageCache.get(src)) {
+                        img.src = localImageCache.get(src);
+                    }
+                };
+                img.onclick = () => openLightbox(displaySrc);
                 cell.appendChild(img);
                 viewGrid.appendChild(cell);
             });
@@ -2324,8 +2330,14 @@ function renderGalleryUI(person) {
             cell.className = 'gallery-thumb-wrap';
             const img = document.createElement('img');
             img.className = 'gallery-thumb';
-            img.src = src;
-            img.onclick = () => openLightbox(src);
+            const displaySrc = resolveImgSrc(src);
+            img.src = displaySrc;
+            img.onerror = () => {
+                if (localImageCache.has(src) && img.src !== localImageCache.get(src)) {
+                    img.src = localImageCache.get(src);
+                }
+            };
+            img.onclick = () => openLightbox(displaySrc);
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'gallery-del-btn';
@@ -2342,6 +2354,13 @@ function renderGalleryUI(person) {
             editGrid.appendChild(cell);
         });
     }
+}
+
+const localImageCache = new Map();
+
+function resolveImgSrc(src) {
+    if (!src) return "";
+    return localImageCache.get(src) || src;
 }
 
 async function uploadGalleryImageToGitHub(dataUrl, fileName) {
@@ -2361,6 +2380,7 @@ async function uploadGalleryImageToGitHub(dataUrl, fileName) {
         })
     });
     if (!res.ok) throw new Error("Upload " + res.status);
+    localImageCache.set(filePath, dataUrl);
     return filePath;
 }
 
