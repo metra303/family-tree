@@ -2838,18 +2838,20 @@
         },
         {
           "id": 1798560651929,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Сайфуллина Диана Дамировна",
+          "gender": "female",
+          "birthDate": "28.07.2016.",
           "deathDate": "",
-          "dates": "",
+          "dates": "28.07.2016. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1966,
-          "y": 2232
+          "x": 2747,
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
