@@ -2232,18 +2232,20 @@
         },
         {
           "id": 1798534326079,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Захарова Анна Сергеевна",
+          "gender": "female",
+          "birthDate": "27.02.1988.",
           "deathDate": "",
-          "dates": "",
+          "dates": "27.02.1988. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1240,
-          "y": 2213
+          "x": 1244,
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
