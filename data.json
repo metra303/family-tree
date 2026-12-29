@@ -2904,7 +2904,7 @@
         },
         {
           "id": 1798577294235,
-          "name": "Новый родственник",
+          "name": "Тетс",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
@@ -2913,9 +2913,15 @@
           "fid": null,
           "mid": null,
           "partner": null,
-          "photo": "",
+          "photo": "gallery/avatar_1798577294235_1798577307949.jpg",
           "x": 2226,
-          "y": 1518
+          "y": 1518,
+          "isAlive": false,
+          "gallery": [
+            "gallery/1798577294235_1798577314257_0.jpg",
+            "gallery/1798577294235_1798577316002_1.jpg",
+            "gallery/1798577294235_1798577317997_2.jpg"
+          ]
         }
       ]
     }
