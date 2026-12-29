@@ -5,7 +5,7 @@ const TOKEN_BASE64 = "NDFWVWdmYmtSNVhUU1ZZU1Y0VFl0b2szVWE2bmZ4U0FuVzU0YjM2YjBCVD
 let GITHUB_TOKEN = "";
 try { GITHUB_TOKEN = atob(TOKEN_BASE64.trim()).split("").reverse().join(""); } catch (e) {}
 const ADMIN_PASSWORD = "123";
-const TECH_WORKS = false; // Поставь true, чтобы включить плашку тех. работ, или false — чтобы выключить
+const TECH_WORKS = True; // Поставь true, чтобы включить плашку тех. работ, или false — чтобы выключить
 document.body.classList.toggle("tech-mode", TECH_WORKS);
 
 const SVG_NS = "http://www." + "w3.org" + "/2000/svg";
