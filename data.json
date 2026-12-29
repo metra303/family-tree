@@ -2403,18 +2403,20 @@
         },
         {
           "id": 1798537303165,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова Мария Владимировна",
+          "gender": "female",
+          "birthDate": "27.03.1985.",
           "deathDate": "",
-          "dates": "",
+          "dates": "27.03.1985. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2652,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
