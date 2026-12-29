@@ -2901,6 +2901,21 @@
             "gallery/1798560950634_156.jpg",
             "gallery/1798560950634_157.jpg"
           ]
+        },
+        {
+          "id": 1798577294235,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 2226,
+          "y": 1518
         }
       ]
     }
