@@ -2288,18 +2288,20 @@
         },
         {
           "id": 1798534979018,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Оленченко(Васильева) Ирина Олеговна",
+          "gender": "female",
+          "birthDate": "05.06.1986.",
           "deathDate": "",
-          "dates": "",
+          "dates": "05.06.1986. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1548,
-          "y": 2442
+          "y": 2442,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
