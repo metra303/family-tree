@@ -2430,7 +2430,7 @@
           "gender": "male",
           "birthDate": "30.09.1984.",
           "deathDate": "",
-          "dates": "30.09.1984. — ?",
+          "dates": "30.09.1984. — н.в.",
           "bio": "",
           "fid": null,
           "mid": null,
@@ -2438,7 +2438,7 @@
           "photo": "",
           "x": 2811,
           "y": 2431,
-          "isAlive": false,
+          "isAlive": true,
           "gallery": []
         },
         {
