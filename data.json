@@ -2830,7 +2830,7 @@
           "gender": "male",
           "birthDate": "22.04.2010.",
           "deathDate": "",
-          "dates": "22.04.2010. — ?",
+          "dates": "22.04.2010. — н.в.",
           "bio": "",
           "fid": 1798537492241,
           "mid": 1798537303165,
@@ -2838,7 +2838,7 @@
           "photo": "gallery/avatar_1798560504667_56.jpg",
           "x": 2559,
           "y": 2621,
-          "isAlive": false,
+          "isAlive": true,
           "gallery": [
             "gallery/1798560504667_152.jpg"
           ]
