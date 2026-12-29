@@ -1,7 +1,7 @@
 const GITHUB_OWNER = "metra303";
 const GITHUB_REPO = "family-tree";
 const DATA_PATH = "data.json";
-const TOKEN_BASE64 = "NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0p1QlpDWldLTzlhS0pDNFRwOW5fbVBGRXpPUmYwWTVJMFFWT0hESkIxMV90YXBfYnVodGln";
+const TOKEN_BASE64 = "NDFWVWdmYmtSNVhUU1ZZU1Y0VFl0b2szVWE2bmZ4U0FuVzU0YjM2YjBCVDdQZjNSaThYdzhGRkU2ZzBfMWRkMTVpT1hWbWlmMFFWT0hESkIxMV90YXBfYnVodGln";
 let GITHUB_TOKEN = "";
 try { GITHUB_TOKEN = atob(TOKEN_BASE64.trim()).split("").reverse().join(""); } catch (e) {}
 const ADMIN_PASSWORD = "123";
