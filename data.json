@@ -2435,10 +2435,25 @@
           "mid": null,
           "partner": 1798537303165,
           "photo": "",
-          "x": 2912,
-          "y": 2445,
+          "x": 2899,
+          "y": 2431,
           "isAlive": false,
           "gallery": []
+        },
+        {
+          "id": 1798537559869,
+          "name": "Новый родственник",
+          "gender": "male",
+          "birthDate": "",
+          "deathDate": "",
+          "dates": "",
+          "bio": "",
+          "fid": null,
+          "mid": null,
+          "partner": null,
+          "photo": "",
+          "x": 2310,
+          "y": 2057
         }
       ]
     }
