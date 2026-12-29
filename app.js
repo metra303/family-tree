@@ -1206,9 +1206,32 @@ function addChildForCurrent() {
     saveData();
 }
 
-function deletePerson() {
+function isMediaPathUsedAnywhere(filePath) {
+    if (!filePath) return false;
+    return allTrees.some(t =>
+        (t.people || []).some(person =>
+            person.photo === filePath ||
+            (Array.isArray(person.gallery) && person.gallery.includes(filePath))
+        )
+    );
+}
+
+async function deletePerson() {
     if (!selectedId || !confirm('Удалить этого человека из дерева?')) return;
     const idToDelete = selectedId;
+    const target = people.find(p => p.id === idToDelete);
+    const mediaToCheck = new Set();
+    if (target) {
+        if (target.photo && target.photo.startsWith("gallery/")) {
+            mediaToCheck.add(target.photo);
+        }
+        if (Array.isArray(target.gallery)) {
+            target.gallery.forEach(src => {
+                if (src && src.startsWith("gallery/")) mediaToCheck.add(src);
+            });
+        }
+    }
+
     people.forEach(p => {
         if (p.fid === idToDelete) p.fid = null;
         if (p.mid === idToDelete) p.mid = null;
@@ -1216,10 +1239,18 @@ function deletePerson() {
     });
     const idx = people.findIndex(p => p.id === idToDelete);
     if (idx !== -1) people.splice(idx, 1);
+
     syncSingleTreeFromPeople();
     closeSidebar();
     render();
-    saveData();
+    await saveData();
+
+    for (const filePath of mediaToCheck) {
+        if (!isMediaPathUsedAnywhere(filePath)) {
+            localImageCache.delete(filePath);
+            await deleteGalleryImageFromGitHub(filePath);
+        }
+    }
 }
 
 let transformRafId = null;
