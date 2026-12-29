@@ -2800,18 +2800,20 @@
         },
         {
           "id": 1798560333164,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова Анна Сергеевна",
+          "gender": "female",
+          "birthDate": "02.10.2018.",
           "deathDate": "",
-          "dates": "",
+          "dates": "02.10.2018. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1192,
-          "y": 2236
+          "x": 2268,
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
