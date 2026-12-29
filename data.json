@@ -2499,18 +2499,20 @@
         },
         {
           "id": 1798540688583,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Куприянова Евгения",
+          "gender": "female",
+          "birthDate": "1987",
           "deathDate": "",
-          "dates": "",
+          "dates": "1987 — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3762,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
