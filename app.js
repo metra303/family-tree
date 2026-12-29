@@ -1248,7 +1248,7 @@ function centerView() {
     });
     const treeW = maxX - minX + 80;
     const treeH = maxY - minY + 80;
-    scale = Math.min(Math.max(0.25, Math.min(rect.width / treeW, rect.height / treeH)), 1);
+    scale = Math.min(Math.max(0.12, Math.min(rect.width / treeW, rect.height / treeH)), 1);
     panX = Math.round((rect.width - (maxX - minX) * scale) / 2 - minX * scale);
     panY = Math.round((rect.height - (maxY - minY) * scale) / 2 - minY * scale);
 
@@ -1299,7 +1299,7 @@ viewport.addEventListener('wheel', (e) => {
     const mouseY = e.clientY - rect.top;
 
     const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    const newScale = Math.min(Math.max(0.25, scale * zoomFactor), 2.5);
+    const newScale = Math.min(Math.max(0.12, scale * zoomFactor), 2.5);
 
     panX = mouseX - (mouseX - panX) * (newScale / scale);
     panY = mouseY - (mouseY - panY) * (newScale / scale);
@@ -1344,7 +1344,7 @@ viewport.addEventListener('touchmove', (e) => {
     } else if (e.touches.length === 2 && touchMode === 'pinch') {
         const currentDist = getTouchDistance(e.touches.item(0), e.touches.item(1));
         if (initialPinchDist > 0) {
-            const newScale = Math.min(Math.max(0.25, initialScale * (currentDist / initialPinchDist)), 2.5);
+            const newScale = Math.min(Math.max(0.12, initialScale * (currentDist / initialPinchDist)), 2.5);
             const ratio = newScale / scale;
             panX = pinchCenter.x - (pinchCenter.x - panX) * ratio;
             panY = pinchCenter.y - (pinchCenter.y - panY) * ratio;
@@ -1555,7 +1555,7 @@ async function exportOfflineHtml() {
             '  if (!people.length) { scale = 1; panX = 100; panY = 60; updateTransform(); return; }',
             '  const r = viewport.getBoundingClientRect(); let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;',
             '  people.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + 220); maxY = Math.max(maxY, p.y + 90); });',
-            '  scale = Math.min(Math.max(0.25, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
+            '  scale = Math.min(Math.max(0.12, Math.min(r.width / (maxX - minX + 80), r.height / (maxY - minY + 80))), 1);',
             '  panX = Math.round((r.width - (maxX - minX) * scale) / 2 - minX * scale); panY = Math.round((r.height - (maxY - minY) * scale) / 2 - minY * scale);',
             '  if (!instant) { canvas.style.transition = "transform 0.4s ease"; setTimeout(() => { canvas.style.transition = ""; }, 420); }',
             '  updateTransform();',
@@ -1601,9 +1601,9 @@ async function exportOfflineHtml() {
             'viewport.addEventListener("mousedown", e => { isPanning = true; startPanX = e.clientX - panX; startPanY = e.clientY - panY; });',
             'window.addEventListener("mousemove", e => { if (isPanning) { panX = e.clientX - startPanX; panY = e.clientY - startPanY; updateTransform(); } });',
             'window.addEventListener("mouseup", () => { isPanning = false; });',
-            'viewport.addEventListener("wheel", e => { e.preventDefault(); const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, ns = Math.min(Math.max(0.25, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5); panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale); scale = ns; updateTransform(); }, { passive: false });',
+            'viewport.addEventListener("wheel", e => { e.preventDefault(); const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, ns = Math.min(Math.max(0.12, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 2.5); panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale); scale = ns; updateTransform(); }, { passive: false });',
             'viewport.addEventListener("touchstart", e => { if (e.touches.length === 1) { isPanning = true; startPanX = e.touches.item(0).clientX - panX; startPanY = e.touches.item(0).clientY - panY; } else if (e.touches.length === 2) { isPanning = false; initialPinchDist = Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY); initialScale = scale; } }, { passive: true });',
-            'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.25, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
+            'viewport.addEventListener("touchmove", e => { if (e.touches.length === 1 && isPanning) { panX = e.touches.item(0).clientX - startPanX; panY = e.touches.item(0).clientY - startPanY; updateTransform(); } else if (e.touches.length === 2 && initialPinchDist > 0) { e.preventDefault(); scale = Math.min(Math.max(0.12, initialScale * (Math.hypot(e.touches.item(0).clientX - e.touches.item(1).clientX, e.touches.item(0).clientY - e.touches.item(1).clientY) / initialPinchDist)), 2.5); updateTransform(); } }, { passive: false });',
             'viewport.addEventListener("touchend", () => { isPanning = false; initialPinchDist = 0; });',
             'applyTheme(readStore("familyTreeTheme", "system"));',
             'document.body.classList.toggle("large-cards", readStore("familyTreeCardStyle", "compact") === "large");',
