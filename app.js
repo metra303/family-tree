@@ -718,7 +718,9 @@ function render() {
             const stops = treeColors.map((col, idx) => col + ' ' + (idx * step) + 'deg ' + ((idx + 1) * step) + 'deg');
             el.style.setProperty('--tree-border', 'conic-gradient(from 0deg, ' + stops.join(', ') + ')');
         }
-        const imgHtml = hasPhoto ? '<img class="card-avatar" src="' + p.photo + '" alt="">' : '';
+        const imgHtml = hasPhoto
+            ? '<img class="card-avatar" src="' + p.photo + '" alt="" loading="lazy" decoding="async">'
+            : '';
         el.innerHTML = imgHtml + '<div class="card-info"><div class="card-name">' + (p.name || 'Без имени') + '</div><div class="card-dates">' + getDisplayDates(p) + '</div></div>';
 
         el.addEventListener('mousedown', (e) => {
@@ -1210,8 +1212,24 @@ function deletePerson() {
     saveData();
 }
 
+let transformRafId = null;
+let moveIdleTimer = null;
+
+function applyTransformNow() {
+    transformRafId = null;
+    canvas.style.transform = 'translate3d(' + panX + 'px, ' + panY + 'px, 0) scale(' + scale + ')';
+    canvas.classList.toggle('zoomed-out', scale < 0.45);
+}
+
 function updateTransform() {
-    canvas.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')';
+    canvas.classList.add('is-moving');
+    clearTimeout(moveIdleTimer);
+    moveIdleTimer = setTimeout(() => {
+        canvas.classList.remove('is-moving');
+    }, 120);
+    if (!transformRafId) {
+        transformRafId = requestAnimationFrame(applyTransformNow);
+    }
 }
 
 function centerView() {
