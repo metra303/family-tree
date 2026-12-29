@@ -2819,18 +2819,20 @@
         },
         {
           "id": 1798560504667,
-          "name": "Новый родственник",
+          "name": "Сайфуллин Артем Дамирович",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "22.04.2010.",
           "deathDate": "",
-          "dates": "",
+          "dates": "22.04.2010. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798537492241,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1966,
-          "y": 2232
+          "x": 2504,
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
