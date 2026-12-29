@@ -2901,27 +2901,6 @@
             "gallery/1798560950634_156.jpg",
             "gallery/1798560950634_157.jpg"
           ]
-        },
-        {
-          "id": 1798577294235,
-          "name": "Тетс",
-          "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
-          "bio": "",
-          "fid": null,
-          "mid": null,
-          "partner": null,
-          "photo": "gallery/avatar_1798577294235_1798577307949.jpg",
-          "x": 2226,
-          "y": 1518,
-          "isAlive": false,
-          "gallery": [
-            "gallery/1798577294235_1798577314257_0.jpg",
-            "gallery/1798577294235_1798577316002_1.jpg",
-            "gallery/1798577294235_1798577317997_2.jpg"
-          ]
         }
       ]
     }
