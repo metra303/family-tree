@@ -2747,18 +2747,20 @@
         },
         {
           "id": 1798559694050,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова Марина Олеговна",
+          "gender": "female",
+          "birthDate": "04.03.2006.",
           "deathDate": "",
-          "dates": "",
+          "dates": "04.03.2006. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 1629,
-          "y": 2621
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
