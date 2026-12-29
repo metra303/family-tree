@@ -214,7 +214,14 @@ async function loadData() {
     }
 }
 
-async function saveData() {
+let saveQueue = Promise.resolve();
+
+function saveData() {
+    saveQueue = saveQueue.then(() => saveDataInternal()).catch(err => console.error(err));
+    return saveQueue;
+}
+
+async function saveDataInternal(retryLeft = 1) {
     syncSingleTreeFromPeople();
     const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
 
@@ -274,6 +281,9 @@ async function saveData() {
                 currentFileSha = resJson.content.sha;
             }
             statusEl.textContent = "Сохранено на GitHub";
+        } else if (res.status === 409 && retryLeft > 0) {
+            await new Promise(r => setTimeout(r, 400));
+            return saveDataInternal(retryLeft - 1);
         } else if (res.status === 401 || res.status === 403) {
             statusEl.textContent = "Ошибка прав токена";
         } else {
@@ -2342,12 +2352,13 @@ function renderGalleryUI(person) {
             del.type = 'button';
             del.className = 'gallery-del-btn';
             del.textContent = '×';
-            del.onclick = (e) => {
+            del.onclick = async (e) => {
                 e.stopPropagation();
                 const [removed] = tempGalleryData.splice(idx, 1);
+                localImageCache.delete(removed);
                 renderGalleryUI({ gallery: tempGalleryData });
-                deleteGalleryImageFromGitHub(removed);
-                if (isEditMode && selectedId) savePerson();
+                await deleteGalleryImageFromGitHub(removed);
+                if (isEditMode && selectedId) await savePerson();
             };
             cell.appendChild(img);
             cell.appendChild(del);
