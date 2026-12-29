@@ -2904,7 +2904,7 @@
         },
         {
           "id": 1798575983416,
-          "name": "Новый родственник",
+          "name": "Тест",
           "gender": "male",
           "birthDate": "",
           "deathDate": "",
@@ -2913,9 +2913,13 @@
           "fid": null,
           "mid": null,
           "partner": null,
-          "photo": "",
+          "photo": "gallery/avatar_1798575983416_1798575994978.jpg",
           "x": 1918,
-          "y": 1459
+          "y": 1459,
+          "isAlive": false,
+          "gallery": [
+            "gallery/1798575983416_1798576008458_0.jpg"
+          ]
         }
       ]
     }
