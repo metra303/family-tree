@@ -2849,7 +2849,7 @@
           "gender": "female",
           "birthDate": "28.07.2016.",
           "deathDate": "",
-          "dates": "28.07.2016. — ?",
+          "dates": "28.07.2016. — н.в.",
           "bio": "",
           "fid": 1798537492241,
           "mid": 1798537303165,
@@ -2857,7 +2857,7 @@
           "photo": "gallery/avatar_1798560651929_57.jpg",
           "x": 2811,
           "y": 2621,
-          "isAlive": false,
+          "isAlive": true,
           "gallery": [
             "gallery/1798560651929_153.jpg",
             "gallery/1798560651929_154.jpg"
