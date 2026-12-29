@@ -2384,18 +2384,20 @@
         },
         {
           "id": 1798536882845,
-          "name": "Новый родственник",
+          "name": "Русаков Андрей Юрьевич",
           "gender": "male",
-          "birthDate": "",
-          "deathDate": "",
-          "dates": "",
+          "birthDate": "02.10.1986.",
+          "deathDate": "10.04.2006.",
+          "dates": "02.10.1986. — 10.04.2006.",
           "bio": "",
-          "fid": null,
+          "fid": 1798454290898,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 2420,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
