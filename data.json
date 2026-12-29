@@ -2877,18 +2877,20 @@
         },
         {
           "id": 1798560950634,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Олюнина Ксения Константиновна",
+          "gender": "female",
+          "birthDate": "24.10.2008.",
           "deathDate": "",
-          "dates": "",
+          "dates": "24.10.2008. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4128,
-          "y": 2621
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
