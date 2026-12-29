@@ -2306,18 +2306,20 @@
         },
         {
           "id": 1798535194391,
-          "name": "Новый родственник",
+          "name": "Русаков Олег Юрьевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "23.09.1981.",
           "deathDate": "",
-          "dates": "",
+          "dates": "23.09.1981. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798454290898,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1230,
-          "y": 2036
+          "x": 2014,
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
