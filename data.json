@@ -2783,18 +2783,20 @@
         },
         {
           "id": 1798560095005,
-          "name": "Новый родственник",
+          "name": "Русаков Даниил Сергеевич",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "24.07.2009.",
           "deathDate": "",
-          "dates": "",
+          "dates": "24.07.2009. — ?",
           "bio": "",
-          "fid": null,
+          "fid": 1798535952836,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 1441,
-          "y": 2250
+          "x": 2109,
+          "y": 2621,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
