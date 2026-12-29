@@ -2558,18 +2558,20 @@
         },
         {
           "id": 1798541119883,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Кураева(Рак) Екатерина Олеговна",
+          "gender": "female",
+          "birthDate": "06.12.1991.",
           "deathDate": "",
-          "dates": "",
+          "dates": "06.12.1991. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 2947,
-          "y": 2003
+          "x": 4495,
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
