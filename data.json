@@ -2577,18 +2577,20 @@
         },
         {
           "id": 1798541268186,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Спицына(Русакова) Анастасия Викторовна",
+          "gender": "female",
+          "birthDate": "16.06.1996.",
           "deathDate": "",
-          "dates": "",
+          "dates": "16.06.1996. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 4730,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
