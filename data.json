@@ -2616,18 +2616,20 @@
         },
         {
           "id": 1798542209909,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Русакова Ольга Викторовна",
+          "gender": "female",
+          "birthDate": "07.10.2002.",
           "deathDate": "",
-          "dates": "",
+          "dates": "07.10.2002. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
-          "x": 5235,
-          "y": 2446
+          "x": 5222,
+          "y": 2443,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
