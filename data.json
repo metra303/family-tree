@@ -2674,18 +2674,20 @@
         },
         {
           "id": 1798543178928,
-          "name": "Новый родственник",
-          "gender": "male",
-          "birthDate": "",
+          "name": "Логинова Валерия Александровна",
+          "gender": "female",
+          "birthDate": "27.08.2005.",
           "deathDate": "",
-          "dates": "",
+          "dates": "27.08.2005. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 5947,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
