@@ -2459,18 +2459,20 @@
         },
         {
           "id": 1798538967522,
-          "name": "Новый родственник",
+          "name": "Русакова(Шкрыль) Ольга Анатольевна",
           "gender": "male",
-          "birthDate": "",
+          "birthDate": "31.01.1986.",
           "deathDate": "",
-          "dates": "",
+          "dates": "31.01.1986. — ?",
           "bio": "",
           "fid": null,
           "mid": null,
           "partner": null,
           "photo": "",
           "x": 3397,
-          "y": 2431
+          "y": 2431,
+          "isAlive": false,
+          "gallery": []
         }
       ]
     }
