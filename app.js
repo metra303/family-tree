@@ -1,7 +1,7 @@
 const GITHUB_OWNER = "metra303";
 const GITHUB_REPO = "family-tree";
 const DATA_PATH = "data.json";
-const TOKEN_BASE64 = "____NEJObWdGcjVKSDZPNVNDQTlOTllramdKUFB2NUV2ZnVzZEtvdkgwQ0p1QlpDWldLTzlhS0pDNFRwOW5fbVBGRXpPUmYwWTVJMFFWT0hESkIxMV90YXBfYnVodGln____";
+const TOKEN_BASE64 = "NDFWVWdmYmtSNVhUU1ZZU1Y0VFl0b2szVWE2bmZ4U0FuVzU0YjM2YjBCVDdQZjNSaThYdzhGRkU2ZzBfMWRkMTVpT1hWbWlmMFFWT0hESkIxMV90YXBfYnVodGln";
 let GITHUB_TOKEN = "";
 try { GITHUB_TOKEN = atob(TOKEN_BASE64.trim()).split("").reverse().join(""); } catch (e) {}
 const ADMIN_PASSWORD = "123";
@@ -2418,19 +2418,24 @@ async function handleGalleryUpload(e) {
     e.target.value = "";
     if (!files.length) return;
     statusEl.textContent = "Загрузка фото...";
+    let uploaded = 0;
     for (let i = 0; i < files.length; i++) {
         try {
             const dataUrl = await compressImageToDataUrl(files[i], 1200, 0.82);
             const fileName = (selectedId || "p") + "_" + Date.now() + "_" + i + ".jpg";
             const savedPath = await uploadGalleryImageToGitHub(dataUrl, fileName);
             tempGalleryData.push(savedPath);
+            uploaded++;
         } catch (err) {
             console.error(err);
-            statusEl.textContent = "Ошибка загрузки фото";
+            statusEl.textContent = "Ошибка загрузки фото (" + (err.message || "сети") + ")";
+            return;
         }
     }
-    renderGalleryUI({ gallery: tempGalleryData });
-    if (isEditMode && selectedId) savePerson();
+    if (uploaded > 0) {
+        renderGalleryUI({ gallery: tempGalleryData });
+        if (isEditMode && selectedId) savePerson();
+    }
 }
 
 function updateLightboxTransform() {
