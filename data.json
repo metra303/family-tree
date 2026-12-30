@@ -2477,11 +2477,15 @@
           "fid": null,
           "mid": null,
           "partner": 1798537559869,
-          "photo": "",
+          "photo": "gallery/avatar_1798538967522_1798612538245.jpg",
           "x": 3299,
           "y": 2431,
           "isAlive": false,
-          "gallery": []
+          "gallery": [
+            "gallery/1798538967522_1798612688854_0.jpg",
+            "gallery/1798538967522_1798612690633_1.jpg",
+            "gallery/1798538967522_1798612692582_2.jpg"
+          ]
         },
         {
           "id": 1798540618588,
